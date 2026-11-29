@@ -1,0 +1,32 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Fischhafen · Hafenspiel für Kinder</title><meta name="description" content="Netz auswerfen, Fische fangen, den wackelnden Stapel zum Tresen tragen: Im Fischhafen versorgt der kleine Hafenpinguin hungrige Gäste. Für Kinder ab 4, ohne Zeitdruck und ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/fischhafen"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Fischhafen · Hafenspiel für Kinder"><meta property="og:description" content="Netz auswerfen, Fisch stapeln, Gäste glücklich machen – mit dem kleinen Hafenpinguin. Für Kinder ab 4."><meta property="og:url" content="https://playsaal.com/spiele/fischhafen"><meta property="og:image" content="https://playsaal.com/bilder/fischhafen-og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Fischhafen: Der Hafenpinguin holt ein volles Netz mit Fischen ein"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Fischhafen · Hafenspiel für Kinder"><meta name="twitter:description" content="Netz auswerfen, Fisch stapeln, Gäste glücklich machen – mit dem kleinen Hafenpinguin. Für Kinder ab 4."><meta name="twitter:image" content="https://playsaal.com/bilder/fischhafen-og.jpg?v=1"><meta name="twitter:image:alt" content="Fischhafen: Der Hafenpinguin holt ein volles Netz mit Fischen ein"><meta name="theme-color" content="#11121A"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../assets/fonts.css"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'fischhafen',t:Date.now()}))}catch(e){}</script><style>
+:root{color-scheme:dark;--ink:#11121A;--brand:#FF9200;--act:#FFD21C;font-family:"Fredoka","Barlow",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
+body{background:#0b3a52;color:var(--ink)}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh * .62));overflow:hidden;background:#0b4a68}
+@supports not (height:100dvh){#app{width:min(100vw,calc(100vh * .62))}}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.pz-home{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(17,18,26,.78);color:#f6f7f9;border:2px solid rgba(255,210,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+.pz-home svg{width:28px;height:28px}
+.pz-home:focus-visible,button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#hud{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:72px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.chip{height:52px;padding:0 16px 0 10px;border-radius:18px;background:rgba(255,255,255,.93);box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;gap:8px;font-weight:700;font-size:26px;line-height:1}
+.chip .coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe27a 0 45%,#FFD21C 46% 70%,#c98a00 71%);box-shadow:0 2px 0 #a06d00}
+.chip.hupf{animation:hupf .35s ease-out}
+@keyframes hupf{40%{transform:scale(1.18)}}
+#btnTon{pointer-events:auto;margin-left:auto;width:52px;height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 3px 10px rgba(0,0,0,.3);display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0}
+#btnTon svg{width:28px;height:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.cover .pz-home,body.cover #hud{display:none}
+body.cover #app{position:static;transform:none;width:auto;height:auto;background:none}
+body.cover #game{position:static;width:auto;height:auto}
+@media (prefers-reduced-motion:reduce){.chip.hupf{animation:none}}
+</style></head><body>
+<main id="app">
+<a class="pz-home" href="/" aria-label="Zurück zu allen Spielen" title="Alle Spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<canvas id="game" role="img" aria-label="Verschneiter Hafen von oben: oben Wasser mit einem Fischschwarm, links die Netzwinde, in der Mitte der Sortiertisch mit dem Hafenpinguin, rechts Gäste am Holztresen. Leertaste oder Enter löst die nächste Aktion aus, K kauft einen Ausbau, M schaltet den Ton."></canvas>
+<div id="hud"><div class="chip" id="chipMuenzen" title="Hafenmünzen"><span class="coin" aria-hidden="true"></span><span class="sr">Hafenmünzen: </span><span id="muenzen">0</span></div><button id="btnTon" type="button" aria-label="Ton aus" aria-pressed="false"></button></div>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="fischhafen/game.js"></script>
+<script src="../assets/playsaal-config.js" defer></script><script src="../assets/playsaal.js" defer></script></body></html>
