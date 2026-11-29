@@ -10,22 +10,22 @@ const COVER = Q.get('cover');                       // 'kachel' | 'social' – M
 
 // ---- Spielfeld (logische Einheiten, Hochformat) ---------------------------------------------------------------
 const W = 400, H = 720;
-const kanteY = (x) => 372 - 0.2 * x;               // Uferkante: links tiefer, rechts höher
-const WINDE = { x: 64, y: 372 };
-const AN_WINDE = { x: 104, y: 418 };              // hier steht der Pinguin beim Kurbeln
+const kanteY = (x) => 344 - 0.43 * x;              // Uferkante wie im Hafenbild: links tiefer, rechts höher
+const WINDE = { x: 62, y: 362 };
+const AN_WINDE = { x: 104, y: 410 };              // hier steht der Pinguin beim Kurbeln
 const TISCH = { x: 150, y: 430 };
 const ZUHAUSE = { x: 158, y: 486 };               // Pinguin wartet am Sortiertisch
 const AM_TRESEN = { x: 250, y: 548 };
 const TRESEN = { x: 304, y: 528 };
 const KASSE = { x: 304, y: 470 };
-const SCHWARM = { x: 206, y: 226 };
-const FANG = { x: 170, y: 250 };                   // Mitte des Netzbogens
-const LANDUNG = { x: 146, y: 404 };                // hier kommt das Netz an den Kai
+const SCHWARM = { x: 186, y: 160 };
+const FANG = { x: 150, y: 192 };                   // Mitte des Netzbogens
+const LANDUNG = { x: 146, y: 392 };                // hier kommt das Netz an den Kai
 const BAND_A = { x: 192, y: 430 }, BAND_B = { x: 282, y: 488 };
 const PLATZ = [{ x: 352, y: 506 }, { x: 362, y: 588 }, { x: 370, y: 666 }];
 const AUSGANG = { x: 450, y: 420 }, EINGANG = { x: 450, y: 720 };
 const PAD = { netz: { x: 66, y: 486 }, band: { x: 238, y: 452 } };
-const NETZ_R = { klein: 80, gross: 112 };
+const NETZ_R = { klein: 78, gross: 104 };
 
 // ---- Zustand -------------------------------------------------------------------------------------------
 let stand = E.leererStand();
@@ -92,8 +92,9 @@ function zeichneHintergrund(ctx) {
     // Die Szene ist im Spielraster (400 × 720) verankert, damit Uferkante, Winde und Tresen zum Bild passen.
     // Ränder darüber/darunter (sehr lange Handys) werden mit der Wasser- bzw. Holzfarbe aufgefüllt.
     const i = img.hafen, h = H, w = h * i.naturalWidth / i.naturalHeight, x = (W - w) / 2;
-    ctx.fillStyle = '#0b4a68'; ctx.fillRect(l, o, r - l, H / 2 - o);
-    ctx.fillStyle = '#c18b54'; ctx.fillRect(l, H / 2, r - l, u - H / 2);
+    const iw = i.naturalWidth, ih = i.naturalHeight;
+    if (o < 0) ctx.drawImage(i, 0, 0, iw, 3, l, o, r - l, -o + 1);          // Wasser nach oben verlängern
+    if (u > H) { const sg = ctx.createLinearGradient(0, H - 2, 0, u); sg.addColorStop(0, '#eef6fb'); sg.addColorStop(1, '#d6e9f3'); ctx.fillStyle = sg; ctx.fillRect(l, H - 2, r - l, u - H + 2); } // Schnee nach unten
     ctx.drawImage(i, x, 0, w, h);
     if (x > l) { ctx.drawImage(i, 0, 0, 2, i.naturalHeight, l, 0, x - l + 1, h); ctx.drawImage(i, i.naturalWidth - 2, 0, 2, i.naturalHeight, x + w - 1, 0, r - x - w + 1, h); }
     return;
@@ -125,9 +126,9 @@ function zeichneHintergrund(ctx) {
   // Planken (parallel zur Kante)
   ctx.save(); ctx.clip();
   ctx.strokeStyle = 'rgba(110,64,28,.28)'; ctx.lineWidth = 1.4;
-  for (let k = 0; k < 30; k++) { const y0 = 392 + k * 15; ctx.beginPath(); ctx.moveTo(l, y0 - 0.2 * (l - 0) ); ctx.lineTo(r, y0 - 0.2 * r); ctx.stroke(); }
+  for (let k = 0; k < 30; k++) { const y0 = 364 + k * 15; ctx.beginPath(); ctx.moveTo(l, y0 - 0.43 * l); ctx.lineTo(r, y0 - 0.43 * r); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(110,64,28,.18)';
-  for (let k = 0; k < 30; k++) for (let j = 0; j < 6; j++) { const y0 = 392 + k * 15, x = ((k * 53 + j * 97) % 460) - 30; ctx.beginPath(); ctx.moveTo(x, y0 - 0.2 * x); ctx.lineTo(x + 0.8, y0 - 0.2 * x + 15); ctx.stroke(); }
+  for (let k = 0; k < 30; k++) for (let j = 0; j < 6; j++) { const y0 = 364 + k * 15, x = ((k * 53 + j * 97) % 460) - 30; ctx.beginPath(); ctx.moveTo(x, y0 - 0.43 * x); ctx.lineTo(x + 0.8, y0 - 0.43 * x + 15); ctx.stroke(); }
   // Schneereste
   ctx.fillStyle = 'rgba(244,250,252,.85)';
   for (let i = 0; i < 16; i++) { const x = lerp(l, r, zufall()), y = lerp(kanteY(x) + 20, u, zufall()); if (x > 30 && x < 370 && y < 690) continue; ell(ctx, x, y, 14 + zufall() * 22, 5 + zufall() * 6, 'rgba(244,250,252,.85)'); }
@@ -166,7 +167,12 @@ function pinguin(ctx, x, y, h, o = {}) {
   const name = o.bild;
   if (name && img[name]) {
     ctx.save(); ctx.translate(x, y - bob); ctx.rotate(kipp);
-    sprite(name, 0, 0, h * 1.18, blick < 0, ctx); ctx.restore();
+    sprite(name, 0, 2 * k, h * 1.22, o.nativLinks ? blick > 0 : blick < 0, ctx); ctx.restore();
+    if (o.korb && o.stapel && !o.kurbeln) for (let i = 0; i < o.stapel; i++) {
+      const dx = Math.sin(zeit * 5.5 + i * 0.7) * i * 0.9 * (o.wackel || 0) * k;
+      portion(ctx, x + blick * 15 * k + dx, y - bob - 25 * k - i * 6.2 * k, k * 1.05);
+    }
+    return;
   } else {
     ctx.save(); ctx.translate(x, y - bob); ctx.rotate(kipp); ctx.scale(blick * k, k);
     // Füße
@@ -230,7 +236,7 @@ function muenze(ctx, x, y, r = 7) {
 }
 function fischForm(ctx, x, y, ang, k = 1, alpha = 1) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang); ctx.scale(k, k);
-  if (img.fisch) { ctx.rotate(Math.PI / 2); sprite('fisch', 0, 5, 10); ctx.restore(); return; }
+  if (img.fisch) { ctx.rotate(Math.PI / 2); sprite('fisch', 0, 11, 22); ctx.restore(); return; }
   ctx.fillStyle = '#6f8ea3'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-10, -3.4); ctx.lineTo(-10, 3.4); ctx.closePath(); ctx.fill();
   ell(ctx, 0, 0, 7, 2.9, '#cfe3ee');
   ctx.fillStyle = '#7d9db3'; ctx.beginPath(); ctx.ellipse(0, -0.9, 6.4, 1.4, 0, 0, Math.PI * 2); ctx.fill();
@@ -286,6 +292,7 @@ function tresen(ctx, x, y) {
 function kasse(ctx, x, y, n, hupf) {
   const k = 1 + hupf * 0.25;
   ctx.save(); ctx.translate(x, y); ctx.scale(k, 1 / k);
+  if (img.tresen) { const haufen = Math.min(6, Math.ceil(n / 4)); for (let i = 0; i < haufen; i++) muenze(ctx, -14 + (i % 3) * 8, 4 - Math.floor(i / 3) * 4, 4.2); ctx.restore(); return; }
   ctx.fillStyle = '#5b3a1e'; rrect(ctx, -15, -14, 30, 18, 4); ctx.fill();
   ctx.fillStyle = '#7d5130'; rrect(ctx, -15, -18, 30, 8, 4); ctx.fill();
   ctx.fillStyle = GELB; ctx.fillRect(-2, -5, 4, 5);
@@ -319,7 +326,7 @@ function bodenfeld(ctx, id, p, anteil, bereit, wackel) {
   rrect(ctx, -38, -32, 76, 58, 16); ctx.fill();
   ctx.setLineDash([7, 5]); ctx.lineWidth = 3; ctx.strokeStyle = bereit ? '#ff9200' : 'rgba(80,60,40,.45)'; rrect(ctx, -34, -28, 68, 50, 13); ctx.stroke(); ctx.setLineDash([]);
   if (bereit) { ctx.shadowColor = 'rgba(255,210,28,.9)'; ctx.shadowBlur = 18; }
-  if (sprite(id === 'netz' ? 'feld-netz' : 'feld-band', 0, 6, 46, false, ctx)) { /* ChatGPT-Bild */ }
+  if (sprite(id === 'netz' ? 'feld-netz' : 'feld-band', 0, 4, 40, false, ctx)) { /* ChatGPT-Bild */ }
   else if (id === 'netz') {
     // größeres Netz: Kreis mit Maschen und Schwimmern + Pfeil nach außen
     ctx.save(); ctx.beginPath(); ctx.arc(-6, -6, 16, 0, Math.PI * 2); ctx.clip();
@@ -360,7 +367,7 @@ function fischeBewegen(dt) {
   for (const f of fische) {
     if (f.gefangen) continue;
     f.a += f.w * dt; f.ph += dt;
-    const rx = 158, ry = 100;
+    const rx = 150, ry = 92;
     let tx = SCHWARM.x + Math.cos(f.a) * f.r * rx + Math.sin(f.ph * 1.3) * 5;
     let ty = SCHWARM.y + Math.sin(f.a) * f.r * ry + Math.cos(f.ph * 1.7) * 4;
     ty = Math.min(ty, kanteY(tx) - 16);
@@ -450,7 +457,7 @@ function pinguinLage() {
   }
   return { ...ZUHAUSE, blick: g.phase === 'voll' ? 1 : -1, korb: !g.band || g.stapel > 0 };
 }
-function korbOben(pl, n) { const k = 64 / 60; return { x: pl.x + (pl.blick || 1) * 15 * k, y: pl.y - 15 * k - 6 * k - n * 6.2 * k }; }
+function korbOben(pl, n) { const k = 76 / 60, mitBild = !!img.pinguin; return { x: pl.x + (pl.blick || 1) * 15 * k, y: pl.y - (mitBild ? 25 : 21) * k - n * 6.2 * k }; }
 
 // Gäste
 const FARBEN = [
@@ -566,7 +573,7 @@ function aufWinde(p) { return dist(p, { x: WINDE.x, y: WINDE.y - 20 }) < 78 || (
 function aufGast(p) { return (p.x > 215 && p.y > 420) || gaeste.some((q) => !q.geht && dist(p, { x: q.x, y: q.y - 30 }) < 52) || dist(p, { x: ZUHAUSE.x, y: ZUHAUSE.y - 40 }) < 50; }
 function aufPad(p) { const id = E.ausbau(g); return id && dist(p, PAD[id]) < 50 ? id : null; }
 function tippen(p) {
-  letzteEingabe = performance.now(); tonEntsperren();
+  letzteEingabe = performance.now(); tonEntsperren(); ersteEingabe();
   const pad = aufPad(p);
   if (pad) { if (!E.kaufe(g, pad)) { padWackel = 0.35; sfx('nein'); } ereignisse(); return; }
   if (g.phase === 'bereit' && aufWinde(p)) { E.tippeWinde(g); ereignisse(); return; }
@@ -582,6 +589,7 @@ window.addEventListener('keydown', (e) => {
   if (z && z.closest('a,button') && (e.key === 'Enter' || e.key === ' ')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
+  if (k === ' ' || k === 'enter' || 'w1g2k3b'.includes(k) || k.startsWith('arrow')) ersteEingabe();
   if (k === ' ' || k === 'enter') { e.preventDefault(); letzteEingabe = performance.now(); tonEntsperren(); E.naechsteAktion(g); ereignisse(); }
   else if (k === 'w' || k === '1' || k === 'arrowleft') { tonEntsperren(); letzteEingabe = performance.now(); E.tippeWinde(g); ereignisse(); }
   else if (k === 'g' || k === '2' || k === 'arrowright') { tonEntsperren(); letzteEingabe = performance.now(); E.tippeGast(g); ereignisse(); }
@@ -600,7 +608,17 @@ function hudPunkt() { const r = hudChip.getBoundingClientRect(), a = can.getBoun
 const SPK_AN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const SPK_AUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function stummZeigen() { const b = $('btnTon'); b.innerHTML = g.mute ? SPK_AUS : SPK_AN; b.setAttribute('aria-pressed', String(g.mute)); b.setAttribute('aria-label', g.mute ? 'Ton an' : 'Ton aus'); }
-function stummUmschalten() { g.mute = !g.mute; speichern(); if (!g.mute) { tonEntsperren(); sfx('tipp'); } stummZeigen(); }
+function stummUmschalten() { g.mute = !g.mute; speichern(); if (!g.mute) { tonEntsperren(); sfx('tipp'); } stummZeigen(); musikPruefen(); }
+// Hintergrundlied: startet mit dem ersten Tipp (Browser-Regel), folgt dem Ton-Knopf, pausiert im Hintergrund
+const musik = $('musik');
+function musikPruefen() {
+  if (!musik) return;
+  const an = !g.mute && !document.hidden && gestartet;
+  if (an && musik.paused) { musik.volume = 0.32; musik.play().catch(() => {}); }
+  else if (!an && !musik.paused) musik.pause();
+}
+let gestartet = false;
+function ersteEingabe() { if (!gestartet) { gestartet = true; musikPruefen(); } }
 $('btnTon').addEventListener('click', (e) => { e.stopPropagation(); stummUmschalten(); });
 let statusAlt = '';
 function status(t) { if (t !== statusAlt) { $('status').textContent = t; statusAlt = t; } }
@@ -648,13 +666,13 @@ function zeichne() {
   liste.push({ y: TISCH.y + 12, d: () => { tisch(c, TISCH.x, TISCH.y); if (n && n.liegt) { zeichneNetz(c, n); for (const f of netzFische) if (!f.versteckt) fischForm(c, f.x, f.y, f.ang, 1.05); } } });
   liste.push({ y: TRESEN.y + 46, d: () => { tresen(c, TRESEN.x, TRESEN.y); kasse(c, KASSE.x, KASSE.y, gezeigt, kasseHupf); } });
   const zuKorb = fluege.filter((f) => f.zuKorb).length;
-  if (!coverModus) liste.push({ y: pl.y, d: () => pinguin(c, pl.x, pl.y, 64, { ...pl, muetze: PETROL, bommel: GELB, stapel: Math.max(0, g.stapel - zuKorb), wackel: pl.gehen != null ? 1 : 0.35, bild: pl.kurbeln ? 'pinguin-kurbel' : pl.gehen != null ? 'pinguin-lauf' : 'pinguin' }) });
+  if (!coverModus) liste.push({ y: pl.y, d: () => pinguin(c, pl.x, pl.y, 76, { ...pl, muetze: PETROL, bommel: GELB, stapel: Math.max(0, g.stapel - zuKorb), wackel: pl.gehen != null ? 1 : 0.35, bild: pl.kurbeln ? 'pinguin-kurbel' : pl.gehen != null ? 'pinguin-lauf' : 'pinguin' }) });
   if (!coverModus) gaeste.forEach((q, i) => {
     const winkt = !q.geht && q.platz === 0 && g.phase === 'voll';
     liste.push({ y: q.y, d: () => {
-      pinguin(c, q.x, q.y, 56, { muetze: q.muetze, schal: q.schal, bommel: q.bommel, blick: q.geht ? 1 : -1, gehen: q.laeuft ? q.gang : null, winkt, bild: winkt ? 'gast-winkt' : 'gast' });
+      pinguin(c, q.x, q.y, 66, { muetze: q.muetze, schal: q.schal, bommel: q.bommel, blick: q.geht ? 1 : -1, gehen: q.laeuft ? q.gang : null, winkt, bild: winkt ? 'gast-winkt' : 'gast', nativLinks: true });
       if (q.haelt) portion(c, q.x + (q.geht ? 12 : -12), q.y - 30, 1);
-      if (winkt) blase(c, q.x - 6, q.y - 82);
+      if (winkt) blase(c, q.x - 6, q.y - 96);
     } });
   });
   liste.sort((a, b) => a.y - b.y).forEach((o) => o.d());
@@ -683,7 +701,7 @@ function zeichne() {
   if (!coverModus && (hinweisJetzt || ruhe > schwelle)) {
     let ziel = null;
     if (g.phase === 'bereit') ziel = E.kannKaufen(g) && ruhe > 6 && !ersteRunde ? PAD[E.ausbau(g)] : { x: WINDE.x, y: WINDE.y - 70 };
-    else if (g.phase === 'voll') { const v = gaeste.find((q) => q.platz === 0 && !q.geht); ziel = v ? { x: v.x, y: v.y - 92 } : null; }
+    else if (g.phase === 'voll') { const v = gaeste.find((q) => q.platz === 0 && !q.geht); ziel = v ? { x: v.x, y: v.y - 108 } : null; }
     if (ziel) zeigePfeil(ziel.x, ziel.y);
   }
 }
@@ -745,6 +763,17 @@ async function coverZeichnen(art) {
   const vorlage = window.__fischhafenVorlage;      // fertiges ChatGPT-Motiv (vom Werkzeug übergeben)
   if (vorlage) {
     const i = new Image(); i.src = vorlage; await i.decode();
+    if (quer) {
+      // Motiv rechtsbündig in voller Höhe, links ruhige Wasserfläche für den Titel
+      const w = bh * i.naturalWidth / i.naturalHeight, x0 = bw - w;
+      c.fillStyle = '#07788f'; c.fillRect(0, 0, bw, bh);
+      c.drawImage(i, x0, 0, w, bh);
+      const v = c.createLinearGradient(0, 0, x0 + 360, 0); v.addColorStop(0, 'rgba(5,52,68,1)'); v.addColorStop(0.62, 'rgba(5,52,68,.85)'); v.addColorStop(1, 'rgba(5,52,68,0)');
+      c.fillStyle = v; c.fillRect(0, 0, x0 + 360, bh);
+      titel(54, 300, 92, 36, 28);
+      document.body.classList.add('cover-fertig');
+      return;
+    }
     const sc = Math.max(bw / i.naturalWidth, bh / i.naturalHeight); c.drawImage(i, (bw - i.naturalWidth * sc) / 2, (bh - i.naturalHeight * sc) / 2, i.naturalWidth * sc, i.naturalHeight * sc);
   } else {
     // Gezeichnetes Motiv: Ausschnitt aus der Spielszene, mitten im Fang mit vollem Netz und wartendem Gast
@@ -764,13 +793,17 @@ async function coverZeichnen(art) {
   if (quer) {
     const v = c.createLinearGradient(0, 0, bw * 0.62, 0); v.addColorStop(0, 'rgba(6,46,62,.92)'); v.addColorStop(0.7, 'rgba(6,46,62,.55)'); v.addColorStop(1, 'rgba(6,46,62,0)');
     c.fillStyle = v; c.fillRect(0, 0, bw, bh);
-    c.textBaseline = 'alphabetic'; c.font = '700 118px Fredoka, sans-serif';
-    c.lineWidth = 14; c.strokeStyle = '#8a5a00'; c.lineJoin = 'round';
-    c.strokeText('Fischhafen', 62, 318); c.fillStyle = GELB; c.fillText('Fischhafen', 62, 312);
-    c.font = '600 40px Fredoka, sans-serif'; c.fillStyle = '#ffffff'; c.fillText('Fangen · Stapeln · Verkaufen', 66, 378);
-    c.font = '600 30px Fredoka, sans-serif'; c.fillStyle = '#FF9200'; c.fillText('PlaySaal · für Kinder ab 4', 66, 430);
+    titel(62, 312, 118, 40, 30);
   }
   document.body.classList.add('cover-fertig');
+}
+
+function titel(x, y, gross, mittel, klein) {
+  c.textBaseline = 'alphabetic'; c.font = '700 ' + gross + 'px Fredoka, sans-serif';
+  c.lineWidth = gross * 0.12; c.strokeStyle = '#8a5a00'; c.lineJoin = 'round';
+  c.strokeText('Fischhafen', x, y + gross * 0.05); c.fillStyle = GELB; c.fillText('Fischhafen', x, y);
+  c.font = '600 ' + mittel + 'px Fredoka, sans-serif'; c.fillStyle = '#ffffff'; c.fillText('Fangen · Stapeln · Verkaufen', x + 4, y + mittel * 1.65);
+  c.font = '600 ' + klein + 'px Fredoka, sans-serif'; c.fillStyle = '#FF9200'; c.fillText('PlaySaal · für Kinder ab 4', x + 4, y + mittel * 1.65 + klein * 1.7);
 }
 
 // ---- Start ----------------------------------------------------------------------------------------------
@@ -781,7 +814,7 @@ else {
   groesse();
   window.addEventListener('resize', groesse);
   window.addEventListener('pagehide', speichern);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) speichern(); vorher = performance.now(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) speichern(); vorher = performance.now(); musikPruefen(); });
   status(g.phase === 'voll' ? 'Ein Gast winkt. Tippe auf den Gast.' : 'Tippe auf die Netzwinde.');
   document.body.classList.add('ready');
   requestAnimationFrame((t) => { vorher = t; schleife(t); });

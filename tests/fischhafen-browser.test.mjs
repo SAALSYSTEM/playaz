@@ -157,12 +157,16 @@ test('Neuladen mit vollem Korb: Stapel ist wieder da, Gast winkt', async () => {
   await ctx.close();
 });
 
-test('Stummschaltung bleibt nach dem Neuladen', async () => {
+test('Hintergrundlied und Stummschaltung, bleibt nach dem Neuladen', async () => {
   const ctx = await kontext(); const { page } = await oeffne(ctx);
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'false');
+  assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Lied startet erst mit dem ersten Tipp');
+  await tippe(page, 'winde');
+  await page.waitForFunction(() => !document.getElementById('musik').paused, null, { timeout: 5000 });
   await page.tap('#btnTon');
+  assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Stumm hält das Lied an');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
-  assert.equal(await phase(page), 'bereit', 'Ton-Knopf löst keine Spielaktion aus');
+  assert.notEqual(await phase(page), 'liefern', 'Ton-Knopf löst keine Spielaktion aus');
   await page.reload(); await page.waitForSelector('body.ready');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
   assert.equal(await G(page, () => window.__fischhafen.g.mute), true);

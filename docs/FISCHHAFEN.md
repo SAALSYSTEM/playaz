@@ -28,10 +28,12 @@ Mit Förderband fahren die Portionen einzeln zum Tresen und werden ohne Tipp ver
 - Handy: Tippen, große Trefferflächen, kein Scrollen, Zoom gesperrt. Zurück-Knopf oben links (zur Spieleauswahl), Ton-Knopf oben rechts.
 - Rechner: Maus wie Tippen; **Leertaste/Enter** = nächste sinnvolle Aktion, **W/1/←** Winde, **G/2/→** Gast, **K/B/3** Ausbau kaufen, **M** Ton.
 
-## Grafiken
-Alles wird zunächst im Spiel gezeichnet. ChatGPT-Bilder nach `design/fischhafen/PROMPTS.md` erzeugen, als `design/fischhafen/fh-<name>.png` ablegen, dann `python3 tools/fischhafen-assets.py` (WebP nach `public/spiele/fischhafen/img/`, Eintrag in `bilder.js`). Die Hafenszene wird im Spielraster 400 × 720 verankert; Lageplan als Referenz: `design/fischhafen/ref-layout.png`.
+## Grafiken und Ton
+Alle 17 Motive stammen von ChatGPT (Originale in `design/fischhafen/fh-*.png`, geliefert am 29.11.2026); fehlt eins, zeichnet das Spiel einen Platzhalter. Neue ChatGPT-Bilder nach `design/fischhafen/PROMPTS.md` erzeugen, als `design/fischhafen/fh-<name>.png` ablegen, dann `python3 tools/fischhafen-assets.py` (WebP nach `public/spiele/fischhafen/img/`, Eintrag in `bilder.js`). Die Hafenszene wird im Spielraster 400 × 720 verankert, die Uferkante im Code (`kanteY`) folgt dem gelieferten Bild; Lageplan als Referenz: `design/fischhafen/ref-layout.png`.
 
 Kachel (`public/bilder/fischhafen.webp`, 720 × 720) und Teilen-Vorschau (`public/bilder/fischhafen-og.jpg`, 1200 × 630, Titel in Fredoka): `node tools/fischhafen-cover.mjs` – nimmt `fh-kachel.png`/`fh-social.png`, falls vorhanden, sonst einen gezeichneten Szenenausschnitt.
+
+Hintergrundlied `fischhafen/musik.mp3` (Pixabay „The Mountain – Kids Loop“, 64 kbit/s, Schleife): startet mit dem ersten Tipp, folgt dem Ton-Knopf, pausiert im Hintergrund. Effekte (Wurf, Platsch, Portion, Münze, Kauf, Winken) werden synthetisch erzeugt.
 
 ## Tests
 ```sh
