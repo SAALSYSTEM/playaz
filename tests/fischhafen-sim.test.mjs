@@ -1,115 +1,114 @@
-// Fischhafen – Spielregeln ohne Browser: erster Fang, Lieferung, Doppeltipps, Ausbauten, Förderband, Spielstand.
+// Fischhafen – Spielregeln ohne Browser: Laufen, Stationen durch Drüberlaufen, Ausbauten, Tore, Gäste, Spielstand.
+// Ein einfacher Bot folgt dem Hinweis-Pfeil (naechstesZiel) und muss den ganzen Hafen ausbauen können.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../public/spiele/fischhafen/engine.js';
 
-const laufe = (g, sek, dt = 1 / 60) => { for (let t = 0; t < sek; t += dt) E.tick(g, dt); };
-const bis = (g, ok, max = 30) => { let t = 0; while (!ok() && t < max) { E.tick(g, 1 / 60); t += 1 / 60; } assert.ok(ok(), 'Zustand nicht erreicht'); return t; };
-const runde = (g) => { assert.ok(E.tippeWinde(g)); bis(g, () => g.phase === 'voll'); assert.ok(E.tippeGast(g)); bis(g, () => g.phase === 'bereit'); };
+const DT = 1 / 30;
+function schritt(g, ziel) {
+  const w = E.wegpunkt(g, ziel), p = g.spieler, dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy);
+  const halt = w === ziel ? (ziel.r || 20) * 0.4 : 6;
+  E.tick(g, DT, d > halt ? { x: dx / d, y: dy / d } : { x: 0, y: 0 });
+}
+const gehe = (g, ziel, max = 20) => { let t = 0; while (E.dist(g.spieler, ziel) > (ziel.r || 20) * 0.4 && t < max) { schritt(g, ziel); t += DT; } assert.ok(t < max, 'Ziel nicht erreicht: ' + JSON.stringify(ziel)); };
+const warte = (g, sek, ok = () => false) => { for (let t = 0; t < sek && !ok(); t += DT) E.tick(g, DT); };
+function bot(g, sek, bis) { const ziele = {}; for (let t = 0; t < sek; t += DT) { if (bis(g)) return t; const z = E.naechstesZiel(g); ziele[z.art] = (ziele[z.art] || 0) + 1; schritt(g, z); } return Infinity; }
 
-test('erster Fang mit 4 Portionen in deutlich unter 10 Sekunden', () => {
+test('erster Fang: auf den Angelplatz laufen, nach wenigen Sekunden liegen 4 Portionen auf dem Stapel', () => {
   const g = E.neuesSpiel();
-  assert.equal(g.phase, 'bereit');
-  assert.ok(E.tippeWinde(g));
-  const t = bis(g, () => g.phase === 'voll');
-  assert.ok(t < 7, 'Fang dauert ' + t.toFixed(2) + ' s');
+  gehe(g, E.ORTE.angeln);
+  assert.equal(g.winde.phase, 'aus');
+  warte(g, 6, () => g.winde.phase === 'bereit');
   assert.equal(g.stapel, 4);
   assert.equal(g.faenge, 1);
-  const ev = E.holeEvents(g).map((e) => e.typ);
-  assert.deepEqual(ev.filter((x) => x === 'portion').length, 4);
-  assert.ok(ev.includes('winken'));
 });
 
-test('Lieferung: je Portion genau eine Münze, danach ist die Winde wieder bereit', () => {
+test('Stapel in den Korb, zum Tresen, Gäste zahlen in den Geldhaufen, Münzen einsammeln', () => {
   const g = E.neuesSpiel();
-  E.tippeWinde(g); bis(g, () => g.phase === 'voll'); E.holeEvents(g);
-  assert.ok(E.tippeGast(g));
-  bis(g, () => g.phase === 'bereit');
-  assert.equal(g.muenzen, 4); assert.equal(g.stapel, 0); assert.equal(g.verkauft, 4);
-  assert.equal(E.holeEvents(g).filter((e) => e.typ === 'muenze').length, 4);
+  gehe(g, E.ORTE.angeln); warte(g, 6, () => g.winde.phase === 'bereit');
+  gehe(g, E.ORTE.stapel); warte(g, 1);
+  assert.equal(g.spieler.korb, 4); assert.equal(g.stapel, 0);
+  gehe(g, E.THEKEN[0].abgabe); warte(g, 1);
+  assert.equal(g.spieler.korb, 0);
+  warte(g, 12, () => g.theken[0].geld === 4);
+  assert.equal(g.theken[0].geld, 4); assert.equal(g.verkauft, 4);
+  gehe(g, E.THEKEN[0].geld); warte(g, 1);
+  assert.equal(g.muenzen, 4); assert.equal(g.theken[0].geld, 0);
 });
 
-test('Doppel- und Dauertippen bricht nichts ab und zahlt nichts doppelt', () => {
+test('Stehenbleiben auf dem Angelplatz wirft immer wieder aus, bis der Stapel voll ist – nie darüber', () => {
   const g = E.neuesSpiel();
-  assert.ok(E.tippeWinde(g));
-  for (let i = 0; i < 40; i++) { assert.equal(E.tippeWinde(g), false); assert.equal(E.tippeGast(g), false); E.tick(g, 0.02); }
-  bis(g, () => g.phase === 'voll');
-  assert.ok(E.tippeGast(g));
-  for (let i = 0; i < 200; i++) { E.tippeGast(g); E.tippeWinde(g); E.naechsteAktion(g); E.tick(g, 0.01); if (g.phase === 'bereit') break; }
-  bis(g, () => g.phase === 'bereit' || g.phase === 'fang');
-  assert.equal(g.muenzen, 4);
-  assert.equal(g.verkauft, 4);
+  gehe(g, E.ORTE.angeln);
+  warte(g, 120);
+  assert.ok(g.stapel <= E.STAPEL_MAX && g.stapel >= E.STAPEL_MAX - E.PORTIONEN.klein, 'Stapel ' + g.stapel);
+  assert.equal(g.winde.phase, 'bereit');
+  assert.ok(E.holeEvents(g).some((e) => e.typ === 'stapelVoll'));
 });
 
-test('Gast vor dem Fang antippen macht nichts', () => {
-  const g = E.neuesSpiel();
-  assert.equal(E.tippeGast(g), false);
-  assert.equal(g.phase, 'bereit');
-});
-
-test('nach zwei Lieferungen 8 Münzen -> großes Netz, nächster Wurf bringt 6 Portionen', () => {
-  const g = E.neuesSpiel();
-  assert.equal(E.ausbau(g), 'netz'); assert.equal(E.kannKaufen(g), false); assert.equal(E.kaufe(g), false);
-  runde(g); runde(g);
-  assert.equal(g.muenzen, 8);
-  assert.ok(E.kannKaufen(g, 'netz'));
-  assert.equal(E.kaufe(g, 'band'), false, 'Band erst nach dem Netz');
-  assert.ok(E.kaufe(g, 'netz'));
-  assert.equal(E.kaufe(g, 'netz'), false, 'nicht zweimal kaufen');
-  assert.equal(g.muenzen, 0); assert.equal(g.netz, true); assert.equal(E.ausbau(g), 'band');
-  E.tippeWinde(g); assert.equal(g.fangGross, true);
-  bis(g, () => g.phase === 'voll');
+test('Ausbaufeld nimmt Münzen nach und nach, Teilzahlung bleibt, kein Doppelkauf', () => {
+  const g = E.neuesSpiel(E.standLesen(JSON.stringify({ v: 2, muenzen: 5 })));
+  gehe(g, E.AUSBAU[0]); warte(g, 2);
+  assert.equal(g.muenzen, 0); assert.equal(g.bezahlt.netz, 5); assert.ok(!g.aus.netz);
+  const s = E.standLesen(JSON.stringify(E.standVon(g)));
+  assert.equal(s.bezahlt.netz, 5);
+  g.muenzen = 10; warte(g, 2);
+  assert.ok(g.aus.netz); assert.equal(g.muenzen, 7); assert.equal(g.bezahlt.netz, undefined);
+  assert.equal(E.naechsterAusbau(g).id, 'band');
+  // großes Netz: 6 Portionen
+  gehe(g, E.ORTE.angeln); warte(g, 7, () => g.winde.phase === 'bereit');
   assert.equal(g.stapel, 6);
 });
 
-test('Förderband für 18 Münzen: Portionen fahren einzeln, Kind wirft weiter selbst', () => {
-  const g = E.neuesSpiel(E.standLesen(JSON.stringify({ muenzen: 18, netz: true })));
-  assert.ok(E.kaufe(g, 'band'));
-  assert.equal(g.muenzen, 0); assert.equal(E.ausbau(g), null);
-  laufe(g, 5);
-  assert.equal(g.phase, 'bereit', 'ohne Tipp passiert nichts');
-  assert.equal(g.muenzen, 0);
-  E.holeEvents(g);
-  assert.ok(E.tippeWinde(g));
-  bis(g, () => g.phase === 'bereit');
-  assert.equal(g.stapel, 0, 'mit Band nichts im Korb');
-  const auf = g.bandTeile.length + g.bandWarte;
-  assert.ok(auf > 0 && auf <= 6);
-  assert.ok(E.tippeWinde(g), 'Winde sofort wieder bereit, während das Band läuft');
-  bis(g, () => g.phase === 'bereit');
-  bis(g, () => g.bandTeile.length === 0 && g.bandWarte === 0);
-  assert.equal(g.muenzen, 12);
-  // Portionen liegen nie übereinander
-  const g2 = E.neuesSpiel(E.standLesen(JSON.stringify({ muenzen: 0, netz: true, band: true })));
-  E.tippeWinde(g2);
-  for (let i = 0; i < 600; i++) { E.tick(g2, 1 / 60); for (let k = 1; k < g2.bandTeile.length; k++) assert.ok(g2.bandTeile[k - 1].t - g2.bandTeile[k].t >= E.ZEIT.bandAbstand - 1e-9); }
+test('Palisade: ohne Tor kommt man nicht nach unten, mit Tor nur durch die Lücke', () => {
+  const g = E.neuesSpiel();
+  g.spieler.x = 60; g.spieler.y = 640;
+  warte(g, 0); for (let i = 0; i < 90; i++) E.tick(g, DT, { x: 0, y: 1 });
+  assert.ok(g.spieler.y <= E.BEREICHE[0].unten);
+  g.aus.netz = g.aus.band = g.aus.tor1 = true;
+  for (let i = 0; i < 90; i++) E.tick(g, DT, { x: 0, y: 1 });
+  assert.ok(g.spieler.y < E.ZAUN[0].y, 'neben dem Tor bleibt der Zaun zu');
+  gehe(g, E.THEKEN[1].abgabe);
+  assert.ok(g.spieler.y > E.ZAUN[0].y);
 });
 
-test('Spielstand: speichern, laden, offene Portionen und Ausbauten bleiben', () => {
+test('Förderband bringt Portionen vom Stapel selbst zum ersten Tresen', () => {
+  const g = E.neuesSpiel(E.standLesen(JSON.stringify({ v: 2, aus: { netz: true, band: true }, stapel: 10 })));
+  warte(g, 3);
+  assert.ok(g.band.length > 0 || g.theken[0].vorrat > 0);
+  warte(g, 20);
+  assert.ok(g.theken[0].geld > 0, 'Gäste haben vom Band gekauft');
+  for (let i = 1; i < g.band.length; i++) assert.ok(g.band[i - 1].t - g.band[i].t >= E.ZEIT.bandAbstand - 1e-9);
+});
+
+test('Bot folgt dem Pfeil und baut den ganzen Hafen aus (alle fünf Ausbauten, drei Tresen)', () => {
   const g = E.neuesSpiel();
-  runde(g); runde(g); E.kaufe(g, 'netz');
-  E.tippeWinde(g); bis(g, () => g.phase === 'voll');
-  const text = JSON.stringify(E.standVon(g));
-  const neu = E.neuesSpiel(E.standLesen(text));
-  assert.equal(neu.netz, true); assert.equal(neu.muenzen, 0);
-  assert.equal(neu.phase, 'voll'); assert.equal(neu.stapel, 6);
-  // mit Band kommen offene Portionen wieder aufs Band
-  const b = E.neuesSpiel(E.standLesen(JSON.stringify({ muenzen: 3, netz: true, band: true, offen: 5 })));
-  assert.equal(b.phase, 'bereit'); assert.equal(b.bandWarte, 5);
-  bis(b, () => b.muenzen === 8);
-  // kaputter oder fremder Stand
-  for (const t of [null, '', '{', '[]', '{"muenzen":-5,"netz":"ja","band":true}', '{"muenzen":"1e99"}']) {
+  const zeiten = {};
+  const t = bot(g, 1800, (x) => { for (const p of E.AUSBAU) if (x.aus[p.id] && !zeiten[p.id]) zeiten[p.id] = Math.round(x.zeit); return x.aus.tor2; });
+  assert.ok(t < 1800, 'nicht fertig, Stand: ' + JSON.stringify(zeiten));
+  console.log('Ausbau nach Sekunden:', JSON.stringify(zeiten), 'Verkauft:', g.verkauft);
+  assert.ok(zeiten.netz < 90, 'großes Netz zu spät: ' + zeiten.netz);
+  // danach geht es weiter: Bot verkauft auch an Tresen 3
+  const v = g.verkauft; bot(g, 120, () => false);
+  assert.ok(g.verkauft > v + 20);
+  assert.ok(g.theken[2].geld > 0 || g.muenzen > 0);
+});
+
+test('Spielstand: alter Stand (v1) wird übernommen, kaputte Daten sind harmlos', () => {
+  const alt = E.standLesen(JSON.stringify({ v: 1, muenzen: 12, netz: true, band: true, offen: 6 }));
+  assert.equal(alt.muenzen, 12); assert.ok(alt.aus.netz && alt.aus.band); assert.equal(alt.stapel, 6);
+  assert.equal(E.standLesen(JSON.stringify({ band: true })).aus.band, undefined, 'Band ohne Netz gibt es nicht');
+  assert.deepEqual(E.standLesen(JSON.stringify({ v: 2, aus: { tor1: true } })).aus, {}, 'nur lückenlos in Reihenfolge');
+  for (const t of [null, '', '{', '[]', '{"v":2,"muenzen":-5,"theke":"x","geld":[1e99]}']) {
     const s = E.standLesen(t);
-    assert.ok(s.muenzen >= 0 && Number.isFinite(s.muenzen));
-    assert.equal(s.band && !s.netz, false);
+    assert.ok(s.muenzen >= 0 && s.theke.length === 3 && s.geld.every(Number.isFinite));
   }
-  // Band ohne Netz ist unmöglich
-  assert.equal(E.standLesen('{"band":true}').band, false);
+  const g = E.neuesSpiel(E.standLesen(JSON.stringify({ v: 2, aus: { netz: true }, korb: 7, theke: [3, 0, 0], geld: [5, 0, 0], muenzen: 2 })));
+  const s2 = E.standLesen(JSON.stringify(E.standVon(g)));
+  assert.equal(s2.korb, 7); assert.equal(s2.theke[0], 3); assert.equal(s2.geld[0], 5); assert.ok(s2.aus.netz);
 });
 
-test('kein Zeitlimit: langes Warten ändert nichts', () => {
-  const g = E.neuesSpiel();
-  E.tippeWinde(g); bis(g, () => g.phase === 'voll');
-  laufe(g, 600, 0.25);
-  assert.equal(g.phase, 'voll'); assert.equal(g.stapel, 4); assert.equal(g.muenzen, 0);
+test('kein Zeitlimit: stehen lassen ändert nichts am Besitz', () => {
+  const g = E.neuesSpiel(E.standLesen(JSON.stringify({ v: 2, muenzen: 9, korb: 3 })));
+  warte(g, 600);
+  assert.equal(g.muenzen, 9); assert.equal(g.spieler.korb, 3);
 });

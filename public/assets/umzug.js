@@ -67,7 +67,7 @@
     { id: 'ausfahrt', name: 'Ausfahrt frei', prefix: 'ausfahrt.', haupt: ['ausfahrt.v1'],
       info: (g) => { const d = J(g['ausfahrt.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 50 Level · ' + Object.keys(d.tage || {}).length + ' Tagesrätsel', wert: lv * 100 + Object.keys(d.tage || {}).length }; } },
     { id: 'fischhafen', name: 'Fischhafen', prefix: 'fischhafen.', haupt: ['fischhafen.v1'],
-      info: (g) => { const d = J(g['fischhafen.v1']) || {}; const m = Number(d.muenzen) || 0, v = Number(d.verkauft) || 0; return { text: m + ' Hafenmünzen · ' + v + ' Portionen verkauft' + (d.band ? ' · Förderband' : d.netz ? ' · großes Netz' : ''), wert: v + m + (d.netz ? 1000 : 0) + (d.band ? 2000 : 0) }; } },
+      info: (g) => { const d = J(g['fischhafen.v1']) || {}; const m = Number(d.muenzen) || 0, v = Number(d.verkauft) || 0; const a = d.aus || { netz: d.netz, band: d.band }; const n = ['netz', 'band', 'tor1', 'gaeste', 'tor2'].filter((k) => a[k]).length; return { text: m + ' Hafenmünzen · ' + v + ' Portionen verkauft · ' + n + ' von 5 Ausbauten', wert: n * 100000 + v + m }; } },
     { id: 'neoncoast', name: 'Neon Coast – Fluchtwagen', prefix: 'neoncoast.', haupt: ['neoncoast.v1'],
       info: (g) => { const d = J(g['neoncoast.v1']) || {}; const geld = Number(d.geld) || 0, au = Array.isArray(d.autos) ? d.autos.length : 1, rek = Number(d.rekord) || 0; return { text: geld.toLocaleString('de-DE') + ' $ · ' + au + ' von 8 Autos · Rekord ' + rek.toLocaleString('de-DE') + ' $', wert: geld + au * 5000 + rek }; } },
     { id: 'gleichgleich', name: 'Gleich, gleich!', prefix: 'gleichgleich.', haupt: ['gleichgleich.v1'],

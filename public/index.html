@@ -543,7 +543,7 @@
   const gg = read('gleichgleich.v1');
   if (gg && gg.best && Object.keys(gg.best).length) { const st = Object.values(gg.best).reduce((a, b) => a + (Number(b) || 0), 0); show('gleichgleich', Object.keys(gg.best).length + ' von 21 Level · ' + st + ' ★'); }
   const fh = read('fischhafen.v1');
-  if (fh && (fh.verkauft || fh.muenzen)) show('fischhafen', n(fh.muenzen || 0) + ' Hafenmünzen' + (fh.band ? ' · Förderband' : fh.netz ? ' · großes Netz' : ''));
+  if (fh && (fh.verkauft || fh.muenzen)) { const a = fh.aus || {}; show('fischhafen', n(fh.muenzen || 0) + ' Hafenmünzen' + (a.tor2 ? ' · 3 Tresen' : a.tor1 ? ' · 2 Tresen' : (a.band || fh.band) ? ' · Förderband' : ''));}
   const lp = read('leuchtpfad.v1');
   if (lp && lp.best && Object.keys(lp.best).length) { const st = Object.values(lp.best).reduce((a, b) => a + (Number(b) || 0), 0); show('leuchtpfad', Object.keys(lp.best).length + ' von 30 Level · ' + st + ' ★'); }
   else if (lp && lp.rekord) show('leuchtpfad', 'Rekord ' + lp.rekord + ' Steine');

@@ -1,5 +1,5 @@
 // Fischhafen – Browserprüfung auf schmalem Handy und am Rechner: Startseite -> Kachel -> erster Fang und Verkauf,
-// beide Ausbauten über die Bodenfelder, Förderband-Auszahlung, Spielstand nach dem Neuladen, Mehrfachtippen,
+// Laufen mit dem Finger, Ablauf Stapel -> Tresen -> Geld, Ausbauten bis zum zweiten Tresen, Spielstand nach dem Neuladen,
 // Stummschaltung, Tastatur/Maus, Zurück zur Spieleauswahl. Eigener kleiner Static-Server (wie Cloudflare: /pfad -> pfad.html).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,143 +56,124 @@ async function oeffne(ctx, query = '?schnell') {
   await page.waitForSelector('body.ready');
   return { page, fehler };
 }
-const G = (page, f) => page.evaluate(f);
-const phase = (page) => G(page, () => window.__fischhafen.g.phase);
-const warte = (page, ph, ms = 15000) => page.waitForFunction((x) => window.__fischhafen.g.phase === x, ph, { timeout: ms });
-const tippe = async (page, name) => { const p = await page.evaluate((n) => window.__fischhafen.punkt(n), name); await page.touchscreen.tap(p.x, p.y); };
+const G = (page, f, a) => page.evaluate(f, a);
+const ort = (page, n) => page.evaluate((x) => window.__fischhafen.ort(x), n);
 const stand = (page) => G(page, () => JSON.parse(localStorage.getItem('fischhafen.v1') || 'null'));
+// Mit dem Finger (Maus-Ziehen) zum Ort laufen: Finger auflegen, in Richtung Ziel ziehen, halten bis angekommen
+async function laufe(page, name, ms = 15000) {
+  const start = await ort(page, 'spieler');
+  const vh = page.viewportSize().height, vw = page.viewportSize().width;
+  const x0 = Math.min(Math.max(start.x, 80), vw - 80), y0 = Math.min(Math.max(start.y, 140), vh - 80);
+  await page.mouse.move(x0, y0); await page.mouse.down();
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const p = await ort(page, 'spieler'), z = await ort(page, name), dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 10) break;
+    await page.mouse.move(x0 + dx / d * 40, y0 + dy / d * 40);
+    await page.waitForTimeout(40);
+  }
+  await page.mouse.up();
+  const p = await ort(page, 'spieler'), z = await ort(page, name);
+  assert.ok(Math.hypot(z.x - p.x, z.y - p.y) < 20, 'nicht angekommen bei ' + name);
+}
 
-test('Startseite -> Kachel -> erster Fang (unter 10 s) und Verkauf, ohne Scrollen', async () => {
+test('Startseite -> Kachel -> mit dem Finger zur Winde laufen, erster Fang unter 10 s, ohne Scrollen', async () => {
   const ctx = await kontext(); const page = await ctx.newPage(); const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   await page.goto(base + '/');
   const kachel = page.locator('#neu .kachel[data-slug="fischhafen"] a');
   assert.equal(await kachel.count(), 1, 'Kachel im Neu-Block');
-  const box = await kachel.locator('img').boundingBox();
-  assert.ok(box.width >= 80, 'Kachelbild sichtbar groß: ' + box.width);
   await kachel.click();
   await page.waitForURL(/\/spiele\/fischhafen$/);
   await page.waitForSelector('body.ready');
-  // alles ohne Scrollen sichtbar: Winde, Tresen, Gast liegen im Fenster
+  const t0 = Date.now();
   const masse = await G(page, () => ({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   assert.ok(masse.sh <= masse.ih && masse.sw <= masse.iw, JSON.stringify(masse));
-  for (const n of ['winde', 'gast', 'tresen', 'netzfeld']) { const p = await page.evaluate((x) => window.__fischhafen.punkt(x), n); assert.ok(p.x > 0 && p.x < 360 && p.y > 60 && p.y < 640, n + ' sichtbar: ' + JSON.stringify(p)); }
-  const t0 = Date.now();
-  await tippe(page, 'winde');
-  assert.equal(await phase(page), 'fang');
-  await warte(page, 'voll', 10000);
-  const dauer = (Date.now() - t0) / 1000;
-  assert.ok(dauer < 10, 'erster Fang dauerte ' + dauer + ' s');
-  assert.equal(await G(page, () => window.__fischhafen.g.stapel), 4);
-  await tippe(page, 'gast');
-  await warte(page, 'bereit', 10000);
-  await page.waitForFunction(() => window.__fischhafen.gezeigt === 4);
-  assert.equal(await page.textContent('#muenzen'), '4');
-  assert.equal((await stand(page)).muenzen, 4);
+  for (const n of ['winde', 'angeln', 'stapel', 'abgabe0', 'geld0', 'ausbau']) { const p = await ort(page, n); assert.ok(p.x > 0 && p.x < 360 && p.y > 60 && p.y < 640, n + ' sichtbar: ' + JSON.stringify(p)); }
+  await laufe(page, 'angeln');
+  assert.notEqual(await G(page, () => window.__fischhafen.g.winde.phase), 'bereit', 'Netz fliegt');
+  await page.waitForFunction(() => window.__fischhafen.g.stapel >= 4, null, { timeout: 10000 });
+  assert.ok((Date.now() - t0) / 1000 < 10, 'erster Fang nach ' + (Date.now() - t0) / 1000 + ' s');
   assert.deepEqual(fehler, []);
   await ctx.close();
 });
 
-test('Mehrfachtippen: kein Abbruch, keine doppelte Auszahlung', async () => {
+test('Ablauf wie in der Vorlage: Stapel aufnehmen, zum Tresen bringen, Gäste zahlen, Geld einsammeln', async () => {
   const ctx = await kontext(); const { page, fehler } = await oeffne(ctx);
-  for (let i = 0; i < 8; i++) await tippe(page, 'winde');
-  for (let i = 0; i < 6; i++) await tippe(page, 'gast');
-  await warte(page, 'voll');
-  assert.equal(await G(page, () => window.__fischhafen.g.faenge), 1);
-  for (let i = 0; i < 10; i++) { await tippe(page, 'gast'); await tippe(page, 'winde'); }
-  await page.waitForFunction(() => window.__fischhafen.g.verkauft === 4);
-  await page.waitForTimeout(600);
-  const g = await G(page, () => ({ m: window.__fischhafen.g.muenzen, v: window.__fischhafen.g.verkauft, f: window.__fischhafen.g.faenge }));
-  assert.equal(g.v % 4, 0);
-  assert.equal(g.m, g.v, 'jede verkaufte Portion genau eine Münze');
+  await laufe(page, 'angeln');
+  await page.waitForFunction(() => window.__fischhafen.g.winde.phase === 'bereit' && window.__fischhafen.g.stapel >= 4, null, { timeout: 10000 });
+  await laufe(page, 'stapel');
+  await page.waitForFunction(() => window.__fischhafen.g.spieler.korb >= 4);
+  await laufe(page, 'abgabe0');
+  await page.waitForFunction(() => window.__fischhafen.g.spieler.korb === 0);
+  await page.waitForFunction(() => window.__fischhafen.g.theken[0].geld >= 4, null, { timeout: 10000 });
+  await laufe(page, 'geld0');
+  await page.waitForFunction(() => window.__fischhafen.g.muenzen >= 4 && window.__fischhafen.gezeigt >= 4, null, { timeout: 5000 });
+  assert.equal(await page.textContent('#muenzen'), String(await G(page, () => window.__fischhafen.g.muenzen)));
+  await page.waitForTimeout(1800);
+  assert.ok((await stand(page)).muenzen >= 4, 'gespeichert');
   assert.deepEqual(fehler, []);
   await ctx.close();
 });
 
-test('Ausbauten: großes Netz für 8, sechs Portionen, Förderband für 18, Auszahlung übers Band, Neuladen', async () => {
+test('Ausbauten über die Bodenfelder, Tor öffnet zweiten Tresen, Kamera folgt, Neuladen behält alles', async () => {
   const ctx = await kontext(); const { page, fehler } = await oeffne(ctx);
-  // Bodenfeld vor dem Geld: nichts passiert
-  await tippe(page, 'netzfeld');
-  assert.equal(await G(page, () => window.__fischhafen.g.netz), false);
-  for (let r = 0; r < 2; r++) { await tippe(page, 'winde'); await warte(page, 'voll'); await tippe(page, 'gast'); await warte(page, 'bereit'); }
-  assert.equal(await G(page, () => window.__fischhafen.g.muenzen), 8);
-  await tippe(page, 'netzfeld'); await tippe(page, 'netzfeld');
-  let g = await G(page, () => ({ m: window.__fischhafen.g.muenzen, n: window.__fischhafen.g.netz }));
-  assert.deepEqual(g, { m: 0, n: true });
-  assert.equal((await stand(page)).netz, true, 'Kauf sofort gespeichert');
-  await tippe(page, 'winde'); await warte(page, 'voll');
-  assert.equal(await G(page, () => window.__fischhafen.g.stapel), 6, 'großes Netz bringt 6 Portionen');
-  await tippe(page, 'gast'); await warte(page, 'bereit');
-  for (let r = 0; r < 2; r++) { await tippe(page, 'winde'); await warte(page, 'voll'); await tippe(page, 'gast'); await warte(page, 'bereit'); }
-  assert.equal(await G(page, () => window.__fischhafen.g.muenzen), 18);
-  await tippe(page, 'bandfeld');
-  g = await G(page, () => ({ m: window.__fischhafen.g.muenzen, b: window.__fischhafen.g.band }));
-  assert.deepEqual(g, { m: 0, b: true });
-  // mit Band: Kind wirft selbst, Portionen fahren einzeln, Münzen kommen ohne Gast-Tipp
-  await page.waitForTimeout(1500);
-  assert.equal(await phase(page), 'bereit', 'Fang wird nicht automatisch ausgelöst');
-  await tippe(page, 'winde');
-  await page.waitForFunction(() => window.__fischhafen.g.bandTeile.length > 0, null, { timeout: 15000 });
-  const zwei = await page.waitForFunction(() => { const b = window.__fischhafen.g.bandTeile; return b.length >= 2 ? b.map((x) => x.t) : false; }, null, { timeout: 15000 });
-  const ts = await zwei.jsonValue(); assert.ok(ts[0] - ts[1] > 0.3, 'Portionen fahren nacheinander');
-  await page.waitForFunction(() => window.__fischhafen.g.muenzen === 6 && window.__fischhafen.g.bandTeile.length === 0, null, { timeout: 15000 });
-  await page.waitForFunction(() => window.__fischhafen.gezeigt === 6);
-  // Neuladen: ausgebauter Hafen bleibt
+  await G(page, () => { window.__fischhafen.bot = true; });
+  await page.waitForFunction(() => window.__fischhafen.g.aus.tor1, null, { timeout: 90000 });
+  const g = await G(page, () => ({ aus: window.__fischhafen.g.aus }));
+  assert.ok(g.aus.netz && g.aus.band && g.aus.tor1);
+  await page.waitForFunction(() => window.__fischhafen.g.theken[1].geld > 0 || window.__fischhafen.g.verkauft > 0 && window.__fischhafen.g.spieler.y > 720, null, { timeout: 30000 });
+  await G(page, () => { window.__fischhafen.bot = false; });
+  await page.waitForTimeout(1800);
+  const vorher = await G(page, () => ({ m: window.__fischhafen.g.muenzen, aus: window.__fischhafen.g.aus }));
   await page.reload(); await page.waitForSelector('body.ready');
-  g = await G(page, () => ({ m: window.__fischhafen.g.muenzen, n: window.__fischhafen.g.netz, b: window.__fischhafen.g.band, p: window.__fischhafen.g.phase }));
-  assert.deepEqual(g, { m: 6, n: true, b: true, p: 'bereit' });
-  assert.equal(await page.textContent('#muenzen'), '6');
+  const nachher = await G(page, () => ({ m: window.__fischhafen.g.muenzen, aus: window.__fischhafen.g.aus }));
+  assert.deepEqual(nachher.aus, vorher.aus);
+  assert.equal(nachher.m, vorher.m);
+  // zum zweiten Tresen laufen: die Kamera scrollt mit
+  await laufe(page, 'abgabe1', 20000);
+  const p = await ort(page, 'spieler');
+  assert.ok(p.y > 100 && p.y < 640, 'Pinguin bleibt im Bild: ' + JSON.stringify(p));
   assert.deepEqual(fehler, []);
-  await ctx.close();
-});
-
-test('Neuladen mit vollem Korb: Stapel ist wieder da, Gast winkt', async () => {
-  const ctx = await kontext(); const { page } = await oeffne(ctx);
-  await tippe(page, 'winde'); await warte(page, 'voll');
-  await page.reload(); await page.waitForSelector('body.ready');
-  assert.equal(await phase(page), 'voll');
-  assert.equal(await G(page, () => window.__fischhafen.g.stapel), 4);
-  await tippe(page, 'gast'); await warte(page, 'bereit');
-  assert.equal((await stand(page)).muenzen, 4);
   await ctx.close();
 });
 
 test('Hintergrundlied und Stummschaltung, bleibt nach dem Neuladen', async () => {
   const ctx = await kontext(); const { page } = await oeffne(ctx);
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'false');
-  assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Lied startet erst mit dem ersten Tipp');
-  await tippe(page, 'winde');
+  assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Lied startet erst mit der ersten Eingabe');
+  await laufe(page, 'stapel');
   await page.waitForFunction(() => !document.getElementById('musik').paused, null, { timeout: 5000 });
   await page.waitForFunction(() => window.__fischhafen.aufnahmen === 3, null, { timeout: 5000 });
+  const vor = await ort(page, 'spieler');
   await page.tap('#btnTon');
   assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Stumm hält das Lied an');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
-  assert.notEqual(await phase(page), 'liefern', 'Ton-Knopf löst keine Spielaktion aus');
+  await page.waitForTimeout(300);
+  const nach = await ort(page, 'spieler');
+  assert.ok(Math.hypot(nach.x - vor.x, nach.y - vor.y) < 2, 'Ton-Knopf bewegt den Pinguin nicht');
   await page.reload(); await page.waitForSelector('body.ready');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
-  assert.equal(await G(page, () => window.__fischhafen.g.mute), true);
   await ctx.close();
 });
 
-test('Rechner: Maus und Tastatur, Zurück zur Spieleauswahl', async () => {
-  const ctx = await kontext({ geraet: { viewport: { width: 1280, height: 800 } }, save: { muenzen: 8 } });
+test('Rechner: Pfeiltasten laufen, Maus ziehen läuft, Zurück zur Spieleauswahl', async () => {
+  const ctx = await kontext({ geraet: { viewport: { width: 1280, height: 800 } } });
   const { page, fehler } = await oeffne(ctx);
-  await page.keyboard.press('Space');
-  assert.equal(await phase(page), 'fang');
-  await warte(page, 'voll');
-  await page.keyboard.press('Enter');
-  await warte(page, 'bereit');
-  assert.equal(await G(page, () => window.__fischhafen.g.muenzen), 12);
-  await page.keyboard.press('k');
-  assert.equal(await G(page, () => window.__fischhafen.g.netz), true);
-  const p = await page.evaluate(() => window.__fischhafen.punkt('winde'));
-  await page.mouse.click(p.x, p.y);
-  assert.equal(await phase(page), 'fang');
+  const a = await G(page, () => ({ ...window.__fischhafen.g.spieler }));
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => window.__fischhafen.g.spieler.y < 418, null, { timeout: 8000 });
+  await page.keyboard.up('ArrowUp'); await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(() => window.__fischhafen.g.winde.phase !== 'bereit', null, { timeout: 8000 });
+  await page.keyboard.up('ArrowLeft');
+  const b = await G(page, () => ({ ...window.__fischhafen.g.spieler }));
+  assert.ok(b.x < a.x && b.y < a.y, 'mit Pfeiltasten zur Winde gelaufen');
+  await laufe(page, 'stapel');
   await page.keyboard.press('m');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
   await page.click('a.pz-home');
   await page.waitForURL(base + '/');
-  assert.equal(await page.locator('.kachel[data-slug="fischhafen"]').count() > 0, true);
+  assert.ok(await page.locator('.kachel[data-slug="fischhafen"]').count() > 0);
   assert.deepEqual(fehler, []);
   await ctx.close();
 });

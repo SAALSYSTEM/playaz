@@ -2,31 +2,35 @@
 
 Hafenspiel für Kinder ab 4 im Hochformat, Spielpfad **`/spiele/fischhafen`**. Vorbild ist der Fisch-Abschnitt einer Whiteout-Survival-Werbung, übertragen in die PlaySaal-Pinguinwelt mit eigenen Grafiken.
 
-## Ablauf (zwei Gesten)
-1. **Winde antippen** (oder ins Wasser tippen): Der Hafenpinguin läuft zur Winde, das Netz fährt im Bogen um einen Teil des Schwarms, zieht sich zusammen und kommt mit den zappelnden Fischen an den Kai. Am Sortiertisch springen die Portionen einzeln in den Korb, der Stapel wächst und wackelt.
-2. **Gast antippen** (oder den Tresen, die rechte Hälfte oder den Pinguin mit dem Stapel): Der Pinguin trägt den Stapel zum Tresen, die Gäste nehmen die Portionen einzeln, pro Portion hüpft eine Münze in die Kasse, der nächste Gast rückt nach.
+## Ablauf (wie in der Vorlage: selbst laufen, alles durch Drüberlaufen)
+Der Hafenpinguin läuft frei: **Finger auflegen und ziehen** (der Joystick erscheint dort, wo der Finger aufsetzt), am Rechner **Pfeiltasten/WASD** oder Maus ziehen.
 
-Erster Fang ab dem Tipp: rund 5 Sekunden. Kein Zeitlimit, kein Game-over. Tut das Kind ein paar Sekunden nichts, zeigt ein gelber Pfeil auf die nächste Stelle (in der allerersten Runde nach 1 Sekunde).
+1. **Angelplatz an der Winde:** draufstellen – das Netz fährt im Bogen um den Schwarm, kommt mit den zappelnden Fischen zurück, die Portionen springen auf den **Stapelplatz** (Turm, max. 30; voll = rotes Warnzeichen). Wer stehen bleibt, wirft immer wieder aus.
+2. **Stapelplatz:** drüberlaufen – Portion für Portion in den Korb (max. 12, der Stapel wackelt beim Laufen).
+3. **Abgabe am Tresen:** Portionen wandern auf den Tresen (max. 12). Gäste kommen von rechts, nehmen je eine Portion und zahlen in den **Geldhaufen**.
+4. **Geldhaufen:** drüberlaufen sammelt die Münzen ein.
+5. **Ausbaufeld:** draufstellen – die Münzen fließen hinein, auch in Raten (Teilzahlung bleibt gespeichert).
 
-## Wirtschaft
-| | |
-|---|---|
-| Portionen pro Fang | 4, mit großem Netz 6 |
-| Münzen | 1 Hafenmünze je verkaufter Portion |
-| Großes Netz | 8 Münzen (nach zwei Lieferungen), Bodenfeld neben der Winde |
-| Förderband | 18 Münzen (nach drei Lieferungen mit großem Netz), Bodenfeld zwischen Sortiertisch und Tresen |
+Ausbauten der Reihe nach (immer nur das nächste Feld ist sichtbar):
+| Ausbau | Preis | Wirkung |
+|---|---|---|
+| Großes Netz | 8 | 6 statt 4 Portionen pro Wurf |
+| Förderband | 20 | bringt Portionen vom Stapel selbst zum ersten Tresen |
+| Tor 1 | 40 | öffnet die Palisade: zweiter Tresen, Gäste zahlen 2 Münzen |
+| Mehr Gäste | 30 | Gäste kommen schneller und greifen schneller zu |
+| Tor 2 | 80 | dritter Tresen, Gäste zahlen 3 Münzen |
 
-Mit Förderband fahren die Portionen einzeln zum Tresen und werden ohne Tipp verkauft; jeden Fang löst das Kind weiter selbst aus (die Winde ist sofort wieder bereit).
+Ein gelber Pfeil zeigt immer auf das sinnvollste nächste Ziel (Ausbau, wenn genug Geld da ist, sonst Tresen, Geld, Stapel oder Winde); liegt es außerhalb des Bildes, steht er am Rand. Ganz am Anfang zeigt ein Finger, wie man zieht. Die Kamera folgt dem Pinguin ruhig nach unten, sobald ein Tor offen ist. Ein Test-Bot, der nur dem Pfeil folgt, baut den Hafen in rund 4 Minuten komplett aus.
 
-**Währung:** PlaySaal hat keine portalweite Shop-Währung (Casino-Coins gehören nur zu Rocket Reels/Roulette/Hold'em und sind ab 18). Die Hafenmünzen werden deshalb lokal im Spiel verwaltet.
+**Währung:** PlaySaal hat keine portalweite Shop-Währung (Casino-Coins gehören nur zu Rocket Reels/Roulette/Hold'em und sind ab 18). Die Hafenmünzen werden lokal im Spiel verwaltet.
 
 ## Robustheit
-- Alle Regeln in `public/spiele/fischhafen/engine.js` (ohne Grafik, `tick(dt)` + drei Eingaben). Tippen außerhalb der passenden Phase wird ignoriert: Doppeltipps brechen nichts ab, jede Portion zahlt genau eine Münze.
-- Spielstand `fischhafen.v1` (`muenzen`, `netz`, `band`, `offen`, `faenge`, `verkauft`, `mute`) wird nach jedem Fang, jeder Münze und jedem Kauf geschrieben. Portionen im Korb bzw. auf dem Band (`offen`) sind nach dem Neuladen wieder da. Cloud-Sync über den Präfix `fischhafen.` (Katalog-SQL `supabase/migrations/20261129090000_fischhafen.sql`).
+- Alle Regeln in `public/spiele/fischhafen/engine.js` (ohne Grafik: `tick(dt, richtung)`), Orte und Preise ebenfalls dort.
+- Spielstand `fischhafen.v1` mit `v: 2` (`muenzen`, `aus`, `bezahlt`, `stapel`, `korb`, `theke[]`, `geld[]`, `faenge`, `verkauft`, `mute`), gespeichert spätestens alle 1,5 s nach einer Änderung, sofort nach jedem Kauf und beim Verlassen. Alte Stände der Tipp-Version (v1) werden übernommen (Münzen, Netz, Band, offene Portionen).
 
 ## Bedienung
-- Handy: Tippen, große Trefferflächen, kein Scrollen, Zoom gesperrt. Zurück-Knopf oben links (zur Spieleauswahl), Ton-Knopf oben rechts.
-- Rechner: Maus wie Tippen; **Leertaste/Enter** = nächste sinnvolle Aktion, **W/1/←** Winde, **G/2/→** Gast, **K/B/3** Ausbau kaufen, **M** Ton.
+- Handy: Finger ziehen, keine Seiten-Scrollbewegung, Zoom gesperrt. Zurück-Knopf oben links (zur Spieleauswahl), Ton-Knopf oben rechts.
+- Rechner: Pfeiltasten/WASD oder Maus ziehen, **M** Ton.
 
 ## Grafiken und Ton
 Alle 17 Motive stammen von ChatGPT (Originale in `design/fischhafen/fh-*.png`, geliefert am 29.11.2026); fehlt eins, zeichnet das Spiel einen Platzhalter. Neue ChatGPT-Bilder nach `design/fischhafen/PROMPTS.md` erzeugen, als `design/fischhafen/fh-<name>.png` ablegen, dann `python3 tools/fischhafen-assets.py` (WebP nach `public/spiele/fischhafen/img/`, Eintrag in `bilder.js`). Die Hafenszene wird im Spielraster 400 × 720 verankert, die Uferkante im Code (`kanteY`) folgt dem gelieferten Bild; Lageplan als Referenz: `design/fischhafen/ref-layout.png`.

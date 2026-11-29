@@ -1,48 +1,36 @@
-// FISCHHAFEN – Oberfläche: Szene zeichnen, Tippen/Maus/Tastatur, Ton, Spielstand.
-// Regeln und Zeiten stehen in engine.js. Alle Bilder werden gezeichnet, bis ChatGPT-Bilder in bilder.js eingetragen sind.
+// FISCHHAFEN – Oberfläche: Szene zeichnen, Laufen (Finger ziehen / Tastatur), Ton, Spielstand.
+// Regeln, Orte und Zeiten stehen in engine.js. Bilder von ChatGPT (bilder.js); fehlt eins, wird es gezeichnet.
 import * as E from './engine.js';
 import { BILDER } from './bilder.js';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const SCHNELL = Q.has('schnell') ? 4 : 1;          // nur für Tests: alles 4× so schnell
+const SCHNELL = Q.has('schnell') ? 3 : 1;          // nur für Tests
 const COVER = Q.get('cover');                       // 'kachel' | 'social' – Motiv für Kachel und Teilen-Vorschau
 
 // ---- Spielfeld (logische Einheiten, Hochformat) ---------------------------------------------------------------
 const W = 400, H = 720;
-const kanteY = (x) => 344 - 0.43 * x;              // Uferkante wie im Hafenbild: links tiefer, rechts höher
-const WINDE = { x: 62, y: 362 };
-const AN_WINDE = { x: 104, y: 410 };              // hier steht der Pinguin beim Kurbeln
-const TISCH = { x: 150, y: 430 };
-const ZUHAUSE = { x: 158, y: 486 };               // Pinguin wartet am Sortiertisch
-const AM_TRESEN = { x: 250, y: 548 };
-const TRESEN = { x: 304, y: 528 };
-const KASSE = { x: 304, y: 470 };
+const kanteY = E.kanteY;
+const WINDE = E.ORTE.winde, TISCH = E.ORTE.tisch, BAND_A = E.ORTE.bandA, BAND_B = E.ORTE.bandB;
 const SCHWARM = { x: 186, y: 160 };
 const FANG = { x: 150, y: 192 };                   // Mitte des Netzbogens
-const LANDUNG = { x: 146, y: 392 };                // hier kommt das Netz an den Kai
-const BAND_A = { x: 192, y: 430 }, BAND_B = { x: 282, y: 488 };
-const PLATZ = [{ x: 352, y: 506 }, { x: 362, y: 588 }, { x: 370, y: 666 }];
-const AUSGANG = { x: 450, y: 420 }, EINGANG = { x: 450, y: 720 };
-const PAD = { netz: { x: 66, y: 486 }, band: { x: 238, y: 452 } };
+const LANDUNG = { x: 146, y: 392 };
 const NETZ_R = { klein: 78, gross: 104 };
+const WELT_UNTEN = 1480;
 
 // ---- Zustand -------------------------------------------------------------------------------------------
 let stand = E.leererStand();
 try { stand = E.standLesen(localStorage.getItem(E.STORE)); } catch { /* privat */ }
 const g = E.neuesSpiel(stand);
-let gezeigt = g.muenzen;           // HUD-Zähler läuft den echten Münzen hinterher (Münzen fliegen erst in die Kasse)
-let letzteEingabe = performance.now(), ersteRunde = g.faenge === 0;
+let letzteEingabe = performance.now(), hatGelaufen = g.faenge > 0;
 let kaufAnim = null;               // { id, t }
-let bandBau = g.band ? 1 : 0, windeBau = g.netz ? 1 : 0;
-let padWackel = 0, windeWackel = 0;
+const bau = { band: g.aus.band ? 1 : 0, netz: g.aus.netz ? 1 : 0, tor1: g.aus.tor1 ? 1 : 0, tor2: g.aus.tor2 ? 1 : 0, gaeste: 1 };
 const fluege = [];                 // Portionen und Münzen in der Luft
-const funken = [];                 // Spritzer, Sterne
+const funken = [];
 const fische = [];
-const gaeste = [];
-let netzFische = [];               // gefangene Fische (wandern mit dem Netz)
-let zeit = 0;
-let coverModus = false;
+const uiGaeste = new Map();        // Gast-ID -> Figur
+let netzFische = [];
+let zeit = 0, coverModus = false, stapelRot = 0, hudHupf = 0;
 
 // ---- Bilder (optional) ----------------------------------------------------------------------------------
 const img = {};
@@ -59,19 +47,25 @@ function sprite(name, x, y, h, spiegeln = false, ctx = c) {
   return true;
 }
 
-// ---- Canvas -----------------------------------------------------------------------------------------------
+// ---- Canvas und Kamera -------------------------------------------------------------------------------------
 const can = $('game');
 const c = can.getContext('2d');
-let cw = 0, ch = 0, dpr = 1, s = 1, ox = 0, oy = 0, hg = null, hgNeu = true;
+let cw = 0, ch = 0, dpr = 1, s = 1, ox = 0, camY = 0, sichtH = H, hg = null, hgNeu = true, hgOffen = 0;
 function groesse() {
   const r = can.getBoundingClientRect();
   cw = r.width; ch = r.height; dpr = Math.min(2.5, window.devicePixelRatio || 1);
   can.width = Math.round(cw * dpr); can.height = Math.round(ch * dpr);
-  s = Math.min(cw / W, ch / H); ox = (cw - W * s) / 2; oy = (ch - H * s) / 2;
-  hgNeu = true;
+  s = Math.min(cw / W, ch / H); ox = (cw - W * s) / 2; sichtH = ch / s;
+  camY = kameraZiel(); hgNeu = true;
 }
-const zuLogisch = (px, py) => ({ x: (px - ox) / s, y: (py - oy) / s });
-const zuBild = (x, y) => ({ x: ox + x * s, y: oy + y * s });
+function kameraZiel() {
+  const rand = Math.max(0, sichtH - H) / 2;
+  const oben = -rand, unten = E.offen(g) === 1 ? H + rand : E.BEREICHE[E.offen(g) - 1].unten + 90;
+  const ziel = g.spieler.y - sichtH * 0.52;
+  return Math.max(oben, Math.min(unten - sichtH, ziel));
+}
+const zuWelt = (px, py) => ({ x: (px - ox) / s, y: py / s + camY });
+const zuBild = (x, y) => ({ x: ox + x * s, y: (y - camY) * s });
 
 // ---- kleine Helfer ------------------------------------------------------------------------------------------
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -86,8 +80,7 @@ let seed = 7; const zufall = () => ((seed = (seed * 16807) % 2147483647) / 21474
 // =============================================================================================================
 // Hintergrund (einmal pro Größe gezeichnet)
 // =============================================================================================================
-function zeichneHintergrund(ctx) {
-  const l = -ox / s - 4, r = W + ox / s + 4, o = -oy / s - 4, u = H + oy / s + 4;
+function zeichneHintergrund(ctx, l, r, o, u) {
   if (img.hafen) {
     // Die Szene ist im Spielraster (400 × 720) verankert, damit Uferkante, Winde und Tresen zum Bild passen.
     // Ränder darüber/darunter (sehr lange Handys) werden mit der Wasser- bzw. Holzfarbe aufgefüllt.
@@ -152,6 +145,70 @@ function zeichneHintergrund(ctx) {
 function poller(ctx, x, y) { ell(ctx, x, y + 2, 7, 3, 'rgba(0,0,0,.25)'); ctx.fillStyle = '#4b3324'; rrect(ctx, x - 6, y - 14, 12, 16, 4); ctx.fill(); ell(ctx, x, y - 14, 6, 3, '#f3f9fb'); }
 function fass(ctx, x, y) { ell(ctx, x, y + 3, 13, 5, 'rgba(0,0,0,.2)'); ctx.fillStyle = '#8a5229'; rrect(ctx, x - 12, y - 26, 24, 28, 7); ctx.fill(); ctx.fillStyle = '#4f4f55'; ctx.fillRect(x - 12, y - 20, 24, 3); ctx.fillRect(x - 12, y - 8, 24, 3); ell(ctx, x, y - 26, 12, 4.5, '#f2f8fb'); }
 function kiste(ctx, x, y) { ell(ctx, x, y + 3, 16, 5, 'rgba(0,0,0,.2)'); ctx.fillStyle = '#b07a40'; ctx.fillRect(x - 15, y - 20, 30, 22); ctx.strokeStyle = '#7a4c24'; ctx.lineWidth = 2; ctx.strokeRect(x - 15, y - 20, 30, 22); ctx.beginPath(); ctx.moveTo(x - 15, y - 20); ctx.lineTo(x + 15, y + 2); ctx.stroke(); ctx.fillStyle = '#d29b5c'; ctx.beginPath(); ctx.moveTo(x - 15, y - 20); ctx.lineTo(x - 9, y - 27); ctx.lineTo(x + 21, y - 27); ctx.lineTo(x + 15, y - 20); ctx.fill(); ell(ctx, x + 2, y - 25, 10, 2.5, '#f2f8fb'); }
+
+// Erweiterungen unterhalb der Palisade: Holzplanken (offen) oder verschneiter Bauplatz (noch zu)
+function zeichneErweiterungen(ctx, l, r) {
+  const n = E.offen(g);
+  for (let b = 1; b < 3; b++) {
+    const B = E.BEREICHE[b], y0 = E.ZAUN[b - 1].y + 4, y1 = b < 2 ? E.ZAUN[b].y + 4 : WELT_UNTEN + 200;
+    if (b < n) {
+      const kg = ctx.createLinearGradient(0, y0, 0, y1); kg.addColorStop(0, '#eda75a'); kg.addColorStop(1, '#de9445');
+      ctx.fillStyle = kg; ctx.fillRect(l, y0, r - l, y1 - y0);
+      ctx.save(); ctx.beginPath(); ctx.rect(l, y0, r - l, y1 - y0); ctx.clip();
+      ctx.strokeStyle = 'rgba(140,74,22,.45)'; ctx.lineWidth = 2.2;
+      for (let y = y0 - 200; y < y1 + 200; y += 24) { ctx.beginPath(); ctx.moveTo(l, y - 0.43 * l); ctx.lineTo(r, y - 0.43 * r); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(150,84,30,.16)'; ctx.lineWidth = 1.2; seed = 40 + b;
+      for (let i = 0; i < 60; i++) { const x = lerp(l, r, zufall()), y = lerp(y0, y1, zufall()); ctx.beginPath(); ctx.ellipse(x, y, 14, 4, -0.41, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+      // Schnee an den Rändern und etwas Hafenkram
+      for (let y = y0; y < y1; y += 46) { ell(ctx, l + 4, y + 20, 16, 26, '#eef6fb'); ell(ctx, r - 2, y + 4, 12, 22, '#eef6fb'); }
+      fass(ctx, 34, y0 + 70); fass(ctx, 52, y0 + 88); kiste(ctx, 40, y0 + 250); kiste(ctx, 66, y0 + 262); fass(ctx, 140, y0 + 300);
+    } else {
+      const sg = ctx.createLinearGradient(0, y0, 0, y1); sg.addColorStop(0, '#e9f4f9'); sg.addColorStop(1, '#d4e8f2');
+      ctx.fillStyle = sg; ctx.fillRect(l, y0, r - l, y1 - y0);
+      seed = 60 + b;
+      for (let i = 0; i < 18; i++) ell(ctx, lerp(l, r, zufall()), lerp(y0 + 30, Math.min(y1, y0 + 420), zufall()), 26 + zufall() * 30, 8 + zufall() * 6, 'rgba(160,200,220,.25)');
+      for (let i = 0; i < 5; i++) tanne(ctx, lerp(l + 30, r - 30, zufall()), lerp(y0 + 80, Math.min(y1, y0 + 380), zufall()));
+      break;   // weiter unten nur Schnee
+    }
+  }
+  // Palisaden der Erweiterungen (Bereich 1 hat seine im Hafenbild)
+  for (let b = 1; b < n && b < 3; b++) { const z = E.ZAUN[b]; if (z) palisade(ctx, l, r, z.y, b + 1 < n || false); else palisade(ctx, l, r, E.BEREICHE[b].unten + 40, false); }
+  // Tor in der ersten Palisade
+  if (n > 1) torOffen(ctx, E.ZAUN[0]); else torZu(ctx, E.ZAUN[0]);
+  if (n === 2) torZu(ctx, E.ZAUN[1]);
+}
+function palisade(ctx, l, r, y, torAuf) {
+  const z = { tor: [150, 232] };
+  for (let x = l - 6; x < r + 6; x += 16) {
+    if (torAuf && x > z.tor[0] - 8 && x < z.tor[1] - 4) continue;
+    ctx.fillStyle = '#8a5229'; rrect(ctx, x, y - 34, 14, 52, 6); ctx.fill();
+    ctx.fillStyle = '#b06f36'; rrect(ctx, x + 2, y - 32, 6, 48, 3); ctx.fill();
+    ell(ctx, x + 7, y - 34, 7.5, 4.5, '#f3f9fb');
+  }
+  ctx.strokeStyle = '#e2c48e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(l, y - 14); ctx.lineTo(r, y - 14); ctx.stroke();
+}
+function torOffen(ctx, z) {
+  const kg = ctx.createLinearGradient(0, z.y - 70, 0, z.y + 40); kg.addColorStop(0, '#e9a75b'); kg.addColorStop(1, '#eda75a');
+  ctx.fillStyle = kg; ctx.fillRect(z.tor[0], z.y - 66, z.tor[1] - z.tor[0], 110);
+  ctx.strokeStyle = 'rgba(150,84,30,.3)'; ctx.lineWidth = 2;
+  for (let y = z.y - 60; y < z.y + 44; y += 22) { ctx.beginPath(); ctx.moveTo(z.tor[0], y); ctx.lineTo(z.tor[1], y - 8); ctx.stroke(); }
+  for (const x of [z.tor[0] - 4, z.tor[1] - 10]) { ctx.fillStyle = '#7a4520'; rrect(ctx, x, z.y - 74, 16, 70, 6); ctx.fill(); ell(ctx, x + 8, z.y - 74, 9, 5, '#f3f9fb'); }
+}
+function torZu(ctx, z) {
+  const x0 = z.tor[0], x1 = z.tor[1], y = z.y;
+  ctx.fillStyle = '#9b5f2c'; rrect(ctx, x0, y - 58, x1 - x0, 50, 6); ctx.fill();
+  ctx.strokeStyle = '#6b3d18'; ctx.lineWidth = 3;
+  for (let x = x0 + 10; x < x1; x += 14) { ctx.beginPath(); ctx.moveTo(x, y - 56); ctx.lineTo(x, y - 10); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(x0 + 4, y - 52); ctx.lineTo(x1 - 4, y - 14); ctx.stroke();
+  ell(ctx, (x0 + x1) / 2, y - 58, (x1 - x0) / 2, 5, '#f3f9fb');
+}
+function tanne(ctx, x, y) {
+  ell(ctx, x, y + 4, 18, 6, 'rgba(60,90,110,.18)');
+  ctx.fillStyle = '#6b4a2a'; ctx.fillRect(x - 3, y - 8, 6, 12);
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = i % 2 ? '#2f7a5c' : '#2a6b52'; ctx.beginPath(); ctx.moveTo(x, y - 52 + i * 12); ctx.lineTo(x - 20 + i * 2, y - 14 + i * 4); ctx.lineTo(x + 20 - i * 2, y - 14 + i * 4); ctx.closePath(); ctx.fill(); }
+  ell(ctx, x, y - 46, 6, 3, '#f3f9fb');
+}
 
 // =============================================================================================================
 // Figuren und Gegenstände
@@ -318,39 +375,48 @@ function band(ctx, laenge, lauf) {
   ctx.restore();
 }
 // Bodenfeld für einen Ausbau
-function bodenfeld(ctx, id, p, anteil, bereit, wackel) {
+// Bodenfeld für einen Ausbau: Bild, Restpreis und Fortschritt
+function bodenfeld(ctx, p, anteil, bereit, rest, stehtDrauf) {
   const puls = bereit ? 1 + Math.sin(zeit * 6) * 0.06 : 1;
-  ctx.save(); ctx.translate(p.x + Math.sin(wackel * 40) * wackel * 8, p.y); ctx.scale(puls, puls);
-  ell(ctx, 0, 6, 42, 12, 'rgba(20,30,40,.2)');
-  ctx.fillStyle = bereit ? 'rgba(255,210,28,.95)' : 'rgba(255,255,255,.55)';
-  rrect(ctx, -38, -32, 76, 58, 16); ctx.fill();
-  ctx.setLineDash([7, 5]); ctx.lineWidth = 3; ctx.strokeStyle = bereit ? '#ff9200' : 'rgba(80,60,40,.45)'; rrect(ctx, -34, -28, 68, 50, 13); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(puls, puls);
+  ell(ctx, 0, 6, 44, 13, 'rgba(20,30,40,.2)');
+  ctx.fillStyle = bereit ? 'rgba(255,210,28,.95)' : 'rgba(255,255,255,.7)';
+  rrect(ctx, -40, -34, 80, 64, 16); ctx.fill();
+  ctx.setLineDash([7, 5]); ctx.lineWidth = 3; ctx.strokeStyle = bereit || stehtDrauf ? '#ff9200' : 'rgba(80,60,40,.45)'; rrect(ctx, -36, -30, 72, 56, 13); ctx.stroke(); ctx.setLineDash([]);
   if (bereit) { ctx.shadowColor = 'rgba(255,210,28,.9)'; ctx.shadowBlur = 18; }
-  if (sprite(id === 'netz' ? 'feld-netz' : 'feld-band', 0, 4, 40, false, ctx)) { /* ChatGPT-Bild */ }
-  else if (id === 'netz') {
-    // größeres Netz: Kreis mit Maschen und Schwimmern + Pfeil nach außen
-    ctx.save(); ctx.beginPath(); ctx.arc(-6, -6, 16, 0, Math.PI * 2); ctx.clip();
-    ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 1.2;
-    for (let i = -24; i < 24; i += 5) { ctx.beginPath(); ctx.moveTo(-30, i - 6); ctx.lineTo(20, i + 14); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-30, i + 14); ctx.lineTo(20, i - 6); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = '#e9d6a6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-6, -6, 16, 0, Math.PI * 2); ctx.stroke();
-    for (let a = 0; a < 6; a++) ell(ctx, -6 + Math.cos(a) * 16, -6 + Math.sin(a) * 16, 2.6, 2.6, '#ff7a1a');
-    fischForm(ctx, -9, -8, 0.4, 0.9); fischForm(ctx, -2, -2, -0.3, 0.9);
-    ctx.fillStyle = '#137a86'; ctx.beginPath(); ctx.moveTo(14, -14); ctx.lineTo(26, -20); ctx.lineTo(24, -7); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#137a86'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(8, -6); ctx.lineTo(22, -14); ctx.stroke();
-  } else {
-    ctx.save(); ctx.translate(-24, -6); ctx.scale(0.5, 0.5);
-    ctx.fillStyle = '#3d4450'; rrect(ctx, 0, -9, 96, 18, 9); ctx.fill(); ctx.fillStyle = '#59616f'; rrect(ctx, 3, -7, 90, 14, 7); ctx.fill();
-    ell(ctx, 3, 0, 6, 8, '#2b313b'); ell(ctx, 93, 0, 6, 8, '#2b313b');
-    ctx.restore();
-    portion(ctx, -10, -12, 0.8); portion(ctx, 12, -12, 0.8);
+  const bild = { netz: 'feld-netz', band: 'feld-band' }[p.id];
+  if (bild && sprite(bild, 0, 2, 36, false, ctx)) { /* ChatGPT-Bild */ }
+  else if (p.id === 'gaeste') { for (let i = 0; i < 3; i++) pinguin(ctx, -16 + i * 16, 2, 26, { muetze: ['#FFD21C', '#5aa0e6', '#ff9200'][i], schal: '#e8432e', bild: null }); }
+  else if (p.id === 'tor1' || p.id === 'tor2') {
+    ctx.fillStyle = '#5b3a1e'; rrect(ctx, -14, -12, 28, 22, 5); ctx.fill();
+    ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, -12, 9, Math.PI, 0); ctx.stroke();
+    ell(ctx, 0, -2, 3.5, 3.5, GELB);
+    ctx.fillStyle = PETROL; rrect(ctx, 16, -24, 18, 14, 4); ctx.fill(); fischForm(ctx, 25, -17, 0, 0.8);
   }
   ctx.shadowBlur = 0;
-  // Preis-Fortschritt: Münze + Balken
-  muenze(ctx, -24, 14, 7);
-  ctx.fillStyle = 'rgba(17,18,26,.25)'; rrect(ctx, -13, 9, 44, 10, 5); ctx.fill();
-  ctx.fillStyle = bereit ? '#ff9200' : '#FFD21C'; rrect(ctx, -13, 9, Math.max(10, 44 * anteil), 10, 5); ctx.fill();
+  muenze(ctx, -24, 18, 8);
+  ctx.fillStyle = '#11121A'; ctx.font = '700 17px Fredoka, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(String(rest), -13, 19);
+  ctx.fillStyle = 'rgba(17,18,26,.2)'; rrect(ctx, 10, 13, 24, 9, 4.5); ctx.fill();
+  ctx.fillStyle = '#ff9200'; rrect(ctx, 10, 13, Math.max(6, 24 * anteil), 9, 4.5); ctx.fill();
   ctx.restore();
+}
+// Bodenmarke (Ring) für Angelplatz, Abgabe und Geld
+function marke(ctx, o, farbe, aktiv) {
+  ctx.save(); ctx.translate(o.x, o.y);
+  const p = aktiv ? 1 + Math.sin(zeit * 5) * 0.05 : 1; ctx.scale(p, p);
+  ctx.fillStyle = farbe + (aktiv ? '55' : '30'); ctx.beginPath(); ctx.ellipse(0, 0, o.r, o.r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = farbe + (aktiv ? 'ff' : '99'); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
+function stapelTurm(ctx, x, y, n, rot) {
+  // bis zu 30 Portionen in drei Säulen – wie der Turm in der Vorlage
+  for (let i = 0; i < n; i++) { const sp = Math.floor(i / 10), h = i % 10; portion(ctx, x - 14 + sp * 14, y - 4 - h * 6.4 - sp * 2, 1.0); }
+  if (rot > 0) { ctx.globalAlpha = Math.min(1, rot); ctx.fillStyle = '#e8432e'; ctx.beginPath(); ctx.moveTo(x, y - 96); ctx.lineTo(x - 14, y - 72); ctx.lineTo(x + 14, y - 72); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 90, 3, 10); ctx.fillRect(x - 1.5, y - 78, 3, 3); ctx.globalAlpha = 1; }
+}
+function geldHaufen(ctx, x, y, n) {
+  const k = Math.min(n, 24);
+  for (let i = 0; i < k; i++) { const sp = i % 4, h = Math.floor(i / 4); muenze(ctx, x - 12 + sp * 8 + (h % 2) * 4, y - h * 4.5, 6.5); }
 }
 
 // =============================================================================================================
@@ -378,17 +444,17 @@ function fischeBewegen(dt) {
   }
 }
 
+
 // =============================================================================================================
-// Ablauf sichtbar machen
+// Netz (folgt der Winde in der Spiellogik)
 // =============================================================================================================
 function netzLage() {
-  const R0 = g.fangGross ? NETZ_R.gross : NETZ_R.klein;
-  if (g.phase !== 'fang' || g.schritt === 'hin') return null;
-  const p = (d) => klemm(g.t / d);
-  if (g.schritt === 'aus') return { x: FANG.x, y: FANG.y, r: R0, bogen: weich(p(E.ZEIT.aus)) * Math.PI * 2 * 0.98, zu: 0 };
-  if (g.schritt === 'zu') { const t = weich(p(E.ZEIT.zu)); return { x: FANG.x, y: FANG.y, r: R0 * (1 - 0.38 * t), bogen: Math.PI * 2, zu: t }; }
-  if (g.schritt === 'ein') { const t = weich(p(E.ZEIT.ein)); return { x: lerp(FANG.x, LANDUNG.x, t), y: lerp(FANG.y, LANDUNG.y, t), r: lerp(R0 * 0.62, 26, t), bogen: Math.PI * 2, zu: 1 }; }
-  if (g.schritt === 'sort') { const rest = 1 - g.sortiert / Math.max(1, g.fangAnzahl); return { x: TISCH.x - 4, y: TISCH.y - 22, r: 24 * (0.55 + 0.45 * rest), bogen: Math.PI * 2, zu: 1, liegt: true, rest }; }
+  const w = g.winde, R0 = w.gross ? NETZ_R.gross : NETZ_R.klein;
+  const p = (d) => klemm(w.t / d);
+  if (w.phase === 'aus') return { x: FANG.x, y: FANG.y, r: R0, bogen: weich(p(E.ZEIT.aus)) * Math.PI * 2 * 0.98, zu: 0 };
+  if (w.phase === 'zu') { const t = weich(p(E.ZEIT.zu)); return { x: FANG.x, y: FANG.y, r: R0 * (1 - 0.38 * t), bogen: Math.PI * 2, zu: t }; }
+  if (w.phase === 'ein') { const t = weich(p(E.ZEIT.ein)); return { x: lerp(FANG.x, LANDUNG.x, t), y: lerp(FANG.y, LANDUNG.y, t), r: lerp(R0 * 0.62, 26, t), bogen: Math.PI * 2, zu: 1 }; }
+  if (w.phase === 'sort') { const rest = 1 - w.sortiert / Math.max(1, w.anzahl); return { x: TISCH.x - 4, y: TISCH.y - 22, r: 24 * (0.55 + 0.45 * rest), bogen: Math.PI * 2, zu: 1, liegt: true, rest }; }
   return null;
 }
 let maschen = null;
@@ -408,7 +474,7 @@ function zeichneNetz(ctx, n) {
     pts.push({ x: n.x + Math.cos(a) * (n.r + wob), y: n.y + Math.sin(a) * (n.r + wob) * 0.82 });
   }
   // Seil von der Winde
-  const wx = WINDE.x + (g.netz ? 4 : 0), wy = WINDE.y - 26;
+  const wx = WINDE.x + (g.aus.netz ? 4 : 0), wy = WINDE.y - 26;
   ctx.strokeStyle = '#e9d6a6'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
   if (!n.liegt) { ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo((wx + pts[0].x) / 2, (wy + pts[0].y) / 2 + 12, pts[0].x, pts[0].y); ctx.stroke(); }
   // Maschen
@@ -436,60 +502,11 @@ function netzFischeBewegen(n) {
   });
 }
 function fischeFangen() {
-  const k = g.fangGross ? 20 : 13;
+  const k = g.winde.gross ? 20 : 13;
   const frei = fische.filter((f) => !f.gefangen && f.alpha > 0.5).sort((a, b) => dist(a, FANG) - dist(b, FANG)).slice(0, k);
   netzFische = frei.map((f) => { f.gefangen = true; const rx = klemm((f.x - FANG.x) / 80, -0.85, 0.85), ry = klemm((f.y - FANG.y) / 70, -0.8, 0.8); return { rx, ry, x: f.x, y: f.y, ang: f.ang, ang0: f.ang, fisch: f }; });
 }
 function fischeFreigeben() { for (const n of netzFische) fischNeu(n.fisch, true); netzFische = []; }
-
-// Pinguin-Position aus der Phase
-function pinguinLage() {
-  const p = (d) => klemm(g.t / d);
-  if (g.phase === 'fang') {
-    if (g.schritt === 'hin') { const t = p(E.ZEIT.hin); return { x: lerp(ZUHAUSE.x, AN_WINDE.x, weich(t)), y: lerp(ZUHAUSE.y, AN_WINDE.y, weich(t)), blick: -1, gehen: t * 2, korb: true }; }
-    if (g.schritt === 'sort') { const t = klemm(g.t / 0.3); return { x: lerp(AN_WINDE.x, ZUHAUSE.x, weich(t)), y: lerp(AN_WINDE.y, ZUHAUSE.y, weich(t)), blick: -1, gehen: t < 1 ? t * 1.5 : null, korb: !g.band }; }
-    return { ...AN_WINDE, blick: -1, kurbeln: true, korb: true };
-  }
-  if (g.phase === 'liefern') {
-    if (g.schritt === 'hin') { const t = p(E.ZEIT.lHin); return { x: lerp(ZUHAUSE.x, AM_TRESEN.x, weich(t)), y: lerp(ZUHAUSE.y, AM_TRESEN.y, weich(t)), blick: 1, gehen: t * 3, korb: true }; }
-    if (g.schritt === 'geben') return { ...AM_TRESEN, blick: 1, korb: true };
-    const t = p(E.ZEIT.lZurueck); return { x: lerp(AM_TRESEN.x, ZUHAUSE.x, weich(t)), y: lerp(AM_TRESEN.y, ZUHAUSE.y, weich(t)), blick: -1, gehen: t * 2.4, korb: true };
-  }
-  return { ...ZUHAUSE, blick: g.phase === 'voll' ? 1 : -1, korb: !g.band || g.stapel > 0 };
-}
-function korbOben(pl, n) { const k = 76 / 60, mitBild = !!img.pinguin; return { x: pl.x + (pl.blick || 1) * 15 * k, y: pl.y - (mitBild ? 25 : 21) * k - n * 6.2 * k }; }
-
-// Gäste
-const FARBEN = [
-  { muetze: '#FFD21C', schal: '#e8432e', bommel: '#ffe680' }, { schal: '#e8432e' }, { muetze: '#5aa0e6', schal: '#5aa0e6', bommel: '#fff' },
-  { muetze: '#ff9200', bommel: '#fff' }, { muetze: '#7bc96f', schal: '#ffffff', bommel: '#fff' }, { schal: '#b56ad8' }
-];
-let farbNr = 0;
-function gastNeu(platz, x, y) { const f = FARBEN[farbNr++ % FARBEN.length]; gaeste.push({ platz, x, y, ...f, geht: false, haelt: 0, t: 0 }); }
-for (let i = 0; i < 3; i++) gastNeu(i, PLATZ[i].x, PLATZ[i].y);
-function gastBedienen(vonX, vonY) {
-  const vorne = gaeste.find((q) => q.platz === 0 && !q.geht) || gaeste.find((q) => !q.geht);
-  if (!vorne) return null;
-  vorne.platz = -1;
-  for (const q of gaeste) if (!q.geht && q.platz > 0) q.platz--;
-  gastNeu(2, EINGANG.x, EINGANG.y);
-  fluege.push({ art: 'portion', x0: vonX, y0: vonY, ziel: vorne, t: 0, d: 0.28, h: 26, fertig: () => { vorne.haelt = 1; vorne.geht = true; vorne.t = 0; muenzeFliegt(vorne.x, vorne.y - 50); sfx('happy'); funkeln(vorne.x, vorne.y - 60, '#FFD21C', 5); } });
-  return vorne;
-}
-function gaesteBewegen(dt) {
-  for (const q of gaeste) {
-    q.t += dt;
-    const z = q.geht ? (q.t > 0.25 ? AUSGANG : { x: q.x, y: q.y }) : PLATZ[Math.max(0, q.platz)];
-    const dx = z.x - q.x, dy = z.y - q.y, d = Math.hypot(dx, dy), v = 230 * dt;
-    q.laeuft = d > 1;
-    if (d > v) { q.x += dx / d * v; q.y += dy / d * v; q.gang = (q.gang || 0) + dt * 3; } else { q.x = z.x; q.y = z.y; q.gang = null; }
-  }
-  for (let i = gaeste.length - 1; i >= 0; i--) if (gaeste[i].geht && gaeste[i].x > W + 30) gaeste.splice(i, 1);
-}
-function muenzeFliegt(x, y) {
-  fluege.push({ art: 'muenze', x0: x, y0: y, x1: KASSE.x, y1: KASSE.y - 18, t: 0, d: 0.5, h: 46, fertig: () => { gezeigt = Math.min(g.muenzen, gezeigt + 1); kasseHupf = 1; sfx('muenze'); hudZeigen(true); } });
-}
-let kasseHupf = 0;
 function funkeln(x, y, farbe, n) { for (let i = 0; i < n; i++) funken.push({ x, y, vx: (zufall() - 0.5) * 120, vy: -40 - zufall() * 90, t: 0, d: 0.6 + zufall() * 0.3, farbe, stern: true }); }
 function spritzer(x, y, n) { for (let i = 0; i < n; i++) funken.push({ x: x + (zufall() - 0.5) * 30, y, vx: (zufall() - 0.5) * 90, vy: -60 - zufall() * 80, t: 0, d: 0.5 + zufall() * 0.3, farbe: '#e9fbff' }); }
 
@@ -545,151 +562,208 @@ function sfx(n) {
   }
 }
 
+
 // =============================================================================================================
-// Ereignisse aus der Spiellogik
+// Gäste (Figuren zu den Warteschlangen der Spiellogik)
 // =============================================================================================================
-function speichern() { try { localStorage.setItem(E.STORE, JSON.stringify(E.standVon(g))); } catch { /* voll/privat */ } }
-function ereignisse() {
-  for (const e of E.holeEvents(g)) {
-    if (e.typ === 'los') { sfx('tipp'); windeWackel = 0; status('Der Pinguin wirft das Netz aus.'); }
-    else if (e.typ === 'wurf') sfx('wurf');
-    else if (e.typ === 'zu') { sfx('platsch'); spritzer(FANG.x, FANG.y, 10); fischeFangen(); sfx('zu'); }
-    else if (e.typ === 'ein') spritzer(FANG.x, FANG.y + 20, 6);
-    else if (e.typ === 'gefangen') { portionTon = 0; }
-    else if (e.typ === 'portion') {
-      sfx('portion');
-      if (e.aufsBand) fluege.push({ art: 'portion', x0: TISCH.x, y0: TISCH.y - 24, x1: BAND_A.x + 4, y1: BAND_A.y - 6, t: 0, d: 0.26, h: 22 });
-      else fluege.push({ art: 'portion', zuKorb: true, x0: TISCH.x, y0: TISCH.y - 24, t: 0, d: 0.3, h: 30 });
-      if (e.nr >= g.fangAnzahl) fischeFreigeben();
-    }
-    else if (e.typ === 'winken') { sfx('winken'); status('Ein Gast winkt. Tippe auf den Gast.'); }
-    else if (e.typ === 'liefern') { sfx('tipp'); status('Der Pinguin bringt den Fisch zum Tresen.'); }
-    else if (e.typ === 'muenze') {
-      if (e.quelle === 'band') gastBedienen(BAND_B.x, BAND_B.y - 6);
-      else { const pl = pinguinLage(), o = korbOben(pl, g.stapel); gastBedienen(o.x, o.y); }
-    }
-    else if (e.typ === 'bereit') status('Die Winde ist bereit. Tippe auf die Winde.');
-    else if (e.typ === 'kauf') {
-      sfx('kauf'); kaufAnim = { id: e.id, t: 0 }; padWackel = 0;
-      const p = PAD[e.id], hud = hudPunkt();
-      for (let i = 0; i < 6; i++) fluege.push({ art: 'muenze', x0: hud.x, y0: hud.y, x1: p.x, y1: p.y - 6, t: -i * 0.06, d: 0.45, h: 30 });
-      gezeigt = g.muenzen; hudZeigen(true);
-      if (e.id === 'netz') { windeBau = 0; funkeln(WINDE.x, WINDE.y - 30, '#FFD21C', 14); status('Das große Netz ist gekauft. Es fängt jetzt mehr Fisch.'); }
-      else { bandBau = 0; funkeln((BAND_A.x + BAND_B.x) / 2, (BAND_A.y + BAND_B.y) / 2, '#FFD21C', 14); status('Das Förderband ist gebaut. Der Fisch fährt jetzt selbst zu den Gästen.'); }
-    }
-    else if (e.typ === 'speichern') speichern();
+function gaesteAbgleichen(dt) {
+  for (let i = 0; i < E.offen(g); i++) {
+    const T = E.THEKEN[i];
+    g.theken[i].gaeste.forEach((q, k) => {
+      let f = uiGaeste.get(q.id);
+      if (!f) { f = { x: 440, y: T.plaetze[2].y + 70, ziel: null, geht: false, haelt: 0, theke: i }; uiGaeste.set(q.id, f); }
+      f.ziel = T.plaetze[k]; f.vorne = k === 0; f.wartet = k === 0 && q.da >= E.ZEIT.gastAnkunft && g.theken[i].vorrat === 0;
+    });
+  }
+  for (const [id, f] of uiGaeste) {
+    const z = f.geht ? { x: 450, y: E.THEKEN[f.theke].plaetze[0].y - 90 } : f.ziel;
+    if (!z) continue;
+    const dx = z.x - f.x, dy = z.y - f.y, d = Math.hypot(dx, dy), v = 240 * dt;
+    f.laeuft = d > 1;
+    if (d > v) { f.x += dx / d * v; f.y += dy / d * v; f.gang = (f.gang || 0) + dt * 3; } else { f.x = z.x; f.y = z.y; f.gang = null; }
+    if (f.geht && f.x > 430) uiGaeste.delete(id);
   }
 }
 
 // =============================================================================================================
-// Eingabe
+// Ereignisse aus der Spiellogik
 // =============================================================================================================
-function aufWinde(p) { return dist(p, { x: WINDE.x, y: WINDE.y - 20 }) < 78 || (p.y < kanteY(p.x) - 6); }
-function aufGast(p) { return (p.x > 215 && p.y > 420) || gaeste.some((q) => !q.geht && dist(p, { x: q.x, y: q.y - 30 }) < 52) || dist(p, { x: ZUHAUSE.x, y: ZUHAUSE.y - 40 }) < 50; }
-function aufPad(p) { const id = E.ausbau(g); return id && dist(p, PAD[id]) < 50 ? id : null; }
-function tippen(p) {
-  letzteEingabe = performance.now(); tonEntsperren(); ersteEingabe();
-  const pad = aufPad(p);
-  if (pad) { if (!E.kaufe(g, pad)) { padWackel = 0.35; sfx('nein'); } ereignisse(); return; }
-  if (g.phase === 'bereit' && aufWinde(p)) { E.tippeWinde(g); ereignisse(); return; }
-  if (g.phase === 'voll' && aufGast(p)) { E.tippeGast(g); ereignisse(); return; }
-  // Tipp ins Leere: zeigen, wo es weitergeht
-  if (g.phase === 'bereit') windeWackel = 0.4;
-  hinweisJetzt = true;
+function speichern() { try { localStorage.setItem(E.STORE, JSON.stringify(E.standVon(g))); g.dirty = false; } catch { /* voll/privat */ } }
+let tonUhr = { muenze: 0, pinguin: 0, nehmen: 0 };
+function korbOben(n) { const p = g.spieler, k = 76 / 60; return { x: p.x + p.blick * 15 * k, y: p.y - (img.pinguin ? 25 : 21) * k - n * 6.2 * k }; }
+function ereignisse() {
+  for (const e of E.holeEvents(g)) {
+    switch (e.typ) {
+      case 'wurf': sfx('wurf'); status('Das Netz fliegt ins Wasser.'); break;
+      case 'zu': sfx('platsch'); spritzer(FANG.x, FANG.y, 10); fischeFangen(); sfx('zu'); break;
+      case 'ein': spritzer(FANG.x, FANG.y + 20, 6); break;
+      case 'gefangen': portionTon = 0; break;
+      case 'portion': {
+        sfx('portion');
+        const S = E.ORTE.stapel; fluege.push({ art: 'portion', x0: TISCH.x, y0: TISCH.y - 24, x1: S.x, y1: S.y - 8 - Math.min(9, (g.stapel - 1) % 10) * 6.4, t: 0, d: 0.3, h: 30 });
+        if (e.nr >= g.winde.anzahl) fischeFreigeben();
+        break;
+      }
+      case 'bereit': if (netzFische.length) fischeFreigeben(); break;
+      case 'stapelVoll': stapelRot = 2; sfx('nein'); status('Der Stapel ist voll. Bring den Fisch zum Tresen.'); break;
+      case 'aufnehmen': { const S = E.ORTE.stapel, o = korbOben(e.korb - 1); fluege.push({ art: 'portion', x0: S.x, y0: S.y - 20, x1: o.x, y1: o.y, folgtKorb: e.korb - 1, t: 0, d: 0.16, h: 14 }); if (tonUhr.nehmen <= 0) { ton(500 + e.korb * 30, 0.06, 'sine', 0.08); tonUhr.nehmen = 0.06; } break; }
+      case 'abgeben': { const T = E.THEKEN[e.theke], o = korbOben(g.spieler.korb); fluege.push({ art: 'portion', x0: o.x, y0: o.y, x1: T.x, y1: T.y - 56, t: 0, d: 0.18, h: 18 }); ton(620, 0.05, 'triangle', 0.06); break; }
+      case 'verkauf': {
+        const f = uiGaeste.get(e.gast), T = E.THEKEN[e.theke];
+        if (f) { f.geht = true; f.haelt = 1; funkeln(f.x, f.y - 70, GELB, 4); }
+        const gx = f ? f.x : T.plaetze[0].x, gy = f ? f.y - 50 : T.plaetze[0].y - 50;
+        for (let k = 0; k < e.preis; k++) fluege.push({ art: 'muenze', x0: gx, y0: gy, x1: T.geld.x, y1: T.geld.y - 8, t: -k * 0.08, d: 0.5, h: 40 });
+        if (tonUhr.pinguin <= 0) { sfx('winken'); tonUhr.pinguin = 2.2; }
+        break;
+      }
+      case 'einsammeln': {
+        const T = E.THEKEN[e.theke], h = hudPunkt();
+        fluege.push({ art: 'muenze', x0: T.geld.x, y0: T.geld.y - 10, x1: h.x, y1: h.y, hud: true, t: 0, d: 0.35, h: 30 });
+        if (tonUhr.muenze <= 0) { sfx('muenze'); tonUhr.muenze = 0.14; }
+        break;
+      }
+      case 'einzahlen': { const p = E.AUSBAU.find((a) => a.id === e.id), h = hudPunkt(); fluege.push({ art: 'muenze', x0: h.x, y0: h.y, x1: p.x, y1: p.y, t: 0, d: 0.3, h: 20 }); ton(880, 0.04, 'square', 0.025); break; }
+      case 'kauf': {
+        sfx('kauf'); kaufAnim = { id: e.id, t: 0 }; speichern();
+        const p = E.AUSBAU.find((a) => a.id === e.id); funkeln(p.x, p.y - 20, GELB, 16);
+        if (e.id in bau) bau[e.id] = 0;
+        if (e.id === 'tor1' || e.id === 'tor2') hgNeu = true;
+        status({ netz: 'Das große Netz fängt jetzt mehr Fisch.', band: 'Das Förderband bringt Fisch zum ersten Tresen.', tor1: 'Das Tor ist offen! Unten wartet ein neuer Tresen.', gaeste: 'Jetzt kommen mehr Gäste.', tor2: 'Noch ein Tor! Der dritte Tresen ist offen.' }[e.id]);
+        break;
+      }
+    }
+  }
 }
-can.addEventListener('pointerdown', (e) => { e.preventDefault(); const r = can.getBoundingClientRect(); tippen(zuLogisch(e.clientX - r.left, e.clientY - r.top)); });
+
+// =============================================================================================================
+// Eingabe: Finger ziehen (Joystick dort, wo der Finger aufsetzt), Maus ziehen, Pfeiltasten/WASD
+// =============================================================================================================
+const stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
+const tasten = new Set();
+let botAn = false;
+function eingabe() {
+  if (botAn) { const z = E.wegpunkt(g, E.naechstesZiel(g)), p = g.spieler, dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); return d > 8 ? { x: dx / d, y: dy / d } : { x: 0, y: 0 }; }
+  let x = 0, y = 0;
+  if (stick.id !== null) { const dx = stick.x - stick.x0, dy = stick.y - stick.y0, d = Math.hypot(dx, dy); if (d > 6) { const k = Math.min(1, d / 42) / d; x = dx * k; y = dy * k; } }
+  if (tasten.has('l')) x -= 1; if (tasten.has('r')) x += 1; if (tasten.has('o')) y -= 1; if (tasten.has('u')) y += 1;
+  return { x, y };
+}
+can.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); tonEntsperren(); ersteEingabe(); letzteEingabe = performance.now();
+  if (stick.id !== null) return;
+  const r = can.getBoundingClientRect();
+  stick.id = e.pointerId; stick.x0 = stick.x = e.clientX - r.left; stick.y0 = stick.y = e.clientY - r.top;
+  try { can.setPointerCapture(e.pointerId); } catch { /* egal */ }
+});
+can.addEventListener('pointermove', (e) => { if (e.pointerId !== stick.id) return; const r = can.getBoundingClientRect(); stick.x = e.clientX - r.left; stick.y = e.clientY - r.top; letzteEingabe = performance.now(); });
+const loslassen = (e) => { if (e.pointerId === stick.id) stick.id = null; };
+can.addEventListener('pointerup', loslassen); can.addEventListener('pointercancel', loslassen);
+const TASTEN = { arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r', arrowup: 'o', w: 'o', arrowdown: 'u', s: 'u' };
 window.addEventListener('keydown', (e) => {
   const z = e.target && e.target.closest ? e.target : null;
-  if (z && z.closest('input,textarea,select,[contenteditable],dialog,[role="dialog"]')) return;   // PlaySaal-Dialoge (Anmeldung, Fehler melden)
-  if (z && z.closest('a,button') && (e.key === 'Enter' || e.key === ' ')) return;
+  if (z && z.closest('input,textarea,select,[contenteditable],dialog,[role="dialog"]')) return;   // PlaySaal-Dialoge
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === ' ' || k === 'enter' || 'w1g2k3b'.includes(k) || k.startsWith('arrow')) ersteEingabe();
-  if (k === ' ' || k === 'enter') { e.preventDefault(); letzteEingabe = performance.now(); tonEntsperren(); E.naechsteAktion(g); ereignisse(); }
-  else if (k === 'w' || k === '1' || k === 'arrowleft') { tonEntsperren(); letzteEingabe = performance.now(); E.tippeWinde(g); ereignisse(); }
-  else if (k === 'g' || k === '2' || k === 'arrowright') { tonEntsperren(); letzteEingabe = performance.now(); E.tippeGast(g); ereignisse(); }
-  else if (k === 'k' || k === 'b' || k === '3') { tonEntsperren(); letzteEingabe = performance.now(); if (!E.kaufe(g)) { padWackel = 0.35; sfx('nein'); } ereignisse(); }
+  if (TASTEN[k]) { e.preventDefault(); tasten.add(TASTEN[k]); tonEntsperren(); ersteEingabe(); letzteEingabe = performance.now(); }
   else if (k === 'm') stummUmschalten();
 });
+window.addEventListener('keyup', (e) => { const k = TASTEN[e.key.toLowerCase()]; if (k) tasten.delete(k); });
+window.addEventListener('blur', () => { tasten.clear(); stick.id = null; });
 
 // ---- HUD ----------------------------------------------------------------------------------------------
 const hudZahl = $('muenzen'), hudChip = $('chipMuenzen');
-let hudAlt = -1;
-function hudZeigen(hupf) {
+let hudAlt = -1, gezeigt = g.muenzen;
+function hudZeigen() {
   if (gezeigt !== hudAlt) { hudZahl.textContent = String(gezeigt); hudAlt = gezeigt; }
-  if (hupf) { hudChip.classList.remove('hupf'); void hudChip.offsetWidth; hudChip.classList.add('hupf'); }
 }
-function hudPunkt() { const r = hudChip.getBoundingClientRect(), a = can.getBoundingClientRect(); return zuLogisch(r.left - a.left + 22, r.top - a.top + r.height / 2); }
+function hudKick() { hudChip.classList.remove('hupf'); void hudChip.offsetWidth; hudChip.classList.add('hupf'); }
+function hudPunkt() { const r = hudChip.getBoundingClientRect(), a = can.getBoundingClientRect(); return zuWelt(r.left - a.left + 24, r.top - a.top + r.height / 2); }
 const SPK_AN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const SPK_AUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function stummZeigen() { const b = $('btnTon'); b.innerHTML = g.mute ? SPK_AUS : SPK_AN; b.setAttribute('aria-pressed', String(g.mute)); b.setAttribute('aria-label', g.mute ? 'Ton an' : 'Ton aus'); }
 function stummUmschalten() { g.mute = !g.mute; speichern(); if (!g.mute) { tonEntsperren(); sfx('tipp'); } stummZeigen(); musikPruefen(); }
-// Hintergrundlied: startet mit dem ersten Tipp (Browser-Regel), folgt dem Ton-Knopf, pausiert im Hintergrund
+$('btnTon').addEventListener('click', (e) => { e.stopPropagation(); stummUmschalten(); });
+// Hintergrundlied: startet mit der ersten Eingabe (Browser-Regel), folgt dem Ton-Knopf, pausiert im Hintergrund
 const musik = $('musik');
+let gestartet = false;
 function musikPruefen() {
   if (!musik) return;
   const an = !g.mute && !document.hidden && gestartet;
-  if (an && musik.paused) { musik.volume = 0.32; musik.play().catch(() => {}); }
+  if (an && musik.paused) { musik.volume = 0.3; musik.play().catch(() => {}); }
   else if (!an && !musik.paused) musik.pause();
 }
-let gestartet = false;
 function ersteEingabe() { if (!gestartet) { gestartet = true; musikPruefen(); } }
-$('btnTon').addEventListener('click', (e) => { e.stopPropagation(); stummUmschalten(); });
 let statusAlt = '';
-function status(t) { if (t !== statusAlt) { $('status').textContent = t; statusAlt = t; } }
+function status(t) { if (t && t !== statusAlt) { $('status').textContent = t; statusAlt = t; } }
 
 // =============================================================================================================
 // Zeichnen
 // =============================================================================================================
-let hinweisJetzt = false;
+function hintergrundBauen() {
+  const l = -ox / s - 4, r = W + ox / s + 4, o = -Math.max(0, sichtH - H) / 2 - 40, u = WELT_UNTEN + 200;
+  const k = s * Math.min(dpr, 2);
+  hg = hg || document.createElement('canvas');
+  hg.width = Math.ceil((r - l) * k); hg.height = Math.ceil((u - o) * k);
+  const h = hg.getContext('2d'); h.setTransform(k, 0, 0, k, -l * k, -o * k);
+  zeichneHintergrund(h, l, r, o, H + 30);
+  zeichneErweiterungen(h, l, r);
+  hg.l = l; hg.o = o; hg.w = r - l; hg.h = u - o;
+  hgNeu = false; hgOffen = E.offen(g);
+}
 function zeichne() {
+  if (hgNeu || !hg || hgOffen !== E.offen(g)) hintergrundBauen();
   c.setTransform(1, 0, 0, 1, 0, 0);
-  if (hgNeu || !hg) {
-    hg = hg || document.createElement('canvas'); hg.width = can.width; hg.height = can.height;
-    const h = hg.getContext('2d'); h.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy); zeichneHintergrund(h); hgNeu = false;
-  }
-  c.drawImage(hg, 0, 0);
-  c.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+  c.fillStyle = '#d4e8f2'; c.fillRect(0, 0, can.width, can.height);
+  c.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, -dpr * camY * s);
+  c.drawImage(hg, hg.l, hg.o, hg.w, hg.h);
 
-  // Wellen
   if (!img.hafen) {
     c.strokeStyle = 'rgba(200,245,250,.22)'; c.lineWidth = 1.5;
     for (let i = 0; i < 9; i++) { const y = 40 + i * 34, x = ((i * 71 + zeit * 14) % 460) - 40; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 14, y - 4, x + 28, y); c.stroke(); }
   }
-  // Fische im Wasser
   for (const f of fische) if (!f.gefangen) fischForm(c, f.x, f.y, f.ang, 1.05, f.alpha * 0.95);
-  // Netz
   const n = netzLage();
   netzFischeBewegen(n);
   if (n && !n.liegt) { zeichneNetz(c, n); for (const f of netzFische) if (!f.versteckt) fischForm(c, f.x, f.y, f.ang, 1.05); }
 
-  // Ausbau-Feld
-  const id = E.ausbau(g);
-  if (id && !coverModus && !(kaufAnim && kaufAnim.t < 0.5)) bodenfeld(c, id, PAD[id], klemm(g.muenzen / E.PREIS[id]), E.kannKaufen(g, id), padWackel);
-
-  // Förderband
-  if (g.band) {
-    band(c, raus(klemm(bandBau)), zeit * 40);
-    for (const b of g.bandTeile) { const t = klemm(b.t / E.ZEIT.bandFahrt); portion(c, lerp(BAND_A.x, BAND_B.x, t), lerp(BAND_A.y, BAND_B.y, t) - 7, 1); }
+  // Bodenmarken
+  const p = g.spieler, ziel = E.naechstesZiel(g);
+  marke(c, E.ORTE.angeln, '#137a86', ziel.art === 'angeln');
+  marke(c, E.ORTE.stapel, '#ff9200', ziel.art === 'stapel');
+  for (let i = 0; i < E.offen(g); i++) {
+    const T = E.THEKEN[i];
+    marke(c, T.abgabe, '#ff9200', ziel.art === 'abgabe' && ziel.theke === i);
+    marke(c, T.geld, '#c98a00', ziel.art === 'geld' && ziel.theke === i);
+  }
+  const nb = E.naechsterAusbau(g);
+  if (nb && !coverModus) { const bez = g.bezahlt[nb.id] || 0; bodenfeld(c, nb, bez / nb.preis, g.muenzen >= nb.preis - bez, nb.preis - bez, E.dist(p, nb) < nb.r); }
+  if (g.aus.band) {
+    band(c, raus(klemm(bau.band)), zeit * 40);
+    for (const b of g.band) { const t = klemm(b.t / E.ZEIT.bandFahrt); portion(c, lerp(BAND_A.x, BAND_B.x, t), lerp(BAND_A.y, BAND_B.y, t) - 7, 1); }
   }
 
-  // Tiefensortierte Objekte (nach Fußpunkt y)
-  const pl = pinguinLage();
+  // Tiefensortiert nach Fußpunkt
   const liste = [];
-  const ws = 1 + (windeBau < 1 ? Math.sin(windeBau * Math.PI) * 0.3 : 0);
-  liste.push({ y: WINDE.y, d: () => { c.save(); c.translate(WINDE.x, WINDE.y); c.scale(ws, ws); c.translate(-WINDE.x, -WINDE.y); winde(c, WINDE.x, WINDE.y, g.netz, g.phase === 'fang' && g.schritt !== 'hin' ? zeit * 3 : 0, g.phase === 'bereit' ? Math.sin(zeit * 3) * 0.05 + Math.sin(windeWackel * 30) * windeWackel * 0.3 : 0); c.restore(); } });
+  const ws = 1 + (bau.netz < 1 ? Math.sin(bau.netz * Math.PI) * 0.3 : 0);
+  liste.push({ y: WINDE.y, d: () => { c.save(); c.translate(WINDE.x, WINDE.y); c.scale(ws, ws); c.translate(-WINDE.x, -WINDE.y); winde(c, WINDE.x, WINDE.y, g.aus.netz, g.winde.phase !== 'bereit' ? zeit * 3 : 0, g.winde.phase === 'bereit' ? Math.sin(zeit * 3) * 0.04 : 0); c.restore(); } });
   liste.push({ y: TISCH.y + 12, d: () => { tisch(c, TISCH.x, TISCH.y); if (n && n.liegt) { zeichneNetz(c, n); for (const f of netzFische) if (!f.versteckt) fischForm(c, f.x, f.y, f.ang, 1.05); } } });
-  liste.push({ y: TRESEN.y + 46, d: () => { tresen(c, TRESEN.x, TRESEN.y); kasse(c, KASSE.x, KASSE.y, gezeigt, kasseHupf); } });
-  const zuKorb = fluege.filter((f) => f.zuKorb).length;
-  if (!coverModus) liste.push({ y: pl.y, d: () => pinguin(c, pl.x, pl.y, 76, { ...pl, muetze: PETROL, bommel: GELB, stapel: Math.max(0, g.stapel - zuKorb), wackel: pl.gehen != null ? 1 : 0.35, bild: pl.kurbeln ? 'pinguin-kurbel' : pl.gehen != null ? 'pinguin-lauf' : 'pinguin' }) });
-  if (!coverModus) gaeste.forEach((q, i) => {
-    const winkt = !q.geht && q.platz === 0 && g.phase === 'voll';
-    liste.push({ y: q.y, d: () => {
-      pinguin(c, q.x, q.y, 66, { muetze: q.muetze, schal: q.schal, bommel: q.bommel, blick: q.geht ? 1 : -1, gehen: q.laeuft ? q.gang : null, winkt, bild: winkt ? 'gast-winkt' : 'gast', nativLinks: true });
-      if (q.haelt) portion(c, q.x + (q.geht ? 12 : -12), q.y - 30, 1);
-      if (winkt) blase(c, q.x - 6, q.y - 96);
+  const S = E.ORTE.stapel, zumStapel = fluege.filter((f) => f.art === 'portion' && f.x1 === S.x && f.t < f.d).length;
+  liste.push({ y: S.y + 6, d: () => stapelTurm(c, S.x, S.y + 4, Math.max(0, g.stapel - zumStapel), stapelRot) });
+  for (let i = 0; i < E.offen(g); i++) {
+    const T = E.THEKEN[i], t = g.theken[i];
+    liste.push({ y: T.y + 46, d: () => { tresen(c, T.x, T.y); for (let k = 0; k < Math.min(t.vorrat, 12); k++) portion(c, T.x - 8 + (k % 2) * 12, T.y - 50 - Math.floor(k / 2) * 6, 0.9); } });
+    liste.push({ y: T.geld.y, d: () => geldHaufen(c, T.geld.x, T.geld.y, t.geld) });
+  }
+  const amAngeln = E.auf(g, E.ORTE.angeln) && g.winde.phase !== 'bereit';
+  const zuKorb = fluege.filter((f) => f.folgtKorb != null && f.t < f.d).length;
+  if (!coverModus) liste.push({ y: p.y, d: () => pinguin(c, p.x, p.y, 76, { blick: p.blick, gehen: p.laeuft ? zeit * 2.2 : null, kurbeln: amAngeln && !p.laeuft, korb: true, stapel: Math.max(0, p.korb - zuKorb), wackel: p.laeuft ? 1 : 0.35, muetze: PETROL, bommel: GELB, bild: amAngeln && !p.laeuft ? 'pinguin-kurbel' : p.laeuft ? 'pinguin-lauf' : 'pinguin' }) });
+  for (const f of uiGaeste.values()) {
+    liste.push({ y: f.y, d: () => {
+      pinguin(c, f.x, f.y, 66, { muetze: GELB, schal: '#e8432e', bommel: '#ffe680', blick: f.geht ? 1 : -1, gehen: f.laeuft ? f.gang : null, winkt: f.wartet, bild: f.wartet ? 'gast-winkt' : 'gast', nativLinks: true });
+      if (f.haelt) portion(c, f.x + (f.geht ? 12 : -12), f.y - 34, 1);
+      if (f.wartet) blase(c, f.x - 6, f.y - 96);
     } });
-  });
+  }
   liste.sort((a, b) => a.y - b.y).forEach((o) => o.d());
 
   // Flüge
@@ -697,28 +771,31 @@ function zeichne() {
     if (f.t < 0) continue;
     const t = klemm(f.t / f.d);
     let x1 = f.x1, y1 = f.y1;
-    if (f.zuKorb) { const o = korbOben(pl, Math.max(0, g.stapel - 1)); x1 = o.x; y1 = o.y; }
-    if (f.ziel) { x1 = f.ziel.x - 12; y1 = f.ziel.y - 30; }
+    if (f.folgtKorb != null) { const o = korbOben(f.folgtKorb); x1 = o.x; y1 = o.y; }
+    if (f.hud) { const h = hudPunkt(); x1 = h.x; y1 = h.y; }
     const x = lerp(f.x0, x1, t), y = lerp(f.y0, y1, t) - Math.sin(t * Math.PI) * f.h;
     if (f.art === 'portion') portion(c, x, y, 1.05); else muenze(c, x, y, 7);
   }
-  // Funken
-  for (const p of funken) {
-    const t = p.t / p.d; c.globalAlpha = 1 - t;
-    if (p.stern) { c.fillStyle = p.farbe; c.save(); c.translate(p.x, p.y); c.rotate(p.t * 6); c.fillRect(-3, -1, 6, 2); c.fillRect(-1, -3, 2, 6); c.restore(); }
-    else ell(c, p.x, p.y, 2.2, 2.2, p.farbe);
+  for (const q of funken) {
+    const t = q.t / q.d; c.globalAlpha = 1 - t;
+    if (q.stern) { c.fillStyle = q.farbe; c.save(); c.translate(q.x, q.y); c.rotate(q.t * 6); c.fillRect(-3, -1, 6, 2); c.fillRect(-1, -3, 2, 6); c.restore(); }
+    else ell(c, q.x, q.y, 2.2, 2.2, q.farbe);
   }
   c.globalAlpha = 1;
 
-  // Hinweis-Pfeil, wenn das Kind kurz nichts tut
-  const ruhe = (performance.now() - letzteEingabe) / 1000;
-  const schwelle = ersteRunde ? 1.0 : 3.5;
-  if (!coverModus && (hinweisJetzt || ruhe > schwelle)) {
-    let ziel = null;
-    if (g.phase === 'bereit') ziel = E.kannKaufen(g) && ruhe > 6 && !ersteRunde ? PAD[E.ausbau(g)] : { x: WINDE.x, y: WINDE.y - 70 };
-    else if (g.phase === 'voll') { const v = gaeste.find((q) => q.platz === 0 && !q.geht); ziel = v ? { x: v.x, y: v.y - 108 } : null; }
-    if (ziel) zeigePfeil(ziel.x, ziel.y);
+  // Hinweis-Pfeil auf das nächste Ziel, sobald man kurz steht (in den ersten Fängen immer)
+  if (!coverModus) {
+    const ruhe = (performance.now() - letzteEingabe) / 1000;
+    if ((g.faenge < 2 || ruhe > 1.2) && E.dist(p, ziel) > (ziel.r || 30)) zeigePfeil(ziel.x, ziel.y - 58);
   }
+  // Joystick (Bildschirmkoordinaten)
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (stick.id !== null) {
+    const dx = stick.x - stick.x0, dy = stick.y - stick.y0, d = Math.hypot(dx, dy), k = d > 42 ? 42 / d : 1;
+    c.globalAlpha = 0.55; c.fillStyle = '#11121A'; c.beginPath(); c.arc(stick.x0, stick.y0, 48, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 0.95; c.fillStyle = GELB; c.beginPath(); c.arc(stick.x0 + dx * k, stick.y0 + dy * k, 22, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 1;
+  } else if (!hatGelaufen && !coverModus) fingerHinweis();
 }
 function blase(ctx, x, y) {
   const b = 1 + Math.sin(zeit * 6) * 0.06;
@@ -729,41 +806,55 @@ function blase(ctx, x, y) {
   ctx.restore();
 }
 function zeigePfeil(x, y) {
+  // außerhalb des Bildes: Pfeil am Rand nach oben/unten
+  const oben = camY + 70 / s, unten = camY + sichtH - 40 / s;
+  let rand = 0;
+  if (y < oben) { y = oben + 20; rand = -1; } else if (y > unten) { y = unten - 30; rand = 1; }
   const h = Math.abs(Math.sin(zeit * 4)) * 10;
-  c.save(); c.translate(x, y - h);
+  c.save(); c.translate(x, y + (rand ? 0 : -h)); if (rand < 0) c.rotate(Math.PI);
   c.fillStyle = GELB; c.strokeStyle = '#11121A'; c.lineWidth = 3; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(0, 18); c.lineTo(-16, 0); c.lineTo(-7, 0); c.lineTo(-7, -18); c.lineTo(7, -18); c.lineTo(7, 0); c.lineTo(16, 0); c.closePath(); c.stroke(); c.fill();
+  c.beginPath(); c.moveTo(0, 18 + (rand ? h : 0)); c.lineTo(-16, 0 + (rand ? h : 0)); c.lineTo(-7, 0 + (rand ? h : 0)); c.lineTo(-7, -18 + (rand ? h : 0)); c.lineTo(7, -18 + (rand ? h : 0)); c.lineTo(7, 0 + (rand ? h : 0)); c.lineTo(16, 0 + (rand ? h : 0)); c.closePath(); c.stroke(); c.fill();
   c.restore();
-  const r = (zeit * 1.3) % 1;
-  c.strokeStyle = 'rgba(255,210,28,' + (1 - r) + ')'; c.lineWidth = 3;
-  c.beginPath(); c.ellipse(x, y + 52, 14 + r * 26, (14 + r * 26) * 0.45, 0, 0, Math.PI * 2); c.stroke();
+}
+function fingerHinweis() {
+  // Finger zieht vom Pinguin in Richtung Angelplatz: „Finger auflegen und ziehen“
+  const a = zuBild(g.spieler.x, g.spieler.y - 20), z = zuBild(E.ORTE.angeln.x, E.ORTE.angeln.y);
+  const t = (zeit * 0.7) % 1, k = weich(klemm(t * 1.4)), x = lerp(a.x, a.x + (z.x - a.x) * 0.6, k), y = lerp(a.y + 80, a.y + 80 + (z.y - a.y) * 0.6, k);
+  c.globalAlpha = 0.35 * (1 - t); c.fillStyle = '#11121A'; c.beginPath(); c.arc(a.x, a.y + 80, 44, 0, Math.PI * 2); c.fill();
+  c.globalAlpha = 0.9 * (1 - t * 0.6); c.fillStyle = '#ffffff'; c.strokeStyle = '#11121A'; c.lineWidth = 3;
+  c.beginPath(); c.arc(x, y, 18, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = GELB; c.beginPath(); c.arc(x, y, 8, 0, Math.PI * 2); c.fill();
+  c.globalAlpha = 1;
 }
 
 // =============================================================================================================
 // Schleife
 // =============================================================================================================
-let vorher = performance.now();
+let vorher = performance.now(), speicherUhr = 0;
 function schleife(jetzt) {
   const dtEcht = Math.min(0.1, (jetzt - vorher) / 1000); vorher = jetzt;
   const dt = dtEcht * SCHNELL;
   zeit += dtEcht;
-  E.tick(g, dt);
-  ereignisse();
-  if (g.faenge > 0 && g.verkauft > 0) ersteRunde = false;
-  if (g.phase !== 'bereit' && g.phase !== 'voll') hinweisJetzt = false;
+  const ein = eingabe();
+  if (Math.hypot(ein.x, ein.y) > 0.1) hatGelaufen = true;
+  // in kleinen Schritten rechnen, damit nichts übersprungen wird
+  const schritte = Math.ceil(dt / 0.034);
+  for (let i = 0; i < schritte; i++) { E.tick(g, dt / schritte, ein); ereignisse(); }
+  gaesteAbgleichen(dt);
   fischeBewegen(dtEcht);
-  gaesteBewegen(dt);
   for (const f of fluege) f.t += dt;
-  for (let i = fluege.length - 1; i >= 0; i--) if (fluege[i].t >= fluege[i].d) { const f = fluege.splice(i, 1)[0]; f.fertig && f.fertig(); }
-  for (const p of funken) { p.t += dtEcht; p.x += p.vx * dtEcht; p.y += p.vy * dtEcht; p.vy += 260 * dtEcht; }
-  for (let i = funken.length - 1; i >= 0; i--) if (funken[i].t >= funken[i].d) funken.splice(i, 1);
-  if (kaufAnim) { kaufAnim.t += dt; if (kaufAnim.t > 1.2) kaufAnim = null; }
-  if (windeBau < 1) windeBau = Math.min(1, windeBau + dt * 1.6);
-  if (bandBau < 1) bandBau = Math.min(1, bandBau + dt * 1.2);
-  padWackel = Math.max(0, padWackel - dtEcht); windeWackel = Math.max(0, windeWackel - dtEcht);
-  kasseHupf = Math.max(0, kasseHupf - dtEcht * 5);
+  for (let i = fluege.length - 1; i >= 0; i--) if (fluege[i].t >= fluege[i].d) { const f = fluege.splice(i, 1)[0]; if (f.hud) { gezeigt = Math.min(g.muenzen, gezeigt + 1); hudKick(); } }
   if (gezeigt > g.muenzen) gezeigt = g.muenzen;
-  hudZeigen(false);
+  if (!fluege.some((f) => f.hud)) gezeigt = g.muenzen;
+  for (const q of funken) { q.t += dtEcht; q.x += q.vx * dtEcht; q.y += q.vy * dtEcht; q.vy += 260 * dtEcht; }
+  for (let i = funken.length - 1; i >= 0; i--) if (funken[i].t >= funken[i].d) funken.splice(i, 1);
+  for (const k in tonUhr) tonUhr[k] -= dtEcht;
+  for (const k in bau) if (bau[k] < 1) bau[k] = Math.min(1, bau[k] + dt * 1.3);
+  stapelRot = Math.max(0, stapelRot - dtEcht);
+  if (kaufAnim) { kaufAnim.t += dt; if (kaufAnim.t > 1.2) kaufAnim = null; }
+  camY += (kameraZiel() - camY) * Math.min(1, dtEcht * 4);
+  speicherUhr += dtEcht; if (speicherUhr > 1.5) { speicherUhr = 0; if (g.dirty) speichern(); }
+  hudZeigen();
   zeichne();
   requestAnimationFrame(schleife);
 }
@@ -774,47 +865,32 @@ async function coverZeichnen(art) {
   await Promise.all(['700 120px Fredoka', '600 40px Fredoka'].map((f) => document.fonts.load(f))).catch(() => {});
   const quer = art === 'social', bw = quer ? 1200 : 720, bh = quer ? 630 : 720;
   can.style.width = bw + 'px'; can.style.height = bh + 'px';
-  can.width = bw; can.height = bh; dpr = 1;
+  can.width = bw; can.height = bh;
   const vorlage = window.__fischhafenVorlage;      // fertiges ChatGPT-Motiv (vom Werkzeug übergeben)
   if (vorlage) {
     const i = new Image(); i.src = vorlage; await i.decode();
     if (quer) {
-      // Motiv rechtsbündig in voller Höhe, links ruhige Wasserfläche für den Titel
       const w = bh * i.naturalWidth / i.naturalHeight, x0 = bw - w;
       c.fillStyle = '#07788f'; c.fillRect(0, 0, bw, bh);
       c.drawImage(i, x0, 0, w, bh);
       const v = c.createLinearGradient(0, 0, x0 + 360, 0); v.addColorStop(0, 'rgba(5,52,68,1)'); v.addColorStop(0.62, 'rgba(5,52,68,.85)'); v.addColorStop(1, 'rgba(5,52,68,0)');
       c.fillStyle = v; c.fillRect(0, 0, x0 + 360, bh);
       titel(54, 300, 92, 36, 28);
-      document.body.classList.add('cover-fertig');
-      return;
+    } else {
+      const sc = Math.max(bw / i.naturalWidth, bh / i.naturalHeight); c.drawImage(i, (bw - i.naturalWidth * sc) / 2, (bh - i.naturalHeight * sc) / 2, i.naturalWidth * sc, i.naturalHeight * sc);
     }
-    const sc = Math.max(bw / i.naturalWidth, bh / i.naturalHeight); c.drawImage(i, (bw - i.naturalWidth * sc) / 2, (bh - i.naturalHeight * sc) / 2, i.naturalWidth * sc, i.naturalHeight * sc);
   } else {
-    // Gezeichnetes Motiv: Ausschnitt aus der Spielszene, mitten im Fang mit vollem Netz und wartendem Gast
+    // ohne Motiv: Ausschnitt der Spielszene
     for (let i = 0; i < 240; i++) fischeBewegen(1 / 30);
-    coverModus = true;
-    g.fangGross = true; g.phase = 'fang'; g.schritt = 'zu'; g.t = E.ZEIT.zu * 0.75; fischeFangen(); zeit = 1.3;
-    const sc = quer ? 2.0 : 2.15, zx = quer ? 160 : 160, zy = quer ? 330 : 322;
-    s = sc; ox = bw * (quer ? 0.7 : 0.5) - zx * sc; oy = bh * (quer ? 0.5 : 0.5) - zy * sc; hgNeu = true;
-    zeichne();
-    // Hafenpinguin mit Stapel an der Winde, daneben ein winkender Gast mit Sprechblase
-    c.setTransform(s, 0, 0, s, ox, oy);
-    pinguin(c, 132, 452, 76, { blick: -1, kurbeln: true, muetze: PETROL, bommel: GELB, korb: true, stapel: 4, wackel: 0.6 });
-    pinguin(c, 236, 470, 64, { blick: -1, winkt: true, muetze: GELB, schal: '#e8432e', bommel: '#ffe680' });
-    blase(c, 228, 376);
-    c.setTransform(1, 0, 0, 1, 0, 0);
-  }
-  if (quer) {
-    const v = c.createLinearGradient(0, 0, bw * 0.62, 0); v.addColorStop(0, 'rgba(6,46,62,.92)'); v.addColorStop(0.7, 'rgba(6,46,62,.55)'); v.addColorStop(1, 'rgba(6,46,62,0)');
-    c.fillStyle = v; c.fillRect(0, 0, bw, bh);
-    titel(62, 312, 118, 40, 30);
+    dpr = 1; s = quer ? 1.6 : 1.8; ox = bw * 0.5 - 170 * s; sichtH = bh / s; camY = 330 - sichtH / 2; cw = bw; ch = bh;
+    g.spieler.x = 120; g.spieler.y = 430; g.spieler.korb = 6; zeichne();
+    if (quer) { c.setTransform(1, 0, 0, 1, 0, 0); const v = c.createLinearGradient(0, 0, bw * 0.62, 0); v.addColorStop(0, 'rgba(6,46,62,.92)'); v.addColorStop(1, 'rgba(6,46,62,0)'); c.fillStyle = v; c.fillRect(0, 0, bw, bh); titel(62, 312, 118, 40, 30); }
   }
   document.body.classList.add('cover-fertig');
 }
-
 function titel(x, y, gross, mittel, klein) {
-  c.textBaseline = 'alphabetic'; c.font = '700 ' + gross + 'px Fredoka, sans-serif';
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = '700 ' + gross + 'px Fredoka, sans-serif';
   c.lineWidth = gross * 0.12; c.strokeStyle = '#8a5a00'; c.lineJoin = 'round';
   c.strokeText('Fischhafen', x, y + gross * 0.05); c.fillStyle = GELB; c.fillText('Fischhafen', x, y);
   c.font = '600 ' + mittel + 'px Fredoka, sans-serif'; c.fillStyle = '#ffffff'; c.fillText('Fangen · Stapeln · Verkaufen', x + 4, y + mittel * 1.65);
@@ -823,23 +899,25 @@ function titel(x, y, gross, mittel, klein) {
 
 // ---- Start ----------------------------------------------------------------------------------------------
 stummZeigen();
-hudZeigen(false);
+hudZeigen();
 if (COVER) { coverZeichnen(COVER); }
 else {
   groesse();
   window.addEventListener('resize', groesse);
   window.addEventListener('pagehide', speichern);
   document.addEventListener('visibilitychange', () => { if (document.hidden) speichern(); vorher = performance.now(); musikPruefen(); });
-  status(g.phase === 'voll' ? 'Ein Gast winkt. Tippe auf den Gast.' : 'Tippe auf die Netzwinde.');
+  status('Zieh mit dem Finger, dann läuft der Pinguin. Lauf zur Netzwinde.');
   document.body.classList.add('ready');
   requestAnimationFrame((t) => { vorher = t; schleife(t); });
 }
 
-// Für Tests: Zustand lesen und Punkte auf dem Bildschirm finden
+// Für Tests: Zustand lesen, Orte auf dem Bildschirm finden, Pinguin automatisch laufen lassen
 window.__fischhafen = {
-  get g() { return g; }, get gezeigt() { return gezeigt; }, get aufnahmen() { return Object.keys(puffer).length; }, get gaeste() { return gaeste.length; },
-  punkt(name) {
-    const p = name === 'winde' ? { x: WINDE.x, y: WINDE.y - 20 } : name === 'gast' ? { x: PLATZ[0].x, y: PLATZ[0].y - 30 } : name === 'tresen' ? TRESEN : name === 'netzfeld' ? PAD.netz : name === 'bandfeld' ? PAD.band : name === 'leer' ? { x: 60, y: 600 } : null;
+  get g() { return g; }, get gezeigt() { return gezeigt; }, get aufnahmen() { return Object.keys(puffer).length; }, get gaeste() { return uiGaeste.size; },
+  set bot(v) { botAn = !!v; },
+  ort(name) {
+    const m = /^(abgabe|geld)(\d)$/.exec(name);
+    const p = m ? E.THEKEN[+m[2]][m[1]] : name === 'ausbau' ? E.naechsterAusbau(g) : name === 'spieler' ? g.spieler : E.ORTE[name];
     const r = can.getBoundingClientRect(), b = zuBild(p.x, p.y); return { x: r.left + b.x, y: r.top + b.y };
   }
 };
