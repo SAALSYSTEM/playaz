@@ -497,7 +497,22 @@ function spritzer(x, y, n) { for (let i = 0; i < n; i++) funken.push({ x: x + (z
 // Ton (kurz, freundlich, alles synthetisch)
 // =============================================================================================================
 let actx = null;
-function tonEntsperren() { if (g.mute) return; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { actx = null; } }
+function tonEntsperren() { if (g.mute) return; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { actx = null; } aufnahmenLaden(); }
+// Aufnahmen (Pixabay): Wasser-Platscher, Münze, Pinguin-Quieken. Bis sie geladen sind, klingt der synthetische Ersatz.
+const AUFNAHMEN = { platsch: 'platsch.mp3', muenze: 'muenze.mp3', pinguin: 'pinguin.mp3' };
+const puffer = {};
+let geladen = false;
+function aufnahmenLaden() {
+  if (geladen || !actx) return; geladen = true;
+  for (const [n, d] of Object.entries(AUFNAHMEN)) {
+    fetch(new URL(d, import.meta.url)).then((x) => x.arrayBuffer()).then((b) => actx.decodeAudioData(b)).then((p) => { puffer[n] = p; }).catch(() => {});
+  }
+}
+function aufnahme(n, laut) {
+  if (g.mute || !actx || !puffer[n]) return false;
+  const q = actx.createBufferSource(), v = actx.createGain(); q.buffer = puffer[n]; v.gain.value = laut;
+  q.connect(v).connect(actx.destination); q.start(); return true;
+}
 function ton(freq, dauer, typ = 'sine', laut = 0.12, bis = null, nach = 0) {
   if (g.mute || !actx) return;
   const t0 = actx.currentTime + nach, o = actx.createOscillator(), v = actx.createGain();
@@ -519,12 +534,12 @@ function sfx(n) {
   switch (n) {
     case 'tipp': ton(660, 0.08, 'triangle', 0.08); break;
     case 'wurf': rauschen(0.7, 400, 2400, 0.08); break;
-    case 'platsch': rauschen(0.35, 1800, 300, 0.12); break;
+    case 'platsch': if (!aufnahme('platsch', 0.55)) rauschen(0.35, 1800, 300, 0.12); break;
     case 'zu': ton(300, 0.3, 'triangle', 0.08, 620); break;
     case 'portion': ton(440 * Math.pow(1.12, portionTon++), 0.12, 'sine', 0.13); break;
-    case 'muenze': ton(1320, 0.09, 'square', 0.04); ton(1760, 0.16, 'square', 0.04, null, 0.07); break;
+    case 'muenze': if (!aufnahme('muenze', 0.5)) { ton(1320, 0.09, 'square', 0.04); ton(1760, 0.16, 'square', 0.04, null, 0.07); } break;
     case 'happy': ton(780, 0.08, 'triangle', 0.06); ton(980, 0.1, 'triangle', 0.06, null, 0.06); break;
-    case 'winken': ton(520, 0.1, 'triangle', 0.08); ton(700, 0.14, 'triangle', 0.08, null, 0.1); break;
+    case 'winken': if (!aufnahme('pinguin', 0.6)) { ton(520, 0.1, 'triangle', 0.08); ton(700, 0.14, 'triangle', 0.08, null, 0.1); } break;
     case 'kauf': [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.18, 'triangle', 0.1, null, i * 0.09)); break;
     case 'nein': ton(220, 0.12, 'sine', 0.07, 180); break;
   }
@@ -822,7 +837,7 @@ else {
 
 // Für Tests: Zustand lesen und Punkte auf dem Bildschirm finden
 window.__fischhafen = {
-  get g() { return g; }, get gezeigt() { return gezeigt; }, get gaeste() { return gaeste.length; },
+  get g() { return g; }, get gezeigt() { return gezeigt; }, get aufnahmen() { return Object.keys(puffer).length; }, get gaeste() { return gaeste.length; },
   punkt(name) {
     const p = name === 'winde' ? { x: WINDE.x, y: WINDE.y - 20 } : name === 'gast' ? { x: PLATZ[0].x, y: PLATZ[0].y - 30 } : name === 'tresen' ? TRESEN : name === 'netzfeld' ? PAD.netz : name === 'bandfeld' ? PAD.band : name === 'leer' ? { x: 60, y: 600 } : null;
     const r = can.getBoundingClientRect(), b = zuBild(p.x, p.y); return { x: r.left + b.x, y: r.top + b.y };

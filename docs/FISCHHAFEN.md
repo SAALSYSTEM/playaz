@@ -33,7 +33,7 @@ Alle 17 Motive stammen von ChatGPT (Originale in `design/fischhafen/fh-*.png`, g
 
 Kachel (`public/bilder/fischhafen.webp`, 720 × 720) und Teilen-Vorschau (`public/bilder/fischhafen-og.jpg`, 1200 × 630, Titel in Fredoka): `node tools/fischhafen-cover.mjs` – nimmt `fh-kachel.png`/`fh-social.png`, falls vorhanden, sonst einen gezeichneten Szenenausschnitt.
 
-Hintergrundlied `fischhafen/musik.mp3` (Pixabay „The Mountain – Kids Loop“, 64 kbit/s, Schleife): startet mit dem ersten Tipp, folgt dem Ton-Knopf, pausiert im Hintergrund. Effekte (Wurf, Platsch, Portion, Münze, Kauf, Winken) werden synthetisch erzeugt.
+Hintergrundlied `fischhafen/musik.mp3` (Pixabay „The Mountain – Kids Loop“, 64 kbit/s, Schleife): startet mit dem ersten Tipp, folgt dem Ton-Knopf, pausiert im Hintergrund. Platscher, Münze und Pinguin-Quieken sind Pixabay-Aufnahmen (`platsch.mp3`, `muenze.mp3`, `pinguin.mp3`, gekürzt, mono); Wurf, Netz zuziehen, Portion und Kauf werden synthetisch erzeugt.
 
 ## Tests
 ```sh

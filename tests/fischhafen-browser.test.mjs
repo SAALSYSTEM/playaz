@@ -163,6 +163,7 @@ test('Hintergrundlied und Stummschaltung, bleibt nach dem Neuladen', async () =>
   assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Lied startet erst mit dem ersten Tipp');
   await tippe(page, 'winde');
   await page.waitForFunction(() => !document.getElementById('musik').paused, null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__fischhafen.aufnahmen === 3, null, { timeout: 5000 });
   await page.tap('#btnTon');
   assert.equal(await G(page, () => document.getElementById('musik').paused), true, 'Stumm hält das Lied an');
   assert.equal(await page.getAttribute('#btnTon', 'aria-pressed'), 'true');
