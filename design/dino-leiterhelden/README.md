@@ -71,3 +71,11 @@ Zugeschnitten und bereinigt aus den ChatGPT-Originalen (Rauschpixel entfernt, Ra
 - `schneehaufen.png`: 256 × 192, Unterkante 16 px über dem Rand.
 - `aufzug.png`: 320 × 384, Korbboden 16 px über dem Rand; Korbrand ab y = 290 (wird vor dem Dino noch einmal gezeichnet).
 - `geschenk.png`: 128 × 128.
+
+## Level 181–210 (Lagune)
+
+- `hintergrund-6.jpg`: Lagunen-Szene, 1080 × 1920.
+- `springpilz.png`: 2 × 1, 512 × 256: normal, gestaucht (beim Absprung). Fuß bei y = 240.
+- `seerose.png`: 2 × 1, 512 × 128: schwimmt, sinkt (ab der Hälfte der Stehzeit). Unterkante bei y = 124.
+- `muschel.png`: 128 × 128, ersetzt in Lagunen-Leveln das Geschenk.
+- Das Wasser im Teich zeichnet das Spiel selbst.

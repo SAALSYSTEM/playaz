@@ -1,6 +1,6 @@
 // Dino-Leiterhelden – Oberfläche: Canvas-Grafik (Bilder oder gekennzeichnete Platzhalter), schwebender Joystick, Bildschirme, Speichern, Herausforderung.
 import { LEVELS, LEVEL_COUNT } from './levels.js';
-import { W, H, HZ, C, STORE, layout, newState, step, gotAll, nutPhase, bridgeLo, bridgeDock, wakerAwake, wakerWarn, slideDx, balloonAt, neckOpen, gateOpen, plateDown, holePartner, liftPos, liftDock, freshSave, sanitizeSave, recordRun, centis, parseChallenge, beats, fmt } from './engine.js';
+import { W, H, HZ, C, STORE, layout, newState, step, gotAll, nutPhase, bridgeLo, bridgeDock, wakerAwake, wakerWarn, slideDx, balloonAt, neckOpen, gateOpen, plateDown, holePartner, liftPos, liftDock, jumpAt, pondAt, padAt, padCount, freshSave, sanitizeSave, recordRun, centis, parseChallenge, beats, fmt } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app'), cv = $('game'), ctx = cv.getContext('2d');
@@ -9,8 +9,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- Bilder ----------
 // Nur tatsächlich gelieferte Dateien eintragen; alles andere zeichnet der Code als Platzhalter (keine 404-Anfragen).
 // Hintergründe lädt das Spiel erst, wenn ein Level sie braucht.
-const IMAGES = ['dino-held', 'freund-tuerkis', 'freund-rosa', 'freund-gelb', 'schlafmonster', 'frucht', 'kokosnuss', 'hebel', 'baumhaus', 'tuer', 'plattform', 'plattform-ende', 'leiter', 'gelaender', 'effekte', 'rutsche', 'bruecke', 'wechselmonster', 'heissluftballon', 'langhals', 'langhals-bruecke', 'blatt', 'baumhoehle', 'felsbrocken', 'druckplatte', 'rankentor', 'laterne', 'eisplatte', 'schneehaufen', 'aufzug', 'geschenk'];
-const LAZY = ['hintergrund-1', 'hintergrund-2', 'hintergrund-3', 'hintergrund-4', 'hintergrund-5'];
+const IMAGES = ['dino-held', 'freund-tuerkis', 'freund-rosa', 'freund-gelb', 'schlafmonster', 'frucht', 'kokosnuss', 'hebel', 'baumhaus', 'tuer', 'plattform', 'plattform-ende', 'leiter', 'gelaender', 'effekte', 'rutsche', 'bruecke', 'wechselmonster', 'heissluftballon', 'langhals', 'langhals-bruecke', 'blatt', 'baumhoehle', 'felsbrocken', 'druckplatte', 'rankentor', 'laterne', 'eisplatte', 'schneehaufen', 'aufzug', 'geschenk', 'springpilz', 'seerose', 'muschel'];
+const LAZY = ['hintergrund-1', 'hintergrund-2', 'hintergrund-3', 'hintergrund-4', 'hintergrund-5', 'hintergrund-6'];
 const IMG = {};
 function load(k) { if (IMG[k]) return; const i = new Image(); i.decoding = 'async'; i.onload = () => { if (/^(hintergrund|plattform|gelaender)/.test(k)) buildStatic(); }; i.src = new URL('img/' + k + '.webp', import.meta.url).href; IMG[k] = i; }
 IMAGES.forEach(load);
@@ -52,6 +52,8 @@ const SFX = {
   lever: () => { tone(240, 0.05, 'square', 0.07); tone(400, 0.45, 'triangle', 0.12, 2.2, 0.08); },
   skid: () => { tone(1200, 0.35, 'sine', 0.03, 0.6); tone(1800, 0.25, 'triangle', 0.02, 0.5, 0.05); },
   lift: () => { tone(180, 0.5, 'triangle', 0.06, 1.3); tone(660, 0.18, 'sine', 0.06, 0, 0.12); tone(880, 0.25, 'sine', 0.06, 0, 0.3); },
+  boing: () => { tone(220, 0.25, 'sine', 0.12, 3.2); tone(440, 0.2, 'triangle', 0.06, 2, 0.05); },
+  splash: () => { tone(500, 0.35, 'sine', 0.08, 0.3); for (let i = 0; i < 4; i++) tone(900 + i * 230, 0.08, 'triangle', 0.04, 0.6, 0.06 + i * 0.05); },
   gift: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.22, 'triangle', 0.08, 0, i * 0.09)); tone(2093, 0.4, 'sine', 0.05, 0, 0.4); },
   slide: () => { tone(700, 0.55, 'triangle', 0.07, 0.35); tone(520, 0.4, 'sine', 0.05, 0.5, 0.1); },
   balloon: () => { tone(160, 0.7, 'sawtooth', 0.035, 1.5); tone(420, 0.5, 'triangle', 0.07, 1.6, 0.15); tone(630, 0.4, 'triangle', 0.06, 1.4, 0.4); },
@@ -77,7 +79,7 @@ function toggleMute() { save.mute = !save.mute; persist(); paintMute(); if (save
 // ---------- Zustand ----------
 let mode = 'menu', levelNo = 1, lv = LEVELS[0], st = newState(lv), L = layout(lv);
 let acc = 0, last = 0, now = 0, winAt = 0, tipAt = 0;
-let trail = [], fx = [], reveal = [], bump = {}, wbump = {}, fedAt = {}, fedSide = {}, lockedAt = -9, bonkAt = -9, gateAt = {}, litAt = {}, pushT = 0, worldTab = 0;
+let trail = [], fx = [], reveal = [], bump = {}, wbump = {}, fedAt = {}, fedSide = {}, lockedAt = -9, bonkAt = -9, splashAt = -9, gateAt = {}, litAt = {}, pushT = 0, worldTab = 0;
 const challenge = parseChallenge(location.search, LEVEL_COUNT);
 let activeCh = null;
 
@@ -156,7 +158,7 @@ function openMenu() {
     $('playLabel').textContent = 'Annehmen';
   } else { box.hidden = true; $('playLabel').textContent = save.best[1] ? 'Weiter' : 'Spielen'; }
 }
-const WORLDS = ['🌳', '🛝', '🎈', '🌀', '🌙', '❄️']; // je 30 Level
+const WORLDS = ['🌳', '🛝', '🎈', '🌀', '🌙', '❄️', '🏝️']; // je 30 Level
 function openLevels(keep) {
   mode = 'levels'; show('levels'); music.pause();
   const nx = nextLevel(), nW = Math.ceil(LEVEL_COUNT / 30);
@@ -172,9 +174,9 @@ function openLevels(keep) {
   const g = $('grid'); g.textContent = '';
   for (let n = worldTab * 30 + 1; n <= Math.min(LEVEL_COUNT, worldTab * 30 + 30); n++) {
     const b = document.createElement('button'), best = save.best[n];
-    const gift = save.gifts && save.gifts[n] ? '🎁 ' : '';
+    const shell = LEVELS[n - 1].beach, gift = save.gifts && save.gifts[n] ? (shell ? '🐚 ' : '🎁 ') : '';
     b.innerHTML = `${n}${best ? `<small>${gift}${(best.t / HZ).toFixed(1).replace('.', ',')} s</small>` : ''}`;
-    b.setAttribute('aria-label', `Level ${n}${best ? ', Bestzeit ' + fmt(centis(best.t)) : ''}${gift ? ', Geschenk gefunden' : ''}`);
+    b.setAttribute('aria-label', `Level ${n}${best ? ', Bestzeit ' + fmt(centis(best.t)) : ''}${gift ? (shell ? ', Muschel gefunden' : ', Geschenk gefunden') : ''}`);
     if (best) b.classList.add('done'); if (n === nx && !best) b.classList.add('next');
     b.disabled = n > save.unlocked && !(challenge && challenge.l === n);
     b.onclick = () => startLevel(n);
@@ -197,7 +199,7 @@ $('shareBtn').onclick = share;
 function startLevel(n) {
   levelNo = n; lv = LEVELS[n - 1]; st = newState(lv); L = layout(lv);
   activeCh = challenge && challenge.l === n ? challenge : null;
-  acc = 0; winAt = 0; fx = []; trail = []; bump = {}; wbump = {}; fedAt = {}; fedSide = {}; lockedAt = -9; bonkAt = -9; gateAt = {}; litAt = {}; pushT = 0;
+  acc = 0; winAt = 0; fx = []; trail = []; bump = {}; wbump = {}; fedAt = {}; fedSide = {}; lockedAt = -9; bonkAt = -9; splashAt = -9; gateAt = {}; litAt = {}; pushT = 0;
   reveal = lv.ladders.map(() => -1);
   buildStatic(); track();
   mode = 'play'; show(null); musicOn();
@@ -215,7 +217,7 @@ function finish() {
   if (levelNo > wasUnlocked) save.unlocked = wasUnlocked; // Herausforderung schaltet nichts außer der Reihe frei
   if (st.gift) save.gifts[levelNo] = 1;
   persist();
-  $('doneTitle').textContent = ['Geschafft!', 'Super!', 'Toll gemacht!', 'Juhu!'][levelNo % 4] + (st.gift ? ' 🎁' : '');
+  $('doneTitle').textContent = ['Geschafft!', 'Super!', 'Toll gemacht!', 'Juhu!'][levelNo % 4] + (st.gift ? (lv.beach ? ' 🐚' : ' 🎁') : '');
   $('doneTime').textContent = fmt(cs); $('doneResets').textContent = st.resets;
   $('record').hidden = !(record && hadBest);
   const res = $('result');
@@ -244,6 +246,7 @@ function playerPos() {
     const half = C.hole / 2, h = st.hp < half ? lv.holes[st.hole] : lv.holes[holePartner(lv, st.hole)], q = st.hp < half ? 1 - st.hp / half : (st.hp - half) / half;
     return { x: h.x, y: L.ys[h.f] - 30 * (1 - q), climb: false, scale: Math.max(0.05, q) };
   }
+  if (st.jump >= 0) { const sh = lv.shrooms[st.jump], q = st.jp / C.bounce, j = jumpAt(lv, sh, q); return { x: j.x, y: j.y, climb: false, sliding: true, face: Math.sign(sh.to - sh.x) || 1 }; }
   if (st.lift >= 0) { const li = lv.lifts[st.lift]; return { x: li.x, y: liftY(li) - 14, climb: false, flying: true, lifting: true }; }
   if (st.fly >= 0) { const bl = lv.balloons[st.fly], b = balloonAt(lv, bl, st.clock - st.bs[st.fly].t0, st.bs[st.fly].end); return { x: b.x, y: b.y - 62 * balloonScale(), climb: false, flying: true }; }
   if (st.ladder >= 0) { const l = lv.ladders[st.ladder]; return { x: st.x, y: L.ys[l.f] - st.p * L.gap, climb: true }; }
@@ -269,6 +272,9 @@ function handle() {
     else if (e.t === 'skid') SFX.skid();
     else if (e.t === 'lift') SFX.lift();
     else if (e.t === 'arrive' && e.lift) { trail = []; track(); }
+    else if (e.t === 'boing') { SFX.boing(); const sh = lv.shrooms[e.i]; burst(sh.x, L.ys[sh.f] - 70, '#ff5a4a', 10, 'star'); }
+    else if (e.t === 'arrive' && e.jump) burst(st.x, L.ys[st.f] - 30, '#ffffff', 10);
+    else if (e.t === 'splash') { SFX.splash(); splashAt = now; for (let k = 0; k < 2; k++) burst(st.x, L.ys[st.f] - 10, k ? '#ffffff' : '#7fd8f0', 16); }
     else if (e.t === 'gift') { SFX.gift(); burst(lv.gift.x, L.ys[lv.gift.f] - 60, '#ffd23f', 18, 'star'); burst(lv.gift.x, L.ys[lv.gift.f] - 60, '#ff5a4a', 10, 'conf'); }
     else if (e.t === 'arrive' && e.hole) { trail = []; track(); burst(st.x, L.ys[st.f] - 70, ['#4aa8ff', '#ff5a4a', '#ffd23f'][lv.holes[0] ? lv.holes.find((h) => h.f === st.f && h.x === st.x)?.c ?? 2 : 2], 14, 'star'); }
     else if (e.t === 'plate') { SFX.plate(); const pl = lv.plates[e.p]; gateAt[pl.gate] = now; burst(pl.x, L.ys[pl.f] - 40, '#ffe36a', 14, 'star'); const g = lv.gates[pl.gate]; burst(g.x, L.ys[g.f] - 100, '#8fd66a', 12); }
@@ -320,17 +326,25 @@ function buildStatic() {
   staticCv.width = cv.width; staticCv.height = cv.height;
   const c = staticCv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0);
-  const bgIdx = lv.winter ? 5 : lv.night ? 4 : Math.floor(((levelNo - 1) % 30) / 10) + 1; load(LAZY[bgIdx - 1]);
+  const bgIdx = lv.beach ? 6 : lv.winter ? 5 : lv.night ? 4 : Math.floor(((levelNo - 1) % 30) / 10) + 1; load(LAZY[bgIdx - 1]);
   const bg = pic(LAZY[bgIdx - 1]);
   if (bg) { const k = Math.max(cv.width / bg.width, cv.height / bg.height); c.drawImage(bg, (cv.width - bg.width * k) / 2, (cv.height - bg.height * k) / 2, bg.width * k, bg.height * k); c.fillStyle = bgIdx === 3 || bgIdx === 4 ? 'rgba(20,10,50,.18)' : 'rgba(255,250,235,.16)'; c.fillRect(0, 0, cv.width, cv.height); world(c); }
   else { world(c); paintBackdrop(c); }
   const shafts = (lv.lifts || []).map((li) => ({ f: li.f + li.up, a: li.x - C.lgap, b: li.x + C.lgap })); // oben hat der Aufzug keinen Zaun
-  const gaps = [...(lv.bridges || []), ...(lv.necks || []), ...(lv.pits || []), ...shafts];
+  const gaps = [...(lv.bridges || []), ...(lv.necks || []), ...(lv.pits || []), ...(lv.ponds || []), ...shafts];
+  (lv.ponds || []).forEach((pd) => paintWater(c, pd));
   for (let f = 0; f < lv.floors.length; f++) for (const [a, b] of lv.floors[f]) paintPlatform(c, a, b, L.ys[f], f, { openL: gaps.some((r) => r.f === f && r.b === a), openR: gaps.some((r) => r.f === f && r.a === b), snow: lv.winter });
   (lv.ice || []).forEach((r) => paintIce(c, r));
   (lv.piles || []).forEach((p) => { const img = pic('schneehaufen'), w = 150, h = w * 0.75, y = L.ys[p.f];
     if (img) c.drawImage(img, p.x - w / 2, y - 176 / 192 * h + 4, w, h);
     else { c.fillStyle = '#f4f8ff'; c.beginPath(); c.ellipse(p.x, y - 6, 60, 40, 0, Math.PI, 0); c.fill(); } });
+}
+function paintWater(c, pd) { // Teich in der Lücke, Seerosen kommen in draw()
+  const y = L.ys[pd.f], g = c.createLinearGradient(0, y - 8, 0, y + 46);
+  g.addColorStop(0, '#5fd0e8'); g.addColorStop(1, '#2a8fb8');
+  c.fillStyle = g; rr(c, pd.a - 10, y - 8, pd.b - pd.a + 20, 54, 14); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (let x = pd.a + 14; x < pd.b - 24; x += 46) { c.beginPath(); c.moveTo(x, y + 14 + (x % 3) * 6); c.quadraticCurveTo(x + 10, y + 8 + (x % 3) * 6, x + 20, y + 14 + (x % 3) * 6); c.stroke(); }
 }
 function paintIce(c, r) {
   const img = pic('eisplatte'), y = L.ys[r.f];
@@ -402,6 +416,8 @@ function draw(dt) {
   (lv.necks || []).forEach((nk, i) => drawNeck(nk, i, t));
   (lv.balloons || []).forEach((bl, i) => drawBalloon(bl, i, t, false));
   (lv.lifts || []).forEach((li, i) => drawLift(li, i, t, false));
+  (lv.ponds || []).forEach((pd, i) => drawPads(pd, i, t));
+  (lv.shrooms || []).forEach((sh, i) => drawShroom(sh, i, t));
   if (lv.gift && !st.gift) drawGift(t);
   (lv.holes || []).forEach((h, i) => drawHole(h, i, t));
   (lv.lamps || []).forEach((o, i) => drawLamp(o, i, t));
@@ -709,8 +725,29 @@ function drawLift(li, i, t, front) {
   // Hinweis: unten im Korb warten
   if (st.lift < 0 && liftDock(li, st.clock) === -1 && st.f === li.f && Math.abs(st.x - li.x) < 260) { ctx.globalAlpha = 0.6 + Math.sin(t * 5) * 0.3; ctx.fillStyle = '#fff2a8'; star(li.x, y0 - 24 + Math.sin(t * 3) * 4, 12, t); ctx.globalAlpha = 1; }
 }
+function drawShroom(sh, i, t) {
+  const img = pic('springpilz'), y = L.ys[sh.f], squash = st.jump === i && st.jp < 12, w = 130;
+  if (img) ctx.drawImage(img, squash ? 256 : 0, 0, 256, 256, sh.x - w / 2, y - 240 / 256 * w + 6, w, w);
+  else { ctx.fillStyle = '#f3dcb0'; rr(ctx, sh.x - 18, y - 50, 36, 50, 8); ctx.fill(); ctx.fillStyle = '#e8352a'; ctx.beginPath(); ctx.ellipse(sh.x, y - 50, 60, squash ? 22 : 34, 0, Math.PI, 0); ctx.fill(); }
+  // Hinweis: hier hochdrücken, Pfeil zeigt die Landestelle
+  if (st.jump < 0 && st.ladder < 0 && st.f === sh.f && Math.abs(st.x - sh.x) < 160) {
+    ctx.globalAlpha = 0.55 + Math.sin(t * 5) * 0.3; ctx.fillStyle = '#fff2a8'; star(sh.x, y - 150 + Math.sin(t * 3) * 5, 12, t);
+    const tx = sh.to, ty = L.ys[sh.f + 1] - 40; ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 5; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.moveTo(sh.x, y - 170); ctx.quadraticCurveTo((sh.x + tx) / 2, ty - 80, tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+}
+function drawPads(pd, i, t) {
+  const img = pic('seerose'), y = L.ys[pd.f], n = padCount(pd), pw = (pd.b - pd.a) / n, w = Math.min(140, pw * 1.3), h = w / 2;
+  const here = st.f === pd.f && st.jump < 0 && st.ladder < 0 ? pondAt(lv, st.f, st.x) === i : false, cur = here ? padAt(pd, st.x) : -1;
+  for (let k = 0; k < n; k++) {
+    const sink = k === cur ? Math.min(1, st.padT / C.sink) : 0, x = pd.a + pw * (k + 0.5), bob = Math.sin(t * 2 + k * 1.7) * 2 + sink * 10;
+    if (k === cur && st.stun > 0) continue; // untergetaucht
+    if (img) ctx.drawImage(img, sink > 0.5 ? 256 : 0, 0, 256, 128, x - w / 2, y - 124 / 128 * h + 6 + bob, w, h);
+    else { ctx.fillStyle = '#6cc04a'; ctx.beginPath(); ctx.ellipse(x, y + bob, w / 2, 12, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (sink > 0.5 && st.stun <= 0) { ctx.globalAlpha = 0.5 + Math.sin(t * 12) * 0.4; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + w / 2 - 6, y - 8 + bob, 5, 0, Math.PI * 2); ctx.arc(x - w / 2 + 6, y - 6 + bob, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+}
 function drawGift(t) {
-  const g = lv.gift, img = pic('geschenk'), y = L.ys[g.f] - 34 + Math.sin(t * 2.5) * 4, w = 58;
+  const g = lv.gift, img = pic(lv.beach ? 'muschel' : 'geschenk'), y = L.ys[g.f] - 34 + Math.sin(t * 2.5) * 4, w = 58;
   ctx.globalAlpha = 0.5 + Math.sin(t * 4) * 0.3; ctx.fillStyle = '#fff6b0';
   for (let k = 0; k < 3; k++) { const a = t * 1.8 + k * 2.1; star(g.x + Math.cos(a) * 40, y + Math.sin(a) * 26, 5, a); }
   ctx.globalAlpha = 1;
@@ -766,6 +803,7 @@ function drawFlag(x, y, t) { ctx.strokeStyle = '#6b3d17'; ctx.lineWidth = 5; ctx
 function drawHero(t) {
   if (mode === 'win' || mode === 'done') { const q = clamp((now - winAt - 1.0) / 0.6, 0, 1); ctx.globalAlpha = 1 - q; }
   const p = playerPos(), stun = st.stun > 0;
+  if (stun && now - splashAt < 1.2) { p.y += 26; ctx.globalAlpha *= 0.6; } // halb im Teich
   const holds = st.carry >= 0 || st.leaf >= 0;
   const pose = stun ? 'dizzy' : p.sliding || p.flying || st.skid ? 'cheer' : p.climb ? 'climb' : mode === 'win' ? 'cheer' : st.speed > 0 ? 'walk' : holds ? 'carry' : 'idle';
   const ph = p.climb ? st.p * L.gap / 40 : t;
@@ -773,7 +811,7 @@ function drawHero(t) {
   if (st.carry >= 0 && !p.climb) drawFruit(p.x, p.y - 150 + Math.sin(t * 6) * 3, 0.95);
   else if (st.carry >= 0) drawFruit(p.x + 34, p.y - 70, 0.8);
   if (st.leaf >= 0) drawLeaf(p.x + (p.climb ? 34 : 0), p.y - (p.climb ? 70 : 150) + Math.sin(t * 6) * 3, p.climb ? 0.8 : 0.95);
-  if (stun) { ctx.font = '700 34px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#5a3416'; ctx.strokeText('Bonk!', p.x, p.y - 175); ctx.fillStyle = '#fff'; ctx.fillText('Bonk!', p.x, p.y - 175); }
+  if (stun) { const word = now - splashAt < 1.2 ? 'Platsch!' : 'Bonk!'; ctx.font = '700 34px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#5a3416'; ctx.strokeText(word, p.x, p.y - 175); ctx.fillStyle = '#fff'; ctx.fillText(word, p.x, p.y - 175); }
   if (stun && !pic('dino-held')) for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; ctx.fillStyle = '#ffe14d'; star(p.x + Math.cos(a) * 40, p.y - 140 + Math.sin(a) * 12, 10, a); }
   ctx.globalAlpha = 1;
 }

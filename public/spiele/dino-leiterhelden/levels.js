@@ -1,4 +1,4 @@
-// 180 handgebaute Level. Etage 0 ist unten. x läuft von 0 (links) bis 900 (rechts).
+// 210 handgebaute Level. Etage 0 ist unten. x läuft von 0 (links) bis 900 (rechts).
 // floors: Plattform-Stücke je Etage · ladders: {f, x} verbindet Etage f mit f+1 (hidden: erst nach Hebel)
 // friends: genau 3 · door: Baumhaustür auf der obersten Etage · monsters/fruits/levers/nuts: Hindernisse
 // tip: wird vor jedem Level gezeigt (Symbol + kurzer Satz)
@@ -27,6 +27,10 @@ const P3 = (a1, b1, a2, b2) => [[40, a1], [b1, a2], [b2, 860]]; // Etage mit zwe
 const ice = (f, a, b) => ({ f, a, b });
 const pile = (f, x) => ({ f, x });
 const lift = (f, x, up = 1, period = 480, offset = 0) => ({ f, x, up, period, offset });
+// Neu ab Level 181 (Lagune): shroom = Springpilz bei x auf Etage f, hüpft eine Etage hoch und landet bei to · pond = Seerosen-Teich in der Lücke a–b
+// (beach: true zeigt die Lagune; gift ist dort eine Muschel)
+const shroom = (f, x, to) => ({ f, x, to });
+const pond = (f, a, b) => ({ f, a, b });
 
 export const LEVELS = [
   { name: 'Hallo, Freunde!', tip: { icon: '👆', text: 'Finger auflegen und ziehen' },
@@ -1022,6 +1026,164 @@ export const LEVELS = [
     floors: [F, gap(340, 560), F, gap(230, 370), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 1, x: 800 }],
     fruits: [{ f: 0, x: 250 }], balloons: [balloon(0, 450, 1, 650)], ice: [ice(1, 600, 800)], nuts: [nut(2, 550, 150, 0)],
     lifts: [lift(2, 300)], monsters: [{ f: 3, x: 600 }], holes: [hole(3, 800, 2), hole(4, 800, 2)], gift: { f: 3, x: 100 },
-    friends: [{ f: 1, x: 750 }, { f: 2, x: 150 }, { f: 4, x: 650 }] }
+    friends: [{ f: 1, x: 750 }, { f: 2, x: 150 }, { f: 4, x: 650 }] },
+  // ---------- Level 181–184: Lagune – Wiedersehen ----------
+  { name: 'Am Strand', tip: { icon: '🏝️', text: 'Sonne! Findest du die Muschel?' }, beach: true,
+    floors: fl(3), start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 0, x: 780 }, { f: 1, x: 120 }],
+    monsters: [{ f: 1, x: 450 }], fruits: [{ f: 0, x: 450 }], gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 300 }, { f: 1, x: 650 }, { f: 2, x: 300 }] },
+
+  { name: 'Strandrutsche', tip: { icon: '🛝', text: 'Rutsch runter zum Strand' }, beach: true,
+    floors: fl(3), start: { f: 2, x: 100 }, door: { x: 705 }, ladders: [{ f: 0, x: 780 }, { f: 1, x: 120 }], slides: [slide(1, 300)],
+    nuts: [nut(0, 300, 150, 0)], gift: { f: 0, x: 120 },
+    friends: [{ f: 0, x: 480 }, { f: 1, x: 400 }, { f: 2, x: 600 }] },
+
+  { name: 'Ballon über der Lagune', tip: { icon: '🎈', text: 'Mit dem Ballon über die Lagune' }, beach: true,
+    floors: [F, gap(340, 560), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 1, x: 780 }],
+    balloons: [balloon(0, 450, 1, 600)], gift: { f: 0, x: 830 },
+    friends: [{ f: 0, x: 700 }, { f: 1, x: 690 }, { f: 2, x: 450 }] },
+
+  { name: 'Höhle am Strand', tip: { icon: '🌀', text: 'Hebel, Höhle, Leiter' }, beach: true,
+    floors: fl(3), start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 1, x: 780, hidden: true }], levers: [{ f: 0, x: 450, ladder: 0 }],
+    holes: [hole(0, 750, 0), hole(1, 150, 0)], gift: { f: 1, x: 70 },
+    friends: [{ f: 0, x: 300 }, { f: 1, x: 450 }, { f: 2, x: 300 }] },
+
+  // ---------- Level 185–192: der Springpilz ----------
+  { name: 'Der Springpilz', tip: { icon: '🍄', text: 'Auf den Pilz und nach oben – Boing!' }, beach: true,
+    floors: [F, gap(340, 560)], start: { f: 0, x: 100 }, door: { x: 720 }, ladders: [], shrooms: [shroom(0, 450, 620)], slides: [slide(0, 830, -1)],
+    gift: { f: 0, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 0, x: 650 }, { f: 1, x: 620 + 0 * 1 + 20 }] },
+
+  { name: 'Hoch und runter', tip: { icon: '🛝', text: 'Pilz hoch, Rutsche runter' }, beach: true,
+    floors: [F, gap(340, 560), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 1, x: 760 }],
+    shrooms: [shroom(0, 450, 600)], slides: [slide(0, 830, -1)], gift: { f: 0, x: 820 },
+    friends: [{ f: 0, x: 650 }, { f: 1, x: 690 }, { f: 2, x: 450 }] },
+
+  { name: 'Pilz-Treppe', tip: { icon: '🍄', text: 'Zwei Pilze, zwei Etagen' }, beach: true,
+    floors: [F, gap(340, 560), gap(560, 740)], start: { f: 0, x: 100 }, door: { x: 300 }, ladders: [{ f: 0, x: 120 }, { f: 1, x: 120 }],
+    shrooms: [shroom(0, 450, 620), shroom(1, 660, 470)], gift: { f: 1, x: 250 },
+    friends: [{ f: 0, x: 300 }, { f: 1, x: 760 }, { f: 2, x: 180 }] },
+
+  { name: 'Frucht im Sprung', tip: { icon: '🍊', text: 'Die Frucht hüpft mit' }, beach: true,
+    floors: [F, gap(340, 560), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 1, x: 720 }, { f: 0, x: 830 }],
+    shrooms: [shroom(0, 450, 600)], fruits: [{ f: 0, x: 250 }], monsters: [{ f: 2, x: 450 }],
+    gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 680 }, { f: 1, x: 640 }, { f: 2, x: 300 }] },
+
+  { name: 'Pilz-Insel', tip: { icon: '🏝️', text: 'Auf der Insel wartet ein Freund' }, beach: true,
+    floors: [F, [[40, 200], [380, 620]], F], start: { f: 0, x: 450 }, door: { x: 450 }, ladders: [{ f: 0, x: 120 }, { f: 1, x: 120 }],
+    shrooms: [shroom(0, 290, 480)], slides: [slide(0, 580, -1)], gift: { f: 1, x: 420 },
+    friends: [{ f: 0, x: 750 }, { f: 1, x: 480 }, { f: 2, x: 700 }] },
+
+  { name: 'Pilz und Hebel', tip: { icon: '🎚️', text: 'Oben ist ein Hebel' }, beach: true,
+    floors: [F, gap(340, 560), F], start: { f: 0, x: 100 }, door: { x: 450 }, ladders: [{ f: 1, x: 700, hidden: true }],
+    levers: [{ f: 1, x: 820, ladder: 0 }], shrooms: [shroom(0, 450, 600)], gift: { f: 0, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 1, x: 640 }, { f: 2, x: 250 }] },
+
+  { name: 'Pilz und Nüsse', tip: { icon: '🥥', text: 'Hüpf an den Nüssen vorbei' }, beach: true,
+    floors: [F, gap(340, 560), F, F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 1, x: 780 }, { f: 2, x: 120 }, { f: 0, x: 800 }],
+    shrooms: [shroom(0, 450, 620)], nuts: [nut(2, 450, 150, 0), nut(3, 450, 140, 40)], gift: { f: 3, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 2, x: 650 }, { f: 3, x: 650 }] },
+
+  { name: 'Pilz-Hüpfer', tip: { icon: '🍄', text: 'Drei Pilze bis nach oben' }, beach: true,
+    floors: [F, gap(340, 560), gap(580, 740), gap(260, 440)], start: { f: 0, x: 100 }, door: { x: 750 }, ladders: [{ f: 0, x: 800 }],
+    shrooms: [shroom(0, 450, 620), shroom(1, 670, 480), shroom(2, 350, 530)], slides: [slide(2, 820, -1)], gift: { f: 1, x: 830 },
+    friends: [{ f: 0, x: 250 }, { f: 2, x: 420 }, { f: 3, x: 650 }] },
+
+  // ---------- Level 193–200: Seerosen ----------
+  { name: 'Die Seerosen', tip: { icon: '🐸', text: 'Über die Seerosen – nicht stehen bleiben!' }, beach: true,
+    floors: [gap(300, 560), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 0, x: 780 }], ponds: [pond(0, 300, 560)],
+    gift: { f: 1, x: 820 },
+    friends: [{ f: 0, x: 200 }, { f: 0, x: 660 }, { f: 1, x: 450 }] },
+
+  { name: 'Zwei Teiche', tip: { icon: '🐸', text: 'Schnell über beide Teiche' }, beach: true,
+    floors: [P3(200, 380, 560, 740), F], start: { f: 0, x: 100 }, door: { x: 195 }, ladders: [{ f: 0, x: 800 }],
+    ponds: [pond(0, 200, 380), pond(0, 560, 740)], gift: { f: 1, x: 820 },
+    friends: [{ f: 0, x: 470 }, { f: 1, x: 350 }, { f: 1, x: 650 }] },
+
+  { name: 'Teich oben', tip: { icon: '🐸', text: 'Oben ist auch ein Teich' }, beach: true,
+    floors: [F, gap(300, 560)], start: { f: 0, x: 400 }, door: { x: 750 }, ladders: [{ f: 0, x: 150 }], ponds: [pond(1, 300, 560)],
+    gift: { f: 0, x: 820 },
+    friends: [{ f: 0, x: 650 }, { f: 1, x: 220 }, { f: 1, x: 650 }] },
+
+  { name: 'Frucht übers Wasser', tip: { icon: '🍊', text: 'Trag die Frucht übers Wasser' }, beach: true,
+    floors: [gap(300, 560), F, F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 0, x: 800 }, { f: 1, x: 120 }],
+    ponds: [pond(0, 300, 560)], fruits: [{ f: 0, x: 200 }], monsters: [{ f: 1, x: 450 }], gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 680 }, { f: 1, x: 250 }, { f: 2, x: 300 }] },
+
+  { name: 'Hebel am Teich', tip: { icon: '🎚️', text: 'Der Hebel ist hinter dem Teich' }, beach: true,
+    floors: [gap(300, 560), F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 0, x: 150, hidden: true }],
+    levers: [{ f: 0, x: 760, ladder: 0 }], ponds: [pond(0, 300, 560)], gift: { f: 1, x: 820 },
+    friends: [{ f: 0, x: 650 }, { f: 1, x: 300 }, { f: 1, x: 500 }] },
+
+  { name: 'Teich-Treppe', tip: { icon: '🐸', text: 'Zwei Teiche übereinander' }, beach: true,
+    floors: [gap(250, 450), gap(450, 650), F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 0, x: 800 }, { f: 1, x: 120 }],
+    ponds: [pond(0, 250, 450), pond(1, 450, 650)], gift: { f: 0, x: 150 },
+    friends: [{ f: 0, x: 600 }, { f: 1, x: 300 }, { f: 2, x: 400 }] },
+
+  { name: 'Seerosen-Höhle', tip: { icon: '🌀', text: 'Übers Wasser zur Höhle' }, beach: true,
+    floors: [gap(300, 560), F, F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 1, x: 780 }],
+    ponds: [pond(0, 300, 560)], holes: [hole(0, 750, 0), hole(2, 150, 0)], gift: { f: 1, x: 150 },
+    friends: [{ f: 0, x: 200 }, { f: 0, x: 640 }, { f: 1, x: 450 }] },
+
+  { name: 'Seerosen und Ballon', tip: { icon: '🎈', text: 'Übers Wasser zum Ballon' }, beach: true,
+    floors: [gap(250, 450), gap(540, 740), F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 1, x: 120 }],
+    ponds: [pond(0, 250, 450)], balloons: [balloon(0, 640, 1, 450)], gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 150 }, { f: 0, x: 780 }, { f: 1, x: 300 }] },
+
+  // ---------- Level 201–205: Pilz und Seerosen ----------
+  { name: 'Pilz am Teich', tip: { icon: '🍄', text: 'Übers Wasser, dann Boing!' }, beach: true,
+    floors: [gap(250, 450), gap(600, 740)], start: { f: 0, x: 100 }, door: { x: 420 }, ladders: [{ f: 0, x: 150 }],
+    ponds: [pond(0, 250, 450)], shrooms: [shroom(0, 670, 500)], gift: { f: 0, x: 200 },
+    friends: [{ f: 0, x: 560 }, { f: 0, x: 830 }, { f: 1, x: 300 }] },
+
+  { name: 'Pilz zum Teich', tip: { icon: '🐸', text: 'Boing! Oben wartet ein Teich' }, beach: true,
+    floors: [F, gap(380, 520), gap(250, 450)], start: { f: 0, x: 100 }, door: { x: 120 }, ladders: [{ f: 1, x: 760 }],
+    shrooms: [shroom(0, 450, 620)], ponds: [pond(2, 250, 450)], gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 1, x: 690 }, { f: 2, x: 600 }] },
+
+  { name: 'Teich, Pilz, Teich', tip: { icon: '🍄', text: 'Wasser, Pilz und wieder Wasser' }, beach: true,
+    floors: [gap(160, 360), gap(380, 520), gap(500, 700)], start: { f: 0, x: 80 }, door: { x: 200 }, ladders: [{ f: 1, x: 780 }, { f: 1, x: 120 }],
+    ponds: [pond(0, 160, 360), pond(2, 500, 700)], shrooms: [shroom(0, 450, 620)], gift: { f: 0, x: 800 },
+    friends: [{ f: 0, x: 400 }, { f: 1, x: 300 }, { f: 2, x: 400 }] },
+
+  { name: 'Insel im Teich', tip: { icon: '🏝️', text: 'Pilz auf der Insel' }, beach: true,
+    floors: [P3(160, 330, 570, 740), gap(380, 520), F], start: { f: 0, x: 80 }, door: { x: 705 }, ladders: [{ f: 1, x: 120 }],
+    ponds: [pond(0, 160, 330), pond(0, 570, 740)], shrooms: [shroom(0, 450, 280)], gift: { f: 0, x: 800 },
+    friends: [{ f: 0, x: 390 }, { f: 1, x: 200 }, { f: 2, x: 400 }] },
+
+  { name: 'Seerosen-Sprung', tip: { icon: '🐸', text: 'Erst Wasser, dann zwei Pilze' }, beach: true,
+    floors: [gap(250, 450), gap(580, 740), gap(260, 440)], start: { f: 0, x: 100 }, door: { x: 750 }, ladders: [{ f: 0, x: 150 }],
+    ponds: [pond(0, 250, 450)], shrooms: [shroom(0, 670, 480), shroom(1, 350, 530)], slides: [slide(1, 820, -1)], gift: { f: 1, x: 200 },
+    friends: [{ f: 0, x: 560 }, { f: 1, x: 420 }, { f: 2, x: 650 }] },
+
+  // ---------- Level 206–210: das Lagunen-Finale ----------
+  { name: 'Lagunen-Wirrwarr', tip: { icon: '🌀', text: 'Pilz, Höhle und Seerosen' }, beach: true,
+    floors: [F, gap(340, 560), gap(300, 560), F], start: { f: 0, x: 100 }, door: { x: 705 }, ladders: [{ f: 1, x: 780 }, { f: 2, x: 120 }],
+    shrooms: [shroom(0, 450, 620)], ponds: [pond(2, 300, 560)], holes: [hole(0, 800, 1), hole(3, 150, 1)], gift: { f: 2, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 2, x: 650 }, { f: 3, x: 450 }] },
+
+  { name: 'Strand-Wächter', tip: { icon: '😴', text: 'Frucht, Pilz und ein Schläfer' }, beach: true,
+    floors: [F, gap(340, 560), F, gap(300, 560)], start: { f: 0, x: 100 }, door: { x: 750 }, ladders: [{ f: 1, x: 760 }, { f: 2, x: 120 }],
+    shrooms: [shroom(0, 450, 620)], slides: [slide(0, 830, -1)], monsters: [{ f: 2, x: 400 }], fruits: [{ f: 0, x: 250 }],
+    wakers: [waker(2, 600, 300, 0)], ponds: [pond(3, 300, 560)], gift: { f: 3, x: 200 },
+    friends: [{ f: 0, x: 650 }, { f: 2, x: 250 }, { f: 3, x: 650 }] },
+
+  { name: 'Langhals am Strand', tip: { icon: '🦕', text: 'Ein Blatt übers Wasser tragen' }, beach: true,
+    floors: [gap(300, 560), F, gap(240, 440)], start: { f: 0, x: 100 }, door: { x: 90 }, ladders: [{ f: 0, x: 800 }, { f: 1, x: 780 }],
+    ponds: [pond(0, 300, 560)], necks: [neck(2, 240, 440)], leaves: [{ f: 0, x: 200 }], gift: { f: 1, x: 300 },
+    friends: [{ f: 0, x: 650 }, { f: 1, x: 500 }, { f: 2, x: 720 }] },
+
+  { name: 'Aufzug und Seerosen', tip: { icon: '🧺', text: 'Aufzug, Leiter und Seerosen' }, beach: true,
+    floors: [F, gap(380, 520), F, gap(300, 560)], start: { f: 0, x: 100 }, door: { x: 750 }, ladders: [{ f: 1, x: 780 }, { f: 2, x: 120 }],
+    lifts: [lift(0, 450)], ponds: [pond(3, 300, 560)], gift: { f: 0, x: 820 },
+    friends: [{ f: 0, x: 250 }, { f: 2, x: 600 }, { f: 3, x: 200 }] },
+
+  { name: 'Das Lagunen-Finale', tip: { icon: '🏆', text: 'Das allergrößte Strand-Abenteuer!' }, beach: true,
+    floors: [gap(250, 450), gap(580, 740), F, gap(300, 560), F], start: { f: 0, x: 100 }, door: { x: 300 },
+    ladders: [{ f: 0, x: 150 }, { f: 2, x: 150 }, { f: 3, x: 780 }], ponds: [pond(0, 250, 450), pond(3, 300, 560)],
+    shrooms: [shroom(0, 670, 480)], fruits: [{ f: 0, x: 820 }], monsters: [{ f: 2, x: 400 }], holes: [hole(1, 250, 2), hole(2, 650, 2)],
+    gift: { f: 4, x: 700 },
+    friends: [{ f: 0, x: 560 }, { f: 3, x: 650 }, { f: 4, x: 450 }] }
 ];
 export const LEVEL_COUNT = LEVELS.length;

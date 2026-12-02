@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LEVELS, LEVEL_COUNT } from '../public/spiele/dino-leiterhelden/levels.js';
-import { C, HZ, layout, newState, step, validate, solve, playPath, nutDanger, bridgeDock, bridgeLo, wakerAwake, slideExit, balloonTimes, neckOpen, gateOpen, deadEnds, liftDock, freshSave, sanitizeSave, recordRun, parseChallenge, beats, centis, fmt } from '../public/spiele/dino-leiterhelden/engine.js';
+import { C, HZ, padCount, layout, newState, step, validate, solve, playPath, nutDanger, bridgeDock, bridgeLo, wakerAwake, slideExit, balloonTimes, neckOpen, gateOpen, deadEnds, liftDock, freshSave, sanitizeSave, recordRun, parseChallenge, beats, centis, fmt } from '../public/spiele/dino-leiterhelden/engine.js';
 import worker from '../src/worker.js';
 
 const run = (s, ix, iy, ticks) => { for (let i = 0; i < ticks; i++) step(s, ix, iy); return s; };
 const lv = (o) => ({ tip: { icon: '·', text: 'Test' }, ladders: [], door: { x: 820 }, start: { f: 0, x: 100 }, friends: [{ f: 0, x: 300 }, { f: 0, x: 500 }, { f: 0, x: 700 }], ...o });
 
-test('180 gültige Level: Freunde erreichbar, Tür lösbar, jede Mechanik wird gebraucht, Bot schafft jedes ohne Rücksetzer', () => {
-  assert.equal(LEVEL_COUNT, 180);
+test('210 gültige Level: Freunde erreichbar, Tür lösbar, jede Mechanik wird gebraucht, Bot schafft jedes ohne Rücksetzer', () => {
+  assert.equal(LEVEL_COUNT, 210);
   LEVELS.forEach((level, i) => {
     const n = i + 1;
     assert.deepEqual(validate(level), [], `Level ${n}`);
@@ -161,7 +161,7 @@ test('Keine Sackgassen: In keinem Level kann man sich so verlaufen, dass nur noc
 });
 
 test('Level 151–180: Winter mit Eis und Aufzug, jedes Geschenk erreichbar', () => {
-  const W = LEVELS.slice(150);
+  const W = LEVELS.slice(150, 180);
   W.forEach((l, i) => { const n = i + 151;
     assert.ok(l.winter && l.gift, `Level ${n}: Winter mit Geschenk`);
     assert.ok(solve({ ...l, friends: [...l.friends, l.gift] }).ok, `Level ${n}: Geschenk erreichbar`);
@@ -172,6 +172,48 @@ test('Level 151–180: Winter mit Eis und Aufzug, jedes Geschenk erreichbar', ()
   for (let n = 163; n <= 169; n++) assert.ok(LEVELS[n - 1].lifts && solve(LEVELS[n - 1]).path.some((p) => p.via === 'l0'), `Level ${n}: Aufzug wird gebraucht`);
   for (let n = 170; n <= 175; n++) assert.ok(LEVELS[n - 1].ice && LEVELS[n - 1].lifts, `Level ${n}: Eis und Aufzug`);
   assert.ok(LEVELS[155].piles, 'Level 156 zeigt den Schneehaufen');
+});
+
+test('Level 181–210: Lagune mit Springpilz und Seerosen, jede Muschel erreichbar', () => {
+  LEVELS.slice(180).forEach((l, i) => { const n = i + 181;
+    assert.ok(l.beach && l.gift, `Level ${n}: Lagune mit Muschel`);
+    assert.ok(solve({ ...l, friends: [...l.friends, l.gift] }).ok, `Level ${n}: Muschel erreichbar`);
+  });
+  const jumps = (n) => solve(LEVELS[n - 1]).path.some((p) => p.via && p.via[0] === 'j');
+  for (let n = 181; n <= 184; n++) assert.ok(!LEVELS[n - 1].shrooms && !LEVELS[n - 1].ponds, `Level ${n}: nur bekannte Elemente`);
+  for (let n = 185; n <= 192; n++) assert.ok(jumps(n) && !LEVELS[n - 1].ponds, `Level ${n}: Springpilz wird gebraucht`);
+  for (let n = 193; n <= 200; n++) assert.ok(LEVELS[n - 1].ponds && !LEVELS[n - 1].shrooms, `Level ${n}: Seerosen`);
+  for (let n = 201; n <= 205; n++) assert.ok(LEVELS[n - 1].ponds && jumps(n), `Level ${n}: Pilz und Seerosen`);
+});
+
+test('Springpilz: hochdrücken, hüpft eine Etage höher zur Seite, nur aufwärts', () => {
+  const level = lv({ floors: [[[40, 860]], [[40, 340], [560, 860]]], shrooms: [{ f: 0, x: 450, to: 620 }], start: { f: 0, x: 440 }, door: { x: 780 },
+    friends: [{ f: 0, x: 250 }, { f: 0, x: 650 }, { f: 1, x: 700 }] });
+  assert.deepEqual(validate(level), []);
+  const s = newState(level);
+  run(s, 0, 1, 1); assert.equal(s.jump, 0, 'nach oben drücken: Boing'); assert.equal(s.x, 450); assert.ok(s.events.some((e) => e.t === 'boing'));
+  run(s, -1, 0, C.bounce); assert.equal(s.jump, -1); assert.equal(s.f, 1); assert.equal(s.x, 620, 'Steuerung wirkt im Sprung nicht'); assert.deepEqual(s.cp, { f: 1, x: 620 });
+  run(s, 0, -1, 30); assert.equal(s.f, 1, 'zurück nach unten geht es nicht');
+  assert.ok(validate(lv({ ...level, shrooms: [{ f: 0, x: 450, to: 450 }] })).some((e) => e.includes('Springpilz')), 'landet seitlich auf einer Plattform');
+});
+
+test('Seerosen: zügig drüberlaufen geht, wer zu lange auf einem Blatt steht, macht Platsch', () => {
+  const pd = { f: 0, a: 300, b: 560 };
+  const level = lv({ floors: [[[40, 300], [560, 860]], [[40, 860]]], ponds: [pd], ladders: [{ f: 0, x: 780 }], start: { f: 0, x: 100 }, door: { x: 200 },
+    friends: [{ f: 0, x: 200 }, { f: 0, x: 660 }, { f: 1, x: 450 }] });
+  assert.deepEqual(validate(level), []);
+  assert.equal(padCount(pd), 3);
+  const s = newState(level);
+  while (s.x < 700) step(s, 1, 0);
+  assert.equal(s.resets, 0, 'drüber gelaufen'); assert.equal(s.got[1], 1);
+  const t = newState(level);
+  while (t.x <= 300) step(t, 1, 0);
+  run(t, 0, 0, C.sink / 2); assert.equal(t.stun, 0, 'kurz stehen ist erlaubt');
+  while (t.x < 390) step(t, 1, 0);
+  run(t, 0, 0, C.sink - 10); assert.equal(t.stun, 0, 'neues Blatt, neue Zeit');
+  run(t, 0, 0, 15); assert.ok(t.stun > 0); assert.equal(t.resets, 1); assert.ok(t.events.some((e) => e.t === 'splash'));
+  run(t, 0, 0, C.splash + 2); assert.deepEqual([t.f, t.x], [t.cp.f, t.cp.x]); assert.ok(t.x < 300, 'zurück zum Rücksetzpunkt am Ufer');
+  assert.ok(validate(lv({ ...level, friends: [{ f: 0, x: 200 }, { f: 0, x: 420 }, { f: 1, x: 450 }] })).length, 'nichts im Wasser');
 });
 
 test('Eis: schlittern bis zum Schneehaufen oder kurz hinter das Eisende, unterwegs wird eingesammelt', () => {

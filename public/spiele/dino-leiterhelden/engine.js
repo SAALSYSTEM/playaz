@@ -23,7 +23,8 @@ export const C = {
   hole: 40,         // Schritte durch die Zauber-Baumhöhle (hinein + heraus)
   rockR: 45, push: 70, gate: 40, // Felsbrocken: Radius, Abstand Dino–Stein beim Schieben, halbe Breite des Rankentors
   skid: 480, iceOut: 20, pile: 60, // Eis: Rutschtempo, so weit schlittert er übers Eisende hinaus; Schneehaufen: Abstand beim Anhalten
-  ldwell: 120, lz: 50, lgap: 70     // Aufzug: Halt an jedem Ende (2 s), Einstiegsbereich unten, halbe Breite des Schachts oben
+  ldwell: 120, lz: 50, lgap: 70,    // Aufzug: Halt an jedem Ende (2 s), Einstiegsbereich unten, halbe Breite des Schachts oben
+  bounce: 42, sink: 180, splash: 50  // Springpilz: Sprungdauer; Seerose: so lange darf man auf einem Blatt stehen (3 s); Platsch-Pause
 };
 export const STORE = 'dinoleiter.v1';
 
@@ -44,7 +45,8 @@ export function segAt(lv, f, x, open = () => false, filled = () => false, docked
     const last = out[out.length - 1];
     if (last && (arr(lv, 'necks').some((n, i) => n.f === f && n.a === last[1] && n.b === sg[0] && open(i))
       || arr(lv, 'pits').some((pt, q) => pt.f === f && pt.a === last[1] && pt.b === sg[0] && filled(q))
-      || arr(lv, 'lifts').some((li, i) => li.f + li.up === f && li.x - C.lgap === last[1] && li.x + C.lgap === sg[0] && docked(i)))) last[1] = sg[1]; else out.push([...sg]);
+      || arr(lv, 'lifts').some((li, i) => li.f + li.up === f && li.x - C.lgap === last[1] && li.x + C.lgap === sg[0] && docked(i))
+      || arr(lv, 'ponds').some((pd) => pd.f === f && pd.a === last[1] && pd.b === sg[0]))) last[1] = sg[1]; else out.push([...sg]);
   }
   return out.find(([a, b]) => x >= a - 0.5 && x <= b + 0.5) || null;
 }
@@ -155,6 +157,17 @@ function pileClamp(lv, f, x, a, b) {
 }
 const skidLim = (lv, f, x, dir, lo, hi) => { const r = iceAt(lv, f, x); return dir > 0 ? Math.min(hi, r.b + C.iceOut) : Math.max(lo, r.a - C.iceOut); };
 
+// Seerosen-Teich: Wasserlücke [a, b] einer Etage mit Seerosenblättern (etwa 90 breit). Man läuft darüber; wer länger als C.sink
+// auf demselben Blatt steht, plumpst ins Wasser und landet am letzten Rücksetzpunkt (ohne Bonk).
+export const padCount = (pd) => Math.max(2, Math.round((pd.b - pd.a) / 90));
+export const pondAt = (lv, f, x) => arr(lv, 'ponds').findIndex((pd) => pd.f === f && x > pd.a && x < pd.b);
+export const padAt = (pd, x) => clamp(Math.floor((x - pd.a) / ((pd.b - pd.a) / padCount(pd))), 0, padCount(pd) - 1);
+// Springpilz bei x auf Etage f: davor nach oben ziehen, hüpft eine Etage hoch und landet bei to (nur aufwärts)
+export function jumpAt(lv, sh, q) { // q 0…1 → Position im Bogen
+  const { ys } = layout(lv), y0 = ys[sh.f], y1 = ys[sh.f + 1], peak = y1 - 70;
+  return { x: sh.x + (sh.to - sh.x) * q, y: (1 - q) * (1 - q) * y0 + 2 * (1 - q) * q * (2 * peak - (y0 + y1) / 2) + q * q * y1 };
+}
+
 // Lianen-Aufzug bei x zwischen Etage f (unten, auf der Plattform) und f + up (oben, in einem Schacht der Breite 2 · C.lgap).
 // Fester Takt wie die Fahr-Brücke: unten halten, hochfahren, oben halten, runterfahren.
 const liftCycle = (li, clock) => ({ p: (clock + (li.offset || 0)) % li.period, m: (li.period - 2 * C.ldwell) / 2 });
@@ -184,7 +197,7 @@ export function newState(lv) {
     ride: -1, off: 0, slide: -1, sp: 0,
     fly: -1, bs: arr(lv, 'balloons').map(() => ({ end: 0, t0: -1e9 })), leaf: -1, ltaken: arr(lv, 'leaves').map(() => false), nfed: arr(lv, 'necks').map(() => -1),
     hole: -1, hp: 0, rk: freshRocks(lv), lit: arr(lv, 'lamps').map(() => false),
-    skid: 0, skidTo: 0, lift: -1, liftUp: 0, gift: false
+    skid: 0, skidTo: 0, lift: -1, liftUp: 0, gift: false, jump: -1, jp: 0, pond: -1, pad: -1, padT: 0
   };
 }
 export const gotAll = (s) => s.got.every(Boolean);
@@ -204,7 +217,7 @@ export function step(s, ix = 0, iy = 0) {
   if (s.started) s.time++;
   arr(lv, 'wakers').forEach((w, i) => { if (wakerAwake(w, s.clock) && !wakerAwake(w, s.clock - 1)) ev(s, 'wake', { m: i }); });
   if (s.stun > 0) {
-    if (--s.stun === 0) { s.f = s.cp.f; s.x = s.cp.x; s.ladder = -1; s.p = 0; s.ride = -1; s.slide = -1; s.fly = -1; s.hole = -1; s.skid = 0; s.lift = -1; ev(s, 'respawn'); }
+    if (--s.stun === 0) { s.f = s.cp.f; s.x = s.cp.x; s.ladder = -1; s.p = 0; s.ride = -1; s.slide = -1; s.fly = -1; s.hole = -1; s.skid = 0; s.lift = -1; s.jump = -1; s.pond = -1; s.pad = -1; s.padT = 0; ev(s, 'respawn'); }
     return s;
   }
   if (!s.started && Math.hypot(ix, iy) > 0.2) s.started = true;
@@ -212,6 +225,7 @@ export function step(s, ix = 0, iy = 0) {
   if (s.fly >= 0) return flyTick(s);
   if (s.hole >= 0) return holeTick(s);
   if (s.lift >= 0) return liftTick(s);
+  if (s.jump >= 0) return jumpTick(s);
   // Aufzug fährt ab: unten nimmt er mit, wer im Korb wartet; oben jeden, der im Schacht steht
   if (s.ladder < 0) arr(lv, 'lifts').forEach((li, i) => {
     if (s.lift >= 0) return;
@@ -263,6 +277,11 @@ export function step(s, ix = 0, iy = 0) {
         const bl = lv.balloons[bb], here = up ? 0 : 1;
         if (s.bs[bb].end === here) { s.fly = bb; s.bs[bb] = { end: 1 - here, t0: s.clock }; s.x = up ? bl.x : bl.to; ev(s, 'balloon', { i: bb, up }); return s; }
         s.bs[bb] = { end: here, t0: s.clock }; ev(s, 'call', { i: bb });
+      }
+      if (up) { // Springpilz: draufstellen und nach oben ziehen
+        let jb = -1, jd = Infinity;
+        arr(lv, 'shrooms').forEach((sh, i) => { const d = Math.abs(sh.x - s.x); if (sh.f === s.f && d <= C.grab && d < jd) { jd = d; jb = i; } });
+        if (jb >= 0) { s.jump = jb; s.jp = 0; s.x = lv.shrooms[jb].x; s.face = Math.sign(lv.shrooms[jb].to - s.x) || 1; ev(s, 'boing', { i: jb }); return s; }
       }
       if (up) {
         let hb = -1, hd = Infinity; // Baumhöhle: davor stehen und nach oben ziehen
@@ -316,7 +335,20 @@ export function step(s, ix = 0, iy = 0) {
     }
     updateRide(s);
   }
+  // Seerose: wer zu lange auf demselben Blatt steht, plumpst ins Wasser
+  const pi = s.ladder < 0 ? pondAt(lv, s.f, s.x) : -1;
+  if (pi >= 0) {
+    const pd = lv.ponds[pi], k = padAt(pd, s.x);
+    if (pi !== s.pond || k !== s.pad) { s.pond = pi; s.pad = k; s.padT = 0; }
+    if (++s.padT >= C.sink) { s.stun = C.splash; s.resets++; ev(s, 'splash', { p: pi, k }); return s; }
+  } else { s.pond = -1; s.pad = -1; s.padT = 0; }
   touch(s);
+  return s;
+}
+
+function jumpTick(s) {
+  const sh = s.lv.shrooms[s.jump];
+  if (++s.jp >= C.bounce) { s.f = sh.f + 1; s.x = sh.to; s.jump = -1; s.jp = 0; s.cp = { f: s.f, x: s.x }; ev(s, 'arrive', { jump: true }); touch(s); }
   return s;
 }
 
@@ -436,7 +468,26 @@ export function validate(lv) {
   const ends = (f) => [...lv.ladders.filter((l) => l.f === f || l.f + 1 === f).map((l) => l.x),
     ...arr(lv, 'slides').flatMap((sl) => (sl.f + 1 === f ? [sl.x] : sl.f === f ? [slideExit(lv, sl)] : [])),
     ...arr(lv, 'balloons').flatMap((bl) => (bl.f === f ? [bl.x] : bl.f + bl.up === f ? [bl.to] : [])),
-    ...arr(lv, 'holes').filter((h) => h.f === f).map((h) => h.x), ...arr(lv, 'lifts').filter((li) => li.f === f).map((li) => li.x)];
+    ...arr(lv, 'holes').filter((h) => h.f === f).map((h) => h.x), ...arr(lv, 'lifts').filter((li) => li.f === f).map((li) => li.x),
+    ...arr(lv, 'shrooms').flatMap((sh) => (sh.f === f ? [sh.x] : sh.f + 1 === f ? [sh.to] : []))];
+  arr(lv, 'shrooms').forEach((sh, i) => {
+    if (!(sh.f >= 0 && sh.f + 1 < n)) { err.push(`Springpilz ${i}: Etagen`); return; }
+    if (!inSeg(sh.f, sh.x) || sh.x % 10) err.push(`Springpilz ${i}: steht nicht auf einer Plattform`);
+    if (!inSeg(sh.f + 1, sh.to) || sh.to % 10) err.push(`Springpilz ${i}: Landeplatz ${sh.to} liegt nicht auf einer Plattform`);
+    if (Math.abs(sh.to - sh.x) < 100 || Math.abs(sh.to - sh.x) > 240) err.push(`Springpilz ${i}: Landeplatz 100 bis 240 seitlich`);
+    if ((lv.floors[sh.f + 1] || []).some(([a, b]) => a < sh.x + 60 && b > sh.x - 60)) err.push(`Springpilz ${i}: über dem Pilz ist keine Lücke`);
+    lv.ladders.forEach((l, j) => { if ((l.f === sh.f && Math.abs(l.x - sh.x) < 130) || ((l.f === sh.f || l.f === sh.f + 1) && Math.abs(l.x - sh.to) < 100)) err.push(`Springpilz ${i}: Leiter ${j} zu nah`); });
+    if (iceAt(lv, sh.f, sh.x) || iceAt(lv, sh.f + 1, sh.to)) err.push(`Springpilz ${i}: nicht auf Eis`);
+  });
+  arr(lv, 'ponds').forEach((pd, i) => {
+    const segs = lv.floors[pd.f] || [];
+    if (!segs.some(([, e]) => e === pd.a) || !segs.some(([a]) => a === pd.b)) { err.push(`Teich ${i}: Lücke ${pd.a}-${pd.b} passt nicht zu den Plattformen`); return; }
+    if (!(pd.b - pd.a >= 160 && pd.b - pd.a <= 360)) err.push(`Teich ${i}: 160 bis 360 breit`);
+    for (const [k, o] of pts) if (o.f === pd.f && o.x > pd.a - 20 && o.x < pd.b + 20) err.push(`Teich ${i}: ${k} im Wasser`);
+    for (const x of ends(pd.f)) if (x > pd.a - 40 && x < pd.b + 40) err.push(`Teich ${i}: Leiter, Pilz oder Höhle zu nah`);
+    for (const k of ['monsters', 'wakers', 'nuts', 'rocks', 'gates', 'necks', 'bridges', 'pits', 'ice', 'piles']) if (arr(lv, k).some((o) => o.f === pd.f)) err.push(`Teich ${i}: kein ${k} auf derselben Etage`);
+    if (arr(lv, 'lifts').some((li) => li.f + li.up === pd.f && Math.abs(li.x - (pd.a + pd.b) / 2) < 300)) err.push(`Teich ${i}: Aufzug zu nah`);
+  });
   arr(lv, 'ice').forEach((r, i) => {
     const sg = segOf(lv, r.f, r.a);
     if (!sg || sg !== segOf(lv, r.f, r.b) || r.a % 10 || r.b % 10 || r.b - r.a < 100) err.push(`Eis ${i}: 10er-Raster, mindestens 100 breit, auf einem Plattform-Stück`);
@@ -606,6 +657,11 @@ function graph(lv, twoWay = false) {
       if (bl.f === st.f && Math.abs(bl.x - st.x) <= C.grab) out.push([T, apply({ ...st, f: bl.f + bl.up, x: bl.to, via: 'a' + i })]);
       if (bl.f + bl.up === st.f && Math.abs(bl.to - st.x) <= C.grab) out.push([T, apply({ ...st, f: bl.f, x: bl.x, via: 'a' + i })]);
     });
+    // Springpilz: nur nach oben
+    arr(lv, 'shrooms').forEach((sh, i) => {
+      if (sh.f === st.f && Math.abs(sh.x - st.x) <= C.grab) out.push([C.bounce / HZ + 0.2, apply({ ...st, f: sh.f + 1, x: sh.to, via: 'j' + i })]);
+      if (twoWay && sh.f + 1 === st.f && Math.abs(sh.to - st.x) <= C.grab) out.push([1, apply({ ...st, f: sh.f, x: sh.x, via: null })]);
+    });
     // Baumhöhle: hinein und bei der Höhle gleicher Farbe heraus
     arr(lv, 'holes').forEach((h, i) => {
       if (h.f !== st.f || Math.abs(h.x - st.x) > C.grab) return;
@@ -685,6 +741,7 @@ export function playPath(lv, path, maxSeconds = 300) {
     const a = path[i - 1], b = path[i];
     if (b.via && b.via[0] === 'l') plan.push({ lift: Number(b.via.slice(1)), f: b.f, x: b.x });
     else if (b.via && b.via[0] === 'L') plan.push({ lstep: Number(b.via.slice(1)), f: b.f, x: b.x });
+    else if (b.via && b.via[0] === 'j') plan.push({ jump: Number(b.via.slice(1)), f: b.f, x: b.x });
     else if (b.via && b.via[0] === 'h') plan.push({ hole: Number(b.via.slice(1)), f: b.f, x: b.x });
     else if (b.via && b.via[0] === 'a') plan.push({ balloon: Number(b.via.slice(1)), f: b.f, x: b.x, dir: b.f > a.f ? 1 : -1 });
     else if (b.via && b.via[0] === 's') plan.push({ slide: Number(b.via.slice(1)), f: b.f, x: b.x });
@@ -731,7 +788,7 @@ export function playPath(lv, path, maxSeconds = 300) {
   while (!s.done && s.clock < maxSeconds * HZ) {
     const a = plan[k]; let ix = 0, iy = 0;
     if (s.stun > 0) { step(s, 0, 0); continue; }
-    if (s.slide >= 0 || s.fly >= 0 || s.hole >= 0 || s.skid || s.lift >= 0) { step(s, 0, 0); continue; }
+    if (s.slide >= 0 || s.fly >= 0 || s.hole >= 0 || s.skid || s.lift >= 0 || s.jump >= 0) { step(s, 0, 0); continue; }
     if (a && a.lift !== undefined) {
       const li = lv.lifts[a.lift], dx = li.x - s.x;
       if (s.f === a.f && Math.abs(s.x - a.x) < 1) { k++; continue; }
@@ -753,6 +810,10 @@ export function playPath(lv, path, maxSeconds = 300) {
       if (s.f === a.f) { k++; continue; }
       const bl = lv.balloons[a.balloon], dx = (a.dir > 0 ? bl.x : bl.to) - s.x;
       if (Math.abs(dx) > C.grab - 10) ix = toward(dx); else iy = a.dir; // ruft ihn und wartet, bis er da ist
+    } else if (a.jump !== undefined) {
+      if (s.f === a.f) { k++; continue; }
+      const dx = lv.shrooms[a.jump].x - s.x;
+      if (Math.abs(dx) > C.grab - 10) ix = toward(dx); else iy = 1;
     } else if (a.slide !== undefined) {
       if (s.f === a.f) { k++; continue; }
       const dx = lv.slides[a.slide].x - s.x;
