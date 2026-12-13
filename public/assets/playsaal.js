@@ -110,8 +110,26 @@
       syncStart();
     }
   }
+  // Anmelde-Link aus der E-Mail: /konto?token_hash=…&type=email. Der Link meldet NICHT beim Öffnen an,
+  // sondern erst nach einem Tipp auf „Jetzt anmelden“ – sonst verbrauchen Mail-Scanner (Outlook Safe Links u. a.),
+  // die Links vorab aufrufen, den Einmal-Link.
+  function linkAusUrl() {
+    let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    const th = q.get('token_hash'), ty = q.get('type');
+    if (!th) return null;
+    try { const u = new URL(location.href); u.searchParams.delete('token_hash'); u.searchParams.delete('type'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+    return /^[A-Za-z0-9_-]{8,200}$/.test(th) && /^(email|magiclink|signup)$/.test(ty || 'email') ? { token_hash: th, type: 'email' } : null;
+  }
+  async function linkAnmelden(p) {
+    const c = await client();
+    const r = await c.auth.verifyOtp(p);
+    if (r.error) return { fehler: r.error.status === 429 ? 'zu_oft' : 'link' };
+    return { ok: true };
+  }
   async function init() {
     if (!HOST_OK) { S.bereit = true; emit('bereit'); return; }
+    const link = linkAusUrl();
+    if (link) setTimeout(() => ui().linkBestaetigen(link), 0);
     if (hatSitzung() || /[?&]code=/.test(location.search)) {
       try {
         const c = await client();
@@ -554,11 +572,11 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
         };
         async function starteOauth(p, btn) { btn.disabled = true; const r = await oauth(p).catch(() => ({ fehler: 'x' })); if (r.fehler) { btn.disabled = false; toast('Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.'); } }
         function codeSchritt(mail, gesendet) {
-          const inp = el('input', { type: 'text', class: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '10', placeholder: '••••••', 'aria-label': 'Code aus der E-Mail' });
+          const inp = el('input', { type: 'text', class: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '14', placeholder: '••••••', 'aria-label': 'Code aus der E-Mail' });
           const ok = el('button', { class: 'btn ja', type: 'button', text: 'Bestätigen' });
           const neu = el('button', { class: 'btn', type: 'button', text: 'Neuen Code anfordern' });
           const zurueck = el('button', { class: 'btn', type: 'button', text: 'Andere E-Mail-Adresse', onclick: start });
-          const f2 = meldung('Wir haben einen Code an ' + mail + ' geschickt. Er gilt eine Stunde.');
+          const f2 = meldung('Wir haben dir eine E-Mail an ' + mail + ' geschickt. Tippe dort auf „Jetzt anmelden“ oder gib hier den Code ein. Beides gilt eine Stunde.');
           const form = el('form', { novalidate: true, style: 'display:grid;gap:10px' }, inp, ok, f2, neu, zurueck);
           box.replaceChildren(el('h2', { text: 'Code eingeben' }), form);
           setTimeout(() => inp.focus(), 50);
@@ -567,7 +585,7 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
           tick();
           form.addEventListener('submit', (e) => { e.preventDefault(); ok.click(); });
           ok.addEventListener('click', async () => {
-            const code = inp.value.replace(/\s/g, '');
+            const code = inp.value.replace(/[\s\u00a0\u200b.\-–·]/g, '');
             if (!/^\d{6,10}$/.test(code)) { f2.className = 'f e'; f2.textContent = 'Bitte gib den Code aus der E-Mail ein (nur Ziffern).'; inp.focus(); return; }
             ok.disabled = true; f2.className = 'f'; f2.textContent = 'Wird geprüft …';
             const r = await codePruefen(mail, code, gesendet).catch(() => ({ fehler: 'falsch' }));
@@ -579,6 +597,23 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
         }
         start();
       }, { label: 'Anmelden' });
+    }
+
+    // ---- Anmelde-Link aus der E-Mail bestätigen
+    function linkBestaetigen(p) {
+      return dialog((box, zu) => {
+        const ok = el('button', { class: 'btn ja', type: 'button', text: 'Jetzt anmelden' });
+        const fb = meldung();
+        box.append(el('h2', { text: 'Anmeldung bestätigen' }), el('p', { text: 'Tippe auf den Knopf, um dich mit dem Link aus deiner E-Mail bei PlaySaal anzumelden.' }), ok, fb);
+        ok.addEventListener('click', async () => {
+          ok.disabled = true; fb.className = 'f'; fb.textContent = 'Wird geprüft …';
+          const r = await linkAnmelden(p).catch(() => ({ fehler: 'link' }));
+          if (r.ok) { fb.className = 'f g'; fb.textContent = 'Angemeldet.'; setTimeout(() => zu(true), 300); return; }
+          fb.className = 'f e'; fb.textContent = r.fehler === 'zu_oft' ? TEXT.zu_oft : 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen Code an.';
+          ok.replaceWith(el('button', { class: 'btn ja', type: 'button', text: 'Neuen Code anfordern', onclick: () => { zu(null); anmelden(); } }));
+        });
+        setTimeout(() => ok.focus(), 50);
+      }, { label: 'Anmeldung bestätigen' });
     }
 
     // ---- Spielername und Avatar
@@ -675,7 +710,7 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
       on('sync', zeigePill); on('auth', zeigePill);
       return tab;
     }
-    return { anmelden, profil, uebernahme, konflikt, melden, toast, leiste, dialog, el };
+    return { anmelden, linkBestaetigen, profil, uebernahme, konflikt, melden, toast, leiste, dialog, el };
   }
 
   // ---------------------------------------------------------------- API

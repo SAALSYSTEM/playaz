@@ -27,6 +27,7 @@ Alle Wege sind **aus**, bis du sie freigibst. Ein Anmeldeweg erscheint nur, wenn
 1. **Zweite Migration einspielen** (die erste ist schon drin): Supabase Dashboard → SQL Editor → Inhalt von `supabase/migrations/20261019200000_spielstand_pruefung.sql` einfügen → „Run“ (mit „Run and enable RLS“, falls gefragt). Sie ersetzt nur eine Funktion und ändert keine Daten.
 2. **URLs eintragen**: Authentication → URL Configuration → Site URL `https://playsaal.com`; Redirect URLs: `https://playsaal.com/konto` und `https://playsaal.com/*`.
 3. **E-Mail-Code**: Der eingebaute Mailversand von Supabase liefert nur an Teammitglieder. Für echte Nutzer brauchst du einen eigenen SMTP-Zugang (Projekt Settings → Authentication → SMTP; Anbieter deiner Wahl, Absenderdomain per DNS bestätigen: SPF/DKIM). Dann Authentication → Email Templates → „Magic Link“ **und** „Confirm signup“ so ändern, dass der Code `{{ .Token }}` im Text steht (kein Link nötig). Danach in der Config `anmelden.email: true`.
+   Seit 13.12.2026 gibt es dafür eine fertige Vorlage mit Knopf **und** Code: siehe „Anmelde-Mail“ unten.
 4. **Konten verknüpfen**: Authentication → Sign In / Providers → „Allow manual linking“ einschalten (nötig, um Google/Apple/E-Mail an ein Konto zu hängen). Konten werden nie allein über die E-Mail-Adresse zusammengelegt.
 5. **Google (optional)**: Google Cloud Console → OAuth-Client „Web“ anlegen, Redirect-URI aus dem Supabase-Dashboard (Providers → Google) eintragen, Client-ID und Secret **im Supabase-Dashboard** einfügen (nie hier im Chat oder im Repo). Danach `anmelden.google: true`.
 6. **Apple (optional)**: braucht das kostenpflichtige Apple Developer Programm (ca. 99 USD/Jahr, **nur mit deiner Freigabe**), eine Services ID und einen .p8-Schlüssel. Der daraus erzeugte Client-Secret **läuft nach 6 Monaten ab** und muss dann neu erzeugt werden, sonst bricht der Apple-Login. Kalendereintrag setzen. Danach `anmelden.apple: true`.
@@ -101,3 +102,20 @@ Seed des Tages vom Server wie bei Dartfieber, aber je Konto und Tag genau eine R
 
 ## AUSFAHRT FREI (Tagesrätsel, ein Versuch je Tag)
 Wie Leitungschaos, gewertet werden aber zuerst die Züge, dann die Zeit; das Rätsel kommt aus einem festen Pool (`raetsel.js`). Edge Function `ausfahrt-lauf`, Einrichtung und Grenzen: [AUSFAHRT_FREI.md](AUSFAHRT_FREI.md).
+
+## Anmelde-Mail (Knopf + Code, Stand 13.12.2026)
+Problem vorher: Outlook & Co. erkannten den 8-stelligen Code (oft mit führender 0) als Telefonnummer – Antippen bot „Kontakt speichern“ statt Kopieren.
+
+Jetzt:
+- **Knopf „Jetzt anmelden“** in der Mail → `https://playsaal.com/konto?token_hash=…&type=email`. Die Seite meldet **nicht** beim Öffnen an, sondern erst nach einem Tipp auf „Jetzt anmelden“ (Mail-Scanner wie Outlook Safe Links rufen Links vorab auf und würden einen Einmal-Link sonst verbrauchen). Das Token verschwindet sofort aus der Adresszeile. Danach geht es zurück zur Seite, von der aus der Code angefordert wurde (gleicher Browser), sonst bleibt man auf /konto.
+- **Code im Betreff** → steht schon in der Benachrichtigung; iOS schlägt ihn über der Tastatur vor.
+- **Code 6-stellig und getrennt** (`273 · 896`), Telefonnummer-Erkennung per Meta-Tag abgeschaltet (Apple Mail hält sich daran, Outlook nicht immer – deshalb der Knopf).
+- **Eingabefeld** nimmt den Code auch mit Leerzeichen, Punkt, Strich oder `·` an (Kopieren und Einfügen).
+
+Einrichtung im Supabase-Dashboard (einmalig):
+1. Authentication → Sign In / Providers → Email → **Email OTP Length: 6** → Save.
+2. Authentication → Emails → Templates → **Magic Link**: Betreff `{{ .Token }} ist dein PlaySaal-Code`, Inhalt = komplette Datei `supabase/templates/anmelden.html` → Save.
+3. Dasselbe für **Confirm signup** (gleicher Betreff, gleicher Inhalt; neue Konten bekommen diese Vorlage).
+4. Test: Abmelden, mit eigener Adresse Code anfordern. Kommt keine Mail an, die Zeile mit `slice` im Code-Feld durch `{{ .Token }}` ersetzen (dann ohne Trennung).
+
+Test: `node --test --test-concurrency=1 tests/konten.test.mjs` (Link-Anmeldung, verbrauchter Link, Code mit Leerzeichen).

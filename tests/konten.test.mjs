@@ -67,6 +67,11 @@ async function fakeAnbinden(ctx, S) {
       S.codes.set(body.email, { code: S.code, ablauf: S.codeAblauf }); return json(route, 200, {});
     }
     if (p === '/auth/v1/verify') {
+      if (body && body.token_hash) {
+        const e = [...S.codes].find(([, c]) => 'h-' + c.code === body.token_hash);
+        if (!e || body.type !== 'email' || Date.now() > e[1].ablauf) return json(route, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+        S.codes.delete(e[0]); return json(route, 200, S.session(S.user(e[0])));
+      }
       const c = S.codes.get(body.email);
       if (!c || c.code !== body.token) return json(route, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
       if (Date.now() > c.ablauf) return json(route, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
@@ -226,6 +231,39 @@ test('Supabase-Ausfall: Startseite, Spiel und Katalog bleiben benutzbar', async 
   await ui(page).locator('button[aria-label="Fehler melden"]').waitFor();
   assert.deepEqual(fehler, []);
   await ctx.close();
+});
+
+test('Anmelde-Link aus der E-Mail: meldet erst nach Tipp an, Rückkehr ins Spiel, verbrauchter Link scheitert; Code mit Leerzeichen', async () => {
+  const S = neuerServer(); const ctx = await kontext(S); const page = await ctx.newPage();
+  // Code anfordern auf einer Spielseite (Rückweg wird gemerkt), dann den Link aus der Mail in derselben Sitzung öffnen
+  await page.goto(BASE + '/konto', { waitUntil: 'load' });
+  await page.waitForSelector('#anmelden:not([hidden])');
+  await page.evaluate(() => localStorage.setItem('playsaal.rueck', JSON.stringify({ p: '/spiele/eiszeit', t: Date.now() })));
+  S.codes.set('lena@example.org', { code: '273896', ablauf: Infinity });
+  await page.goto(BASE + '/konto?token_hash=h-273896&type=email', { waitUntil: 'load' });
+  const d = ui(page).locator('dialog[open]');
+  await expect_text(d.locator('h2'), 'Anmeldung bestätigen');
+  assert.equal(new URL(page.url()).search, '', 'Token verschwindet sofort aus der Adresszeile');
+  await warte(300);
+  assert.equal(S.log.filter((x) => /\/verify/.test(x)).length, 0, 'Öffnen allein meldet nicht an (Mail-Scanner)');
+  await d.getByRole('button', { name: 'Jetzt anmelden' }).click();
+  await page.waitForURL(/\/spiele\/eiszeit/);
+  assert.equal(await page.evaluate(() => window.PlaySaal.user() && window.PlaySaal.user().email), 'lena@example.org');
+  await ctx.close();
+  // derselbe Link noch einmal: verbraucht
+  const ctx2 = await kontext(S); const p2 = await ctx2.newPage();
+  await p2.goto(BASE + '/konto?token_hash=h-273896&type=email', { waitUntil: 'load' });
+  const d2 = ui(p2).locator('dialog[open]');
+  await d2.getByRole('button', { name: 'Jetzt anmelden' }).click();
+  await expect_text(d2.locator('.f.e'), 'schon benutzt');
+  assert.equal(await p2.evaluate(() => !!window.PlaySaal.user()), false);
+  await d2.getByRole('button', { name: 'Neuen Code anfordern' }).click();
+  // Code mit Leerzeichen (so steht er in der Mail) wird angenommen
+  S.code = '273896';
+  await einloggen(p2, 'mia@example.org', '273 896');
+  await p2.waitForSelector('#angemeldet:not([hidden])');
+  assert.equal(await p2.evaluate(() => window.PlaySaal.user().email), 'mia@example.org');
+  await ctx2.close();
 });
 
 test('Anmeldung per E-Mail-Code: falscher und abgelaufener Code scheitern, richtiger meldet an, Rückkehr zur Seite, Abmelden', async () => {

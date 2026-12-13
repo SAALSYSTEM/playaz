@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="x-apple-disable-message-reformatting">
+<title>Dein PlaySaal-Code</title>
+<style>
+  a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+  u + #body a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body id="body" style="margin:0;padding:0;background:#11121A;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#11121A;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;font-family:Arial,Helvetica,sans-serif;color:#F2F2F5;">
+        <tr>
+          <td style="font-size:22px;font-weight:bold;color:#FF9200;padding-bottom:20px;">PlaySaal</td>
+        </tr>
+        <tr>
+          <td style="font-size:24px;font-weight:bold;padding-bottom:12px;">Hier ist deine Anmeldung</td>
+        </tr>
+        <tr>
+          <td style="font-size:16px;line-height:24px;padding-bottom:24px;">Tippe auf den Knopf, dann bist du angemeldet.</td>
+        </tr>
+        <tr>
+          <td align="left" style="padding-bottom:28px;">
+            <a href="https://playsaal.com/konto?token_hash={{ .TokenHash }}&amp;type=email"
+               style="display:inline-block;background:#FFD21C;color:#11121A;font-size:18px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:12px;">Jetzt anmelden</a>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:15px;line-height:22px;color:#B9BAC6;padding-bottom:8px;">Du spielst auf einem anderen Gerät? Dann gib dort diesen Code ein:</td>
+        </tr>
+        <tr>
+          <td style="padding-bottom:28px;">
+            <span style="display:inline-block;background:#1E2030;border:1px solid #2E3145;border-radius:12px;padding:12px 20px;font-family:'Courier New',Courier,monospace;font-size:30px;font-weight:bold;letter-spacing:4px;color:#FFFFFF;white-space:nowrap;">{{ slice .Token 0 3 }}&nbsp;&middot;&nbsp;{{ slice .Token 3 }}</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:13px;line-height:20px;color:#8A8B99;">Knopf und Code gelten eine Stunde. Wenn du dich nicht anmelden wolltest, kannst du diese E-Mail ignorieren.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
