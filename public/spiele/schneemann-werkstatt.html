@@ -1,0 +1,193 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Schneemann-Werkstatt · Schneemann bauen für Kinder</title><meta name="description" content="Schneekugeln rollen, Schneemann bauen und schmücken: Mütze, Möhre, Schal, Besen und viele lustige Teile. Die Tierfreunde wünschen sich ihren Schneemann, jedes Geschenk bringt ein neues Teil. Für Kinder ab 4, ohne Zeitdruck und ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/schneemann-werkstatt"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Schneemann-Werkstatt · Schneemann bauen für Kinder"><meta property="og:description" content="Kugeln rollen, Schneemann bauen, Mütze, Schal und Besen dran – und die Tierfreunde freuen sich. Für Kinder ab 4."><meta property="og:url" content="https://playsaal.com/spiele/schneemann-werkstatt"><meta property="og:image" content="https://playsaal.com/bilder/schneemann-werkstatt-og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schneemann-Werkstatt: Schneemann mit Zylinder und Sonnenbrille, Fuchs und Eisbär rollen eine Schneekugel"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Schneemann-Werkstatt · Schneemann bauen für Kinder"><meta name="twitter:description" content="Kugeln rollen, Schneemann bauen, Mütze, Schal und Besen dran – und die Tierfreunde freuen sich. Für Kinder ab 4."><meta name="twitter:image" content="https://playsaal.com/bilder/schneemann-werkstatt-og.jpg?v=1"><meta name="twitter:image:alt" content="Schneemann-Werkstatt: Schneemann mit Zylinder und Sonnenbrille, Fuchs und Eisbär rollen eine Schneekugel"><meta name="theme-color" content="#11121A"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../assets/fonts.css"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'schneemann-werkstatt',t:Date.now()}))}catch(e){}</script><style>
+:root{color-scheme:light;--ink:#11121A;--brand:#FF9200;--act:#FFD21C;--glass:rgba(255,255,255,.93);--eis:#1d3f6e;font-family:"Fredoka","Barlow",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
+body{background:#9fc3e6;color:var(--ink)}
+.pz-home{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(17,18,26,.72);color:#f6f7f9;border:1px solid rgba(246,247,249,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+.pz-home:focus-visible{outline:3px solid #FFD21C;outline-offset:2px}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh * .62));overflow:hidden;background:#dfeaf6}
+@supports not (height:100dvh){#app{width:min(100vw,calc(100vh * .62))}}
+#game{position:absolute;inset:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* HUD */
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px 0 60px;display:flex;gap:6px;align-items:flex-start;pointer-events:none;z-index:3}
+#wunsch{pointer-events:auto;flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:64px;padding:4px 6px 4px 4px;border-radius:20px;background:var(--glass);box-shadow:0 3px 10px rgba(29,63,110,.22);border:0;text-align:left}
+#wunsch img.tier{width:56px;height:56px;object-fit:contain;flex-shrink:0}
+#wunsch .liste{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+#wunsch .w{position:relative;width:46px;height:46px;border-radius:14px;background:#eaf3fc;display:grid;place-items:center}
+#wunsch .w img{max-width:40px;max-height:40px}
+#wunsch .w.ok{background:#d8f5c7}
+#wunsch .w.ok::after{content:"";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#3fae2a url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/14px no-repeat;box-shadow:0 0 0 2px #fff}
+#wunsch .ohr{width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;color:var(--eis);opacity:.8}
+#wunsch .ohr svg{width:24px;height:24px}
+#wunsch.frei .liste{font-weight:600;font-size:17px;color:var(--eis);line-height:1.15}
+#btnPause{pointer-events:auto;flex-shrink:0;width:44px;height:44px;border:0;border-radius:14px;background:var(--glass);box-shadow:0 2px 8px rgba(29,63,110,.22);display:grid;place-items:center}
+#btnPause svg{width:22px;height:22px}
+body[data-mode=menu] #hud,body[data-mode=park] #hud{display:none}
+/* Roll-Hinweis */
+#rollTipp{position:absolute;z-index:3;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100% - 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:22px;background:var(--glass);box-shadow:0 4px 14px rgba(29,63,110,.25);font-weight:600;font-size:18px;color:var(--eis);pointer-events:none}
+#rollTipp .kugeln{display:flex;gap:4px;align-items:flex-end}
+#rollTipp .kugeln i{display:block;border-radius:50%;background:#cfdcea;border:2px solid #9fb7d2}
+#rollTipp .kugeln i.ok{background:#fff;border-color:var(--eis)}
+#rollTipp .kugeln i.jetzt{background:#fff;border-color:var(--brand);animation:puls 1s ease-in-out infinite}
+@keyframes puls{50%{transform:scale(1.15)}}
+/* Werkzeugleiste */
+#leiste{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(#ffffffd9,#ffffff);border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(29,63,110,.18);transition:transform .35s ease-out}
+#leiste.weg{transform:translateY(110%)}
+#reiter{display:flex;gap:6px;margin-bottom:6px}
+#reiter button{flex:1;height:44px;border:0;border-radius:14px;background:#e3edf8;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:14px;color:var(--eis);padding:0 4px}
+#reiter button img{height:30px;width:30px;object-fit:contain}
+#reiter button[aria-selected=true]{background:var(--eis);color:#fff;box-shadow:0 3px 0 #0d2547}
+#reiter button span{white-space:nowrap}
+@media (max-width:370px){#reiter button span{display:none}}
+#teile{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#teile button{position:relative;aspect-ratio:5/4;overflow:hidden;border:0;border-radius:16px;background:#f1f6fc;box-shadow:inset 0 0 0 2px #d6e3f2;display:grid;place-items:center;padding:4px;touch-action:none}
+#teile button img{position:absolute;left:6px;top:5px;width:calc(100% - 12px);height:calc(100% - 10px);object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#teile button.an{background:#fff4c2;box-shadow:inset 0 0 0 3px var(--act)}
+#teile button.zu{background:#e6ebf1;box-shadow:none;cursor:default}
+#teile button.zu img{filter:brightness(0) opacity(.18)}
+#teile button.zu::before{content:"";position:absolute;inset:20%;background:url('schneemann-werkstatt/img/geschenk_geschlossen.webp') center/contain no-repeat;opacity:.85}
+#teile button.neu::after{content:"NEU";position:absolute;top:2px;right:2px;padding:1px 5px;border-radius:8px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;z-index:1}
+#btnFertig{position:absolute;z-index:4;right:10px;height:52px;padding:0 14px 0 10px;border:0;border-radius:18px;background:var(--act);color:var(--ink);font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;box-shadow:0 5px 0 #c99c00,0 8px 18px rgba(0,0,0,.2);animation:wipp 1.6s ease-in-out infinite}
+#btnFertig svg{width:26px;height:26px}
+#btnFertig.still{animation:none}
+@keyframes wipp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* Bildschirme */
+.screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 64px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);background:rgba(29,63,110,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;text-align:center;overflow:auto}
+#start,#album{background:linear-gradient(#8fc2ee 0%,#cfe6fa 55%,#f4f9ff 100%);color:var(--eis)}
+.title{margin:0;font-weight:700;font-size:clamp(34px,10.5vw,48px);line-height:.95;color:#fff;text-shadow:0 3px 0 var(--eis),0 0 2px var(--eis),0 6px 14px rgba(29,63,110,.4)}
+.title small{display:block;font-size:.42em;color:var(--eis);text-shadow:none;margin-top:8px}
+#hero{--hs:min(250px,62vw,30dvh);width:var(--hs);height:var(--hs);flex-shrink:0;border-radius:28px;box-shadow:0 0 0 4px #fff,0 12px 30px rgba(29,63,110,.35);object-fit:cover}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;min-width:190px;height:70px;padding:0 28px;border:0;border-radius:24px;background:var(--act);color:var(--ink);font-weight:700;font-size:27px;box-shadow:0 6px 0 #c99c00,0 10px 20px rgba(0,0,0,.18)}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #c99c00}
+.big svg{width:32px;height:32px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sec{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border:0;border-radius:18px;background:#fff;color:var(--eis);font-weight:600;font-size:18px;box-shadow:0 3px 0 rgba(29,63,110,.25)}
+.sec img{width:30px;height:30px;object-fit:contain}
+.sec svg,.sec .ico{width:24px;height:24px;display:grid;place-items:center}
+.sec .ico svg{width:24px;height:24px}
+.round{width:52px;padding:0;justify-content:center;border-radius:16px}
+#mStart{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
+.stand{font-weight:600;font-size:16px;color:var(--eis);opacity:.85}
+#tagBox{display:flex;align-items:center;gap:10px;height:60px;padding:0 18px 0 8px;border:0;border-radius:20px;background:#fff4c2;color:#8a5200;font-weight:700;font-size:19px;box-shadow:0 0 0 3px var(--brand),0 4px 0 rgba(0,0,0,.15);animation:wipp 1.8s ease-in-out infinite}
+#tagBox img{height:48px}
+.panel{background:#fff;color:var(--eis);border-radius:26px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(320px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.panel h2{margin:0;font-size:30px;font-weight:700}
+.panel .sec{justify-content:flex-start;height:56px;font-size:20px;background:#eef4fb;box-shadow:none}
+.panel .big{height:62px;font-size:24px}
+#fertig .panel{align-items:center}
+.stars{display:flex;gap:10px;justify-content:center}
+.stars div{display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:#6b84a6;width:64px}
+.stars img{width:52px;height:52px;object-fit:contain}
+.stars img.on{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.stars div:nth-child(2) img{animation-delay:.15s}.stars div:nth-child(3) img{animation-delay:.3s}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+#fertigTier{height:min(120px,16dvh);object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+#fertigText{margin:0;font-weight:600;font-size:18px}
+#geschenkBtn{border:0;background:none;padding:0;display:grid;justify-items:center;gap:2px;color:var(--brand);font-weight:700;font-size:17px}
+#geschenkBtn img{height:96px;animation:wackel 1.2s ease-in-out infinite}
+@keyframes wackel{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+#geschenk .panel{align-items:center;gap:8px}
+#gBild{height:150px;max-width:220px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+#gBild.auf{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+#gName{margin:0;font-size:26px;font-weight:700}
+.neu{display:inline-block;padding:4px 12px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:16px}
+.konto{padding:12px;border-radius:18px;background:#fff3d6;border:2px dashed #e0a24a;display:grid;gap:6px;justify-items:center;font:600 14px/1.35 "Barlow";color:#7a4c26;max-width:320px}
+.konto b{font:700 17px/1.1 "Fredoka";color:#a2560a}
+.konto button{height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--act);font-weight:700;font-size:16px;box-shadow:0 3px 0 #c99c00}
+/* Album */
+#album{justify-content:flex-start}
+#album h2{margin:0;font-size:30px}
+.alb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,360px)}
+.alb div{background:#fff;border-radius:16px;padding:6px 4px 4px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--eis);box-shadow:0 3px 0 rgba(29,63,110,.2)}
+.alb img{width:100%;aspect-ratio:1;object-fit:contain;padding:4px}
+.alb .zu img{filter:brightness(0) opacity(.15)}
+.alb .zu span{color:#a8b8cc}
+/* Park */
+#parkKopf{position:absolute;z-index:4;left:60px;right:10px;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;gap:8px;align-items:center}
+#parkKopf .chip{flex:1;height:44px;border-radius:14px;background:var(--glass);display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:18px;color:var(--eis);box-shadow:0 2px 8px rgba(29,63,110,.2)}
+#parkKopf button{height:44px}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 86px);transform:translateX(-50%);z-index:9;padding:10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;max-width:calc(100% - 24px);text-align:center}
+body:not(.ready) #btnPlay{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#btnFertig,#tagBox,#geschenkBtn img,#rollTipp .kugeln i.jetzt,.stars img.on,#gBild.auf{animation:none}}
+</style></head><body data-mode="menu"><a class="pz-home" href="/" aria-label="Alle Spiele auf PlaySaal" title="Alle Spiele"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor"/></svg></a>
+<main id="app">
+<canvas id="game" aria-label="Verschneiter Dorfplatz mit dem Schneemann. Unten liegen die Teile zum Schmücken: antippen oder auf den Schneemann ziehen."></canvas>
+<div id="hud">
+  <button id="wunsch" type="button" aria-label="Wunsch noch einmal vorlesen"><img class="tier" id="wTier" src="" alt=""><span class="liste" id="wListe"></span><span class="ohr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>
+  <button id="btnPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+</div>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+<div id="rollTipp" hidden><span class="kugeln" id="rollKugeln" aria-hidden="true"></span><span id="rollText">Wisch über den Schnee!</span></div>
+<button id="btnFertig" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fertigLbl">Fertig</span></button>
+<div id="leiste" class="weg" aria-label="Teile zum Schmücken">
+  <div id="reiter" role="tablist"></div>
+  <div id="teile"></div>
+</div>
+<div id="toast" hidden></div>
+
+<section id="start" class="screen" aria-label="Start">
+  <button class="sec round" id="mStart" type="button" data-mute><span class="ico"></span></button>
+  <h1 class="title">Schneemann-Werkstatt<small>Rollen, bauen, schmücken!</small></h1>
+  <img id="hero" src="../bilder/schneemann-werkstatt.webp" width="720" height="720" alt="Ein fröhlicher Schneemann mit roter Mütze, Schal und Besen, daneben Hase und Pinguin">
+  <button id="tagBox" type="button" hidden><img src="schneemann-werkstatt/img/geschenk_geschlossen.webp" alt="">Tagesgeschenk!</button>
+  <button class="big" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg><span>Spielen</span></button>
+  <div class="row">
+    <button class="sec" id="btnFrei" type="button"><img src="schneemann-werkstatt/img/zylinder.webp" alt="">Frei bauen</button>
+    <button class="sec" id="btnPark" type="button"><img src="schneemann-werkstatt/img/schneeflocke_glitzer.webp" alt="">Park</button>
+    <button class="sec" id="btnAlbum" type="button"><img src="schneemann-werkstatt/img/sammelalbum_blau.webp" alt="">Album</button>
+  </div>
+  <div class="stand" id="stand"></div>
+  <div class="konto" id="kontoBoxMenu" hidden><b>⛄ Spielstand sichern</b><span>Mit kostenlosem Konto bleiben Park und gesammelte Teile erhalten. (ab 16 Jahren)</span><button type="button" id="kontoBtnMenu">Konto anlegen</button></div>
+</section>
+
+<section id="album" class="screen" aria-label="Sammelalbum" hidden>
+  <h2>Sammelalbum</h2>
+  <div class="stand" id="albumZahl"></div>
+  <div class="alb" id="albumGrid"></div>
+  <button class="sec" id="albumBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button>
+</section>
+
+<div id="parkKopf" hidden><span class="chip" id="parkZahl"></span><button class="sec" id="parkBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button></div>
+
+<section id="pause" class="screen" aria-label="Pause" hidden>
+  <div class="panel">
+    <h2>Pause</h2>
+    <button class="big" id="pResume" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>Weiter</button>
+    <button class="sec" id="pLeeren" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles abnehmen</button>
+    <button class="sec" id="pMenu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>Hauptmenü</button>
+    <button class="sec" id="pMute" type="button" data-mute><span class="ico"></span>Ton</button>
+    <button class="sec" id="pStimme" type="button" aria-pressed="true"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="stimmeLbl">Vorlesen: an</span></button>
+  </div>
+</section>
+
+<section id="fertig" class="screen" aria-label="Geschafft" hidden>
+  <div class="panel">
+    <h2 id="fertigTitel">Super!</h2>
+    <img id="fertigTier" src="" alt="">
+    <p id="fertigText"></p>
+    <div class="stars" id="fertigSterne" role="img"></div>
+    <button id="geschenkBtn" type="button"><img src="schneemann-werkstatt/img/geschenk_geschlossen.webp" alt="">Geschenk öffnen!</button>
+    <button class="big" id="fertigWeiter" type="button" hidden><span>Weiter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="row">
+      <button class="sec" id="fertigFoto" type="button"><img src="schneemann-werkstatt/img/fotokamera.webp" alt="">Foto</button>
+      <button class="sec" id="fertigPark" type="button"><img src="schneemann-werkstatt/img/schneeflocke_glitzer.webp" alt="">Park</button>
+    </div>
+    <div class="konto" id="kontoBox" hidden><b>⛄ Spielstand sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleiben Park und Sammelalbum erhalten – auch auf einem neuen Handy. (ab 16 Jahren)</span><button type="button" id="kontoBtn">Konto anlegen</button></div>
+  </div>
+</section>
+
+<section id="geschenk" class="screen" aria-label="Geschenk" hidden>
+  <div class="panel">
+    <span class="neu" id="gNeu">Neu im Album!</span>
+    <img id="gBild" src="" alt="">
+    <h2 id="gName"></h2>
+    <button class="big" id="gWeiter" type="button"><span>Juhu!</span></button>
+  </div>
+</section>
+</main>
+<script type="module" src="schneemann-werkstatt/game.js"></script>
+<script src="../assets/playsaal-config.js" defer></script><script src="../assets/playsaal.js" defer></script></body></html>

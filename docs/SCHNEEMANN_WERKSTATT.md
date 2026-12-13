@@ -1,0 +1,44 @@
+# Schneemann-Werkstatt
+
+Winterspiel für Kinder ab 4 im Hochformat, Spielpfad **`/spiele/schneemann-werkstatt`**. Kugeln rollen, Schneemann stapeln, schmücken. Kein Zeitdruck, kein Scheitern.
+
+## Ablauf eines Auftrags
+1. **Wunsch:** Ein Tierfreund (Hase Hoppel, Fuchs Fiete, Pinguin Pino, Eisbär Brummi, Eichhörnchen Flitz, Eule Olli) zeigt oben in der Blase als Bilder, was sein Schneemann tragen soll. Der Wunsch wird vorgelesen; Antippen der Blase liest ihn noch einmal vor.
+2. **Rollen:** Finger auf den Schnee legen und wischen. Die Kugel folgt dem Finger, wird beim Rollen größer und hinterlässt eine Spur. Ist sie groß genug, springt sie auf ihren Platz. Erst der Bauch, dann der Oberkörper, dann der Kopf. Ein Finger-Hinweis erscheint, wenn 2 Sekunden lang nichts passiert.
+3. **Schmücken:** Unten liegen die Teile in vier Reitern (Gesicht, Hüte, Kleidung, Spaß). **Antippen** setzt das Teil an seinen Platz, **Ziehen** auf den Schneemann ebenso (Handteile kommen in die Hand auf der Seite, auf der man loslässt). Noch einmal antippen oder vom Schneemann wegziehen nimmt es wieder ab. Ein neues Teil auf einem belegten Platz ersetzt das alte, das in die Leiste zurückfliegt. Erfüllte Wunschteile bekommen einen grünen Haken.
+4. **Fertig:** Der Knopf erscheint, sobald der Wunsch erfüllt ist. Sterne: Wunsch erfüllt, Gesicht (Augen, Nase, Mund), mindestens 6 Teile. Danach gibt es immer ein **Geschenk** mit einem neuen Teil, und der Schneemann kommt in den Park.
+
+Wünsche bestehen nur aus gesammelten Teilen, nie zwei auf demselben Platz und höchstens zwei Handteile. Der erste Wunsch hat ein Teil, danach 1–2, ab dem fünften Auftrag 2–3. Das zuletzt geschenkte Teil wird im nächsten Auftrag gleich gewünscht.
+
+## Teile und Fortschritt
+32 Teile, davon 8 von Anfang an (Augen, Möhrennase, Mund, Knöpfe, Ast-Arme, Bommelmütze, roter Schal, Besen). Die übrigen 24 kommen der Reihe nach aus den Geschenken (`GESCHENKE` in `engine.js`). Gesperrte Teile stehen als Schatten mit Geschenk in der Leiste. Einmal am Tag gibt es im Menü ein **Tagesgeschenk**, solange noch Teile fehlen.
+
+Weitere Bereiche:
+- **Frei bauen:** Der Schneemann steht sofort, alle gesammelten Teile, kein Wunsch, keine Sterne, kein Geschenk. Fertig stellt ihn in den Park.
+- **Park:** die letzten 40 Schneemänner (bis zu 18 sichtbar, vorne mit ihrem Tierfreund).
+- **Sammelalbum:** alle 32 Teile, fehlende als Schatten.
+- **Foto:** Bild 720 × 1000 mit Dorfplatz und Schriftzug, über das Teilen-Menü des Handys oder als Download.
+
+Spielstand `schneemann.v1` (`teile`, `neu`, `auftraege`, `sterne`, `gebaut`, `park[]` mit `{ b: Platz -> Teil, k: Tierfreund }`, `tag`, `letzterKunde`, `mute`, `stimme`). Läuft über den allgemeinen PlaySaal-Sync (Präfix `schneemann.`).
+
+## Technik
+- Regeln ohne Grafik: `public/spiele/schneemann-werkstatt/engine.js` (Teile, Plätze in Original-Pixeln relativ zur Bauchmitte, Ebenen, Wünsche, Sterne, Geschenke, Spielstand).
+- Oberfläche: `game.js` (Canvas für Szene, Rollen, Schneemann, Park; HTML für Wunschblase, Leiste, Menüs).
+- Plätze und Feinkorrekturen (`dx`, `dy`, Anker `a`) stehen im Teile-Katalog. Ohne Arme stehen Handteile neben dem Schneemann im Schnee.
+- Ton: kurze Geräusche synthetisch (Knirschen beim Rollen, Plopp, Jubel, Geschenk). Noch kein Hintergrundlied.
+- Vorlesen über die Sprachausgabe des Geräts (deutsche Stimme, falls vorhanden), abschaltbar in der Pause.
+
+## Grafiken
+Alle Motive von ChatGPT (geliefert am 13.12.2026). Originale in `design/schneemann-werkstatt/` (`sprites/`, `dorfplatz.png`, `kachel.png`, `social.png`, Paket-Beschreibung `README-chatgpt.md`, Prompts `prompts.json`). Aufbereiten mit:
+
+```sh
+python3 tools/schneemann-werkstatt-assets.py
+```
+
+Das Skript verkleinert **alle Teile mit demselben Faktor** (0,75), weil ChatGPT Hüte, Gesicht und Kleidung auf die Kugelbreiten 320/240/176 px abgestimmt hat. Es schreibt `img/*.webp` samt `manifest.json` (Originalmaße) sowie Kachel `public/bilder/schneemann-werkstatt.webp` (720 × 720) und Teilen-Vorschau `public/bilder/schneemann-werkstatt-og.jpg` (1200 × 630). Neue Teile: PNG im selben Stil und Maßstab unter `design/schneemann-werkstatt/sprites/<gruppe>/<id>.png`, Eintrag in `TEILE` (und `GESCHENKE`), Skript laufen lassen.
+
+## Tests
+```sh
+node --test tests/schneemann-werkstatt-sim.test.mjs
+node --test --test-concurrency=1 tests/schneemann-werkstatt-browser.test.mjs
+```

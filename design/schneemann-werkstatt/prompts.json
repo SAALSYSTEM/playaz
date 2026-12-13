@@ -1,0 +1,25 @@
+{
+  "generation": "Built-in image generation",
+  "prompts": [
+    {
+      "key": "village",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Art for a mobile snowman-building game for children ages 4+. Reference images define the established STYLE and CHARACTER LOOK: cute soft 2D cartoon, rounded friendly forms, soft dark navy contours, rich warm accent colors, gentle handpainted shading, light from upper left. Coherent with the reference assets. Create a full-bleed PORTRAIT BACKGROUND, aspect ratio exactly 2:3 (1024x1536). Cozy snowy village square on a winter afternoon. Upper area has pale blue sky and very light delicate snowfall. Small timber cottages with golden glowing windows and snow-covered fir trees are restricted to far left and right edges of the UPPER HALF, and a narrow distant village line near the upper third. CRITICAL PLAY AREA: central vertical 60% of the image and the ENTIRE LOWER HALF must be a broad empty smooth white snowfield with only very soft pale-blue/lavender snow shading. No objects at all in the middle or lower half: no rocks, trees, fences, lampposts, benches, gifts, footprints, characters, snowmen, text, letters or UI. Smooth clear foreground suitable for placing a large game snowman. Houses form a subtle frame at sides, no steep perspective. Opaque background."
+    },
+    {
+      "key": "rewards",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Art for a mobile snowman-building game for children ages 4+. Reference images define the established STYLE and CHARACTER LOOK: cute soft 2D cartoon, rounded friendly forms, soft dark navy contours, rich warm accent colors, gentle handpainted shading, light from upper left. Coherent with the reference assets. Create ONE square production SPRITE SHEET with real TRANSPARENT ALPHA. Exactly 3 columns x 3 rows, equal invisible square cells. Each standalone item FRONT VIEW, centered in its own cell, generous transparent margins between all objects. No objects crossing cells, no backdrop, checkerboard, scenery, ground shadows, grid lines, frames, words or letters. Exact row-major contents: TOP ROW: (1) closed colorful present with red ribbon bow, (2) opened present box with floating lid and a few bright sparkles, (3) gold coin with ONE snowflake embossed on its face. MIDDLE ROW: (4) large solid golden five-pointed star, (5) matching gray empty-rating five-pointed star, (6) thick BLUE collectible album book with a white snowflake symbol on its cover. BOTTOM ROW: (7) sparkly pale-blue six-branched snowflake, (8) golden trophy cup, (9) cute classic photo camera. Only nine specified objects. Sparkles stay contained in own cell."
+    },
+    {
+      "key": "title",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Art for a mobile snowman-building game for children ages 4+. Reference images define the established STYLE and CHARACTER LOOK: cute soft 2D cartoon, rounded friendly forms, soft dark navy contours, rich warm accent colors, gentle handpainted shading, light from upper left. Coherent with the reference assets. Create a SQUARE 1:1 title illustration, full bleed, opaque. Center: one joyful funny decorated snowman made from three white snowballs, carrot nose, friendly black coal eyes, coal smile, three coal buttons, red pompom beanie, red striped scarf, twig arms, holding a brown twig broom. Beside him a cute rabbit with winter beanie and a cute penguin with earmuffs watching enthusiastically, matching reference animal designs. Background: cozy snow-covered village cottages with warm glowing windows, fir trees, pale-blue afternoon sky, gentle snowfall. Fun inviting composition for a children's mobile game, all main characters visible and uncropped. NO text, NO letters, NO logo or UI. No other characters."
+    },
+    {
+      "key": "share",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Art for a mobile snowman-building game for children ages 4+. Reference images define the established STYLE and CHARACTER LOOK: cute soft 2D cartoon, rounded friendly forms, soft dark navy contours, rich warm accent colors, gentle handpainted shading, light from upper left. Coherent with the reference assets. Create a LANDSCAPE 3:2 sharing preview, full bleed, opaque. LEFT 55%: a cheerful funny snowman with black TOP HAT with red band, cool black SUNGLASSES, bright scarf, carrot nose and smiling coal mouth. Beside him one cute orange FOX with winter scarf and one friendly POLAR BEAR in pompom hat, joyfully rolling a single large plain snowball together. Cozy snowy village and light snowfall behind. RIGHT 45%: large, clearly readable rounded playful WHITE LETTERING with DARK NAVY OUTLINE, spelling EXACTLY “Schneemann-Werkstatt”. Arrange in two lines with first line “Schneemann-” and second line “Werkstatt”, keeping the real hyphen visibly at end of first line. Text floats clearly on a simple pale blue snowy sky area, is not obscured by characters. The only text is this title, spelled correctly. No additional text, no watermark, no frame. Keep generous safe margins so lettering and characters aren't cropped."
+    }
+  ]
+}

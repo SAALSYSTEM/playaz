@@ -66,6 +66,8 @@
       info: (g) => { const d = J(g['kruemel.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 110 Level', wert: lv * 100 + (d.unlocked || 0) }; } },
     { id: 'ausfahrt', name: 'Ausfahrt frei', prefix: 'ausfahrt.', haupt: ['ausfahrt.v1'],
       info: (g) => { const d = J(g['ausfahrt.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 50 Level · ' + Object.keys(d.tage || {}).length + ' Tagesrätsel', wert: lv * 100 + Object.keys(d.tage || {}).length }; } },
+    { id: 'schneemann', name: 'Schneemann-Werkstatt', prefix: 'schneemann.', haupt: ['schneemann.v1'],
+      info: (g) => { const d = J(g['schneemann.v1']) || {}; const n = Number(d.gebaut) || 0, t = Array.isArray(d.teile) ? d.teile.length : 8; return { text: n + (n === 1 ? ' Schneemann' : ' Schneemänner') + ' · ' + t + ' von 32 Teilen', wert: t * 1000 + n }; } },
     { id: 'fischhafen', name: 'Fischhafen', prefix: 'fischhafen.', haupt: ['fischhafen.v1'],
       info: (g) => { const d = J(g['fischhafen.v1']) || {}; const m = Number(d.muenzen) || 0, v = Number(d.verkauft) || 0; const a = d.aus || { netz: d.netz, band: d.band }; const n = ['netz', 'band', 'tor1', 'gaeste', 'tor2'].filter((k) => a[k]).length; return { text: m + ' Hafenmünzen · ' + v + ' Portionen verkauft · ' + n + ' von 5 Ausbauten', wert: n * 100000 + v + m }; } },
     { id: 'neoncoast', name: 'Neon Coast – Fluchtwagen', prefix: 'neoncoast.', haupt: ['neoncoast.v1'],
