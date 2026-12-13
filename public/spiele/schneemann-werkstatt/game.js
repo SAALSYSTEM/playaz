@@ -190,6 +190,8 @@ function teilRect(id, platz, B, s, gy, mitArmen) {
     const seite = platz === 'hand_l' ? -1 : 1;
     if (mitArmen) { const P = PLAETZE[platz]; x = B.x + (P.x + (t.dx || 0)) * s; y = B.y + (P.y + (t.dy || 0)) * s; a = t.a || 'c'; }
     else { x = B.x + seite * 222 * s; y = gy + 4 * s; a = 'b'; }
+  } else if (t.loch) {   // Öffnung des Teils sitzt genau auf Kopf, Hals oder Taille
+    x = B.x + (t.dx || 0) * s; y = B.y + t.halt * s - t.loch[1] * h; a = 't';
   } else {
     const P = PLAETZE[platz]; a = t.a || P.a;
     x = B.x + (P.x + (t.dx || 0)) * s; y = B.y + (P.y + (t.dy || 0)) * s;
@@ -210,7 +212,10 @@ function kugelRect(i, B, s) {
 function zeichneSchneemann(X, B, s, gy, b, n = 3, opt = {}) {
   const rects = [];
   const mitArmen = !!b.arme;
-  for (const ebene of EBENEN) {
+  const bis = opt.bis ?? EBENEN.length;
+  for (let li = 0; li < bis; li++) {
+    const ebene = EBENEN[li];
+    if (opt.nur && !opt.nur.includes(ebene)) continue;
     if (ebene.startsWith('kugel')) {
       const i = Number(ebene[5]); if (i >= n) continue;
       const r = kugelRect(i, B, s), p = opt.pops ? popFaktor('kugel' + i) : 1;
@@ -229,6 +234,27 @@ function zeichneSchneemann(X, B, s, gy, b, n = 3, opt = {}) {
     }
     const q = teilRect(id, ebene, B, s, gy, mitArmen);
     X.save(); popTransform(X, q, p); zeichne(X, q.k, q.x, q.y, q.w, q.h); X.restore();
+    // In der Öffnung (Hutinneres, Schalschlaufe, Ausschnitt) scheint der Schneemann durch: Teil sitzt am Körper
+    const lo = TEILE[id].loch;
+    if (lo && IMG[q.k]) {
+      // oben inklusive hinterem Rand (liegt hinter Kopf/Hals), unten bleibt der vordere Rand sichtbar
+      const ex = q.x + lo[0] * q.w, ey = q.y + lo[1] * q.h, rx = lo[2] * q.w * 0.96, ry = lo[3] * q.h;
+      X.save(); X.beginPath();
+      X.ellipse(ex, ey, rx, ry * (lo[4] || 1.8), 0, Math.PI, TAU);
+      X.ellipse(ex, ey, rx, ry * 1.0, 0, 0, Math.PI);
+      X.closePath(); X.clip();
+      if (ebene === 'hut' && n >= 3) {
+        // im Hut nur Stirn: Kopf etwas größer (ohne seinen Umriss), darauf das Gesicht
+        const r = kugelRect(2, B, s), cx = r.x + r.w / 2, cy = r.y + r.h / 2, f = 1.3;
+        X.beginPath(); X.arc(cx, cy, KUGELN[2].r * s * 0.97, 0, TAU); X.clip();
+        zeichne(X, KUGELN[2].id, cx - r.w * f / 2, cy - r.h * f / 2, r.w * f, r.h * f);
+        zeichneSchneemann(X, B, s, gy, b, n, { bis: li, nur: ['augen', 'nase', 'mund', 'bart', 'brille'] });
+        const sg = X.createLinearGradient(0, ey - ry * (lo[4] || 1.8), 0, ey + ry * 1.2);
+        sg.addColorStop(0, 'rgba(20,40,80,0.38)'); sg.addColorStop(1, 'rgba(20,40,80,0)');
+        X.fillStyle = sg; X.fillRect(ex - rx, ey - ry * 3, rx * 2, ry * 4.2);   // Schatten der Hutkrempe auf der Stirn
+      } else zeichneSchneemann(X, B, s, gy, b, n, { bis: li });
+      X.restore();
+    }
     rects.push({ platz: ebene, id, ...q });
   }
   return rects;
