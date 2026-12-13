@@ -114,13 +114,14 @@
 .kachel .badge svg{width:20px;height:20px}
 .kachel a:hover img,.kachel a:focus-visible img{transform:scale(1.05)}
 .kachel a:focus-visible{outline-offset:-3px}
-/* Handy: 3 Spalten. Neu (14 Kacheln): 1 groß, Kachel 7 breit (Handy), Rest klein; Spannen so gewählt, dass jedes Raster lückenlos aufgeht. Hot (6): 1 groß, Rest klein. */
+/* Handy: 3 Spalten. Neu (47 Kacheln; zählt man Kacheln dazu, Spannen neu abstimmen – tests/playsaal.test.mjs prüft 2/3/4/6 Spalten): 1 groß, Kachel 7 breit (Handy), Rest klein; Spannen so gewählt, dass jedes Raster lückenlos aufgeht. Hot (6): 1 groß, Rest klein. */
 .kachel:first-child{grid-column:span 2;grid-row:span 2}
 [data-lay="hot"] .kachel:nth-child(4),[data-lay="hot"] .kachel:nth-child(7),[data-lay="neu"] .kachel:nth-child(7){grid-column:span 2}
 /* sehr schmale Handys: 2 Spalten */
 @media (max-width:339px){
   .kacheln{--cols:2}
   [data-lay="hot"] .kachel:nth-child(4),[data-lay="hot"] .kachel:nth-child(7){grid-column:auto}
+  [data-lay="neu"] .kachel:nth-child(13){grid-column:span 2}
 }
 @media (min-width:640px){
   .kacheln{--cols:4;--gap:12px}
@@ -130,6 +131,7 @@
   [data-lay="neu"] .kachel:nth-child(2),[data-lay="neu"] .kachel:nth-child(3),[data-lay="neu"] .kachel:nth-child(4){grid-column:span 2}
   [data-lay="hot"] .kachel:nth-child(4),[data-lay="hot"] .kachel:nth-child(7){grid-column:auto}
   [data-lay="hot"] .kachel:nth-child(2),[data-lay="hot"] .kachel:nth-child(5){grid-column:span 2}
+  [data-lay="neu"] .kachel:nth-child(10){grid-column:span 2;grid-row:span 2}
 }
 @media (min-width:1024px){
   .kacheln{--cols:6;--gap:18px}
@@ -280,6 +282,7 @@
     <section class="block block-neu" id="neu" aria-labelledby="neu-titel">
       <div class="block-kopf"><h2 id="neu-titel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Neu</h2><p>Neu bei PlaySaal</p></div>
       <ul class="kacheln" data-lay="neu">
+      <li class="kachel" data-slug="plumpsglas" data-kategorien="raetsel,geschick,kinder" data-rec="plumpsglas" data-name="Plumpsglas" data-arten="Tiere,Verschmelzen,Ein Finger,Rekord" data-kat="neu"><a href="/spiele/plumpsglas"><img src="/bilder/plumpsglas.webp?v=1" width="720" height="720" alt="Plumpsglas: Bunte Tierkugeln mit Küken, Hase, Katze, Panda, Löwe und Einhorn stapeln sich in einem Glas" decoding="async" loading="lazy"><span class="name">Plumpsglas</span><span class="badge" title="Neu">★</span></a></li>
       <li class="kachel" data-slug="schneemann-werkstatt" data-kategorien="aufbau,kinder" data-rec="schneemann" data-name="Schneemann-Werkstatt" data-arten="Für Kinder,Winter,Bauen,Schmücken" data-kat="neu"><a href="/spiele/schneemann-werkstatt"><img src="/bilder/schneemann-werkstatt.webp?v=1" width="720" height="720" alt="Schneemann-Werkstatt: Ein fröhlicher Schneemann mit roter Bommelmütze, Schal und Besen, daneben Hase und Pinguin im verschneiten Dorf" decoding="async" loading="lazy"><span class="name">Schneemann-Werkstatt</span><span class="badge" title="Neu">★</span></a></li>
       <li class="kachel" data-slug="fischhafen" data-kategorien="aufbau,kinder" data-rec="fischhafen" data-name="Fischhafen" data-arten="Für Kinder,Fangen,Verkaufen,Ausbauen" data-kat="neu"><a href="/spiele/fischhafen"><img src="/bilder/fischhafen.webp?v=1" width="720" height="720" alt="Fischhafen: Ein kleiner Pinguin mit petrolfarbener Mütze holt ein volles Netz mit silbernen Fischen an den verschneiten Holzkai" decoding="async" loading="lazy"><span class="name">Fischhafen</span><span class="badge" title="Neu">★</span></a></li>
       <li class="kachel" data-slug="neon-coast" data-kategorien="action,rennen,geschick" data-rec="neoncoast" data-name="Neon Coast – Fluchtwagen" data-arten="Verfolgungsjagd,Draufsicht,Polizei,Driften" data-kat="neu"><a href="/spiele/neon-coast"><img src="/bilder/neon-coast.webp?v=2" width="720" height="720" alt="Neon Coast – Fluchtwagen: ein Auto flieht nachts durch die Neonstadt, Streifenwagen mit Blaulicht dicht dahinter" decoding="async" loading="lazy"><span class="name">Neon Coast – Fluchtwagen</span><span class="badge" title="Neu">★</span></a></li>
@@ -543,8 +546,12 @@
   if (nc && (nc.rekord || nc.geld)) show('neoncoast', 'Rekord ' + n(nc.rekord || 0) + ' $ · ' + n(nc.geld || 0) + ' $ Kasse');
   const gg = read('gleichgleich.v1');
   if (gg && gg.best && Object.keys(gg.best).length) { const st = Object.values(gg.best).reduce((a, b) => a + (Number(b) || 0), 0); show('gleichgleich', Object.keys(gg.best).length + ' von 21 Level · ' + st + ' ★'); }
-  const sw = read('schneemann.v1');
-  if (sw && sw.gebaut) show('schneemann', sw.gebaut + (sw.gebaut === 1 ? ' Schneemann' : ' Schneemänner') + ' · ' + (Array.isArray(sw.teile) ? sw.teile.length : 8) + ' von 32 Teilen');
+  const pgl = read('plumpsglas.v1');
+  const PGL = ['zum Küken', 'zu Krümel', 'zum Frosch', 'zum Hasen', 'zur Katze', 'zum Fuchs', 'zum Ferkel', 'zum Panda', 'zum Löwen', 'zum Elefanten', 'zum Einhorn'];
+  if (pgl && pgl.lauf && Number(pgl.lauf.score) >= 0) show('plumpsglas', 'Glas läuft · ' + n(pgl.lauf.score) + ' Punkte');
+  else if (pgl && Number(pgl.rekord) > 0) show('plumpsglas', 'Rekord ' + n(pgl.rekord) + ' · bis ' + (PGL[pgl.best] || PGL[0]));
+  const swk = read('schneemann.v1');
+  if (swk && swk.gebaut) show('schneemann', swk.gebaut + (swk.gebaut === 1 ? ' Schneemann' : ' Schneemänner') + ' · ' + (Array.isArray(swk.teile) ? swk.teile.length : 8) + ' von 32 Teilen');
   const fh = read('fischhafen.v1');
   if (fh && (fh.verkauft || fh.muenzen)) { const a = fh.aus || {}; show('fischhafen', n(fh.muenzen || 0) + ' Hafenmünzen' + (a.tor2 ? ' · 3 Tresen' : a.tor1 ? ' · 2 Tresen' : (a.band || fh.band) ? ' · Förderband' : ''));}
   const lp = read('leuchtpfad.v1');

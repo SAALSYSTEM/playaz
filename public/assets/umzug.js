@@ -66,6 +66,8 @@
       info: (g) => { const d = J(g['kruemel.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 110 Level', wert: lv * 100 + (d.unlocked || 0) }; } },
     { id: 'ausfahrt', name: 'Ausfahrt frei', prefix: 'ausfahrt.', haupt: ['ausfahrt.v1'],
       info: (g) => { const d = J(g['ausfahrt.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 50 Level · ' + Object.keys(d.tage || {}).length + ' Tagesrätsel', wert: lv * 100 + Object.keys(d.tage || {}).length }; } },
+    { id: 'plumpsglas', name: 'Plumpsglas', prefix: 'plumpsglas.', haupt: ['plumpsglas.v1'],
+      info: (g) => { const d = J(g['plumpsglas.v1']) || {}; const r = Number(d.rekord) || 0, sp = Number(d.spiele) || 0, b = Number(d.best) || 0; return { text: 'Rekord ' + r.toLocaleString('de-DE') + ' · ' + sp + (sp === 1 ? ' Spiel' : ' Spiele'), wert: r + b * 1e7 + sp }; } },
     { id: 'schneemann', name: 'Schneemann-Werkstatt', prefix: 'schneemann.', haupt: ['schneemann.v1'],
       info: (g) => { const d = J(g['schneemann.v1']) || {}; const n = Number(d.gebaut) || 0, t = Array.isArray(d.teile) ? d.teile.length : 8; return { text: n + (n === 1 ? ' Schneemann' : ' Schneemänner') + ' · ' + t + ' von 32 Teilen', wert: t * 1000 + n }; } },
     { id: 'fischhafen', name: 'Fischhafen', prefix: 'fischhafen.', haupt: ['fischhafen.v1'],

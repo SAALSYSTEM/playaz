@@ -1,0 +1,95 @@
+/* Plumpsglas – Oberfläche. Das Glas zeichnet game.js auf die Leinwand (#cv). */
+:root{color-scheme:light;--ink:#11121A;--act:#FFD21C;--brand:#FF9200;font-family:"Fredoka","Barlow",ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{color:var(--ink);background:#f3dcb4 url(img/kueche.webp) center/cover no-repeat fixed}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,250,240,.35),rgba(255,236,205,.15) 40%,rgba(120,70,20,.12));pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pz-home{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(17,18,26,.72);color:#f6f7f9;border:1px solid rgba(246,247,249,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+
+#app{position:fixed;inset:0;margin:0 auto;max-width:560px;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}
+.head{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:52px;gap:8px}
+.logo{margin:0;font-weight:700;font-size:25px;letter-spacing:-.4px;color:#FF8A00;white-space:nowrap;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff,0 4px 8px rgba(120,60,0,.25)}
+.logo span{color:#e06a00}
+.tools{display:flex;gap:6px}
+.tool{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(17,18,26,.16);display:grid;place-items:center;padding:0}
+.tool svg{width:22px;height:22px}
+.tool .cross{display:none}.tool[aria-pressed="false"] .cross{display:inline}.tool[aria-pressed="false"] .wave{display:none}
+#btnMusik[aria-pressed="false"],#btnSound[aria-pressed="false"]{opacity:.7}
+
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* Kugeln (Tier im farbigen Kreis) außerhalb der Leinwand */
+.kugel{--g:44px;width:var(--g);height:var(--g);border-radius:50%;display:inline-grid;place-items:center;background:var(--f,#fff);border:2px solid #fff;box-shadow:0 2px 5px rgba(17,18,26,.18);overflow:hidden;flex:none}
+.kugel img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.kugel.zu{background:rgba(255,255,255,.55)}
+.kugel.zu img{filter:brightness(0) opacity(.18)}
+.kugel.riesig{--g:110px;border-width:4px}
+
+/* Startbildschirm */
+.menu{align-items:center;justify-content:center;gap:10px;overflow-y:auto;padding:4px 0}
+.hero{display:flex;flex-direction:column;align-items:center}
+.hero img{width:min(140px,22vh);height:auto;filter:drop-shadow(0 6px 10px rgba(120,60,0,.25));animation:hops 2.2s ease-in-out infinite}
+@keyframes hops{50%{transform:translateY(-8px) rotate(-3deg)}}
+.sprech{margin-top:4px;background:#fff;border-radius:18px;padding:8px 14px;font-weight:600;font-size:17px;box-shadow:0 2px 8px rgba(17,18,26,.12);text-align:center;max-width:330px}
+.ziel{background:var(--ink);color:#fff;border-radius:16px;padding:8px 14px;font-weight:600;text-align:center;max-width:440px}
+.ziel b{color:var(--act)}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:440px}
+.werte div{background:rgba(255,255,255,.9);border-radius:16px;padding:6px 4px;text-align:center;box-shadow:0 2px 0 rgba(17,18,26,.1)}
+.werte small{display:block;font-size:12px;opacity:.7}
+.werte b{font-size:20px;white-space:nowrap}
+.gross,.mittel,.klein{border:0;border-radius:20px;font-weight:700}
+.gross{width:100%;max-width:440px;min-height:60px;font-size:24px;background:var(--act);box-shadow:0 4px 0 #c99a00,0 6px 14px rgba(17,18,26,.15)}
+.gross:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.mittel{width:100%;max-width:440px;min-height:48px;font-size:18px;background:#fff;box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.klein{min-height:44px;padding:0 18px;font-size:16px;background:transparent;text-decoration:underline}
+.hilfe{margin:0;max-width:440px;text-align:center;font-size:14px;background:rgba(255,255,255,.75);border-radius:14px;padding:6px 10px}
+.konto{width:100%;max-width:440px;background:#fff;border-radius:16px;padding:10px 12px;display:grid;gap:4px;font-size:14px;box-shadow:0 2px 6px rgba(17,18,26,.12)}
+.konto b{font-size:15px}
+.konto button{justify-self:start;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;padding:8px 14px;margin-top:2px}
+
+/* Tierkette */
+.kette{flex:none;display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:nowrap;padding:4px 0 0}
+.kette .kugel{--g:min(29px,calc((100vw - 44px) / 11))}
+.kette .kugel.aktiv{box-shadow:0 0 0 2px var(--brand),0 2px 5px rgba(17,18,26,.2)}
+.kette .pfeil{display:none}
+.gross-kette{flex-wrap:wrap;max-width:440px;gap:4px;background:rgba(255,255,255,.7);border-radius:18px;padding:8px}
+.gross-kette .kugel{--g:min(40px,calc((100vw - 80px) / 8))}
+
+/* Spiel */
+.hud{flex:none;display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:stretch;margin-top:2px}
+.hud>div{background:rgba(255,255,255,.9);border-radius:16px;padding:4px 10px;box-shadow:0 2px 0 rgba(17,18,26,.1);display:flex;flex-direction:column;justify-content:center;line-height:1.05}
+.hud small{font-size:11px;opacity:.7;white-space:nowrap}
+.punkte b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.punkte{position:relative}
+.hudziel{font-size:11px;font-weight:600;color:#c25a00}
+.rekord b{font-size:18px;font-variant-numeric:tabular-nums}
+.naechstes{align-items:center}
+.naechstes .kugel{--g:38px;margin-top:2px}
+.buehne{flex:1;min-height:0;position:relative;margin-top:4px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.kombo{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:700;font-size:34px;color:#fff;pointer-events:none;opacity:0;text-shadow:0 3px 0 #e06a00,0 0 14px rgba(255,146,0,.8)}
+.kombo.zeig{animation:kombo 1s ease-out}
+@keyframes kombo{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.12)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20px)}}
+
+/* Toast und Dialoge */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;z-index:50;max-width:90vw;text-align:center}
+dialog{border:0;border-radius:26px;padding:16px 18px 14px;width:min(92vw,400px);text-align:center;background:#fff;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(17,18,26,.55)}
+dialog h2{margin:6px 0 4px;font-size:28px}
+dialog p{margin:2px 0 10px;font-size:17px}
+dialog .konto{margin:0 auto 10px;text-align:left}
+.endbild{display:grid;place-items:center}
+.endbild .kugel{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.endpunkte b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.endpunkte small{opacity:.7}
+.neu-rekord{display:inline-block;background:var(--act);border-radius:10px;padding:2px 8px;font-weight:700;margin-bottom:4px}
+.endknoepfe{display:grid;gap:8px;justify-items:center}
+
+@media (prefers-reduced-motion:reduce){.hero img,.endbild .kugel,.kombo.zeig{animation:none}.kombo.zeig{opacity:1}}
+@media (max-width:360px){.logo{font-size:21px}.tool{width:40px;height:40px}.tools{gap:4px}}
+@media (max-height:600px){.hero img{width:90px}.sprech{font-size:15px}.hilfe{display:none}}
