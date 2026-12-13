@@ -33,11 +33,11 @@ export const PLAETZE = {
   bart: { a: 'c', x: 4, y: KO + 30 },
   brille: { a: 'c', x: 0, y: KO - 18 },
   hut: { a: 'b', x: 0, y: KO - 36 },
-  hand_l: { a: 'c', x: -262, y: OB - 30 },
-  hand_r: { a: 'c', x: 262, y: OB - 30 }
+  hand_l: { a: 'c', x: -236, y: OB - 22 },
+  hand_r: { a: 'c', x: 236, y: OB - 22 }
 };
 // Zeichenreihenfolge von hinten nach vorn
-export const EBENEN = ['umhang', 'arme', 'kugel0', 'kugel1', 'oberteil', 'knoepfe', 'tutu', 'kugel2', 'hals', 'augen', 'nase', 'mund', 'bart', 'brille', 'hut', 'hand_l', 'hand_r'];
+export const EBENEN = ['umhang', 'hand_l', 'hand_r', 'arme', 'kugel0', 'kugel1', 'oberteil', 'knoepfe', 'tutu', 'kugel2', 'hals', 'augen', 'nase', 'mund', 'bart', 'brille', 'hut'];
 
 // Alle Teile. mit = Wunschtext („Ich wünsche mir einen Schneemann mit …“), dx/dy = Feinkorrektur am Platz.
 // loch = Öffnung im Bild [Mitte x, Mitte y, Radius x, Radius y, Höhe oben (Faktor, für den hinteren Rand)] als Anteil der Bildgröße (Hutöffnung, Schalschlaufe,
