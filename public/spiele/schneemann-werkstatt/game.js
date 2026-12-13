@@ -97,8 +97,6 @@ function paintMute() {
     b.setAttribute('aria-pressed', String(!save.mute));
     b.setAttribute('aria-label', save.mute ? 'Ton an' : 'Ton aus');
   });
-  $('stimmeLbl').textContent = save.stimme ? 'Vorlesen: an' : 'Vorlesen: aus';
-  $('pStimme').setAttribute('aria-pressed', String(save.stimme));
 }
 function toggleMute() { save.mute = !save.mute; persist(); if (!save.mute) { unlockAudio(); SFX.click(); } else stumm(); paintMute(); musikSync(); }
 
@@ -125,9 +123,10 @@ function pickVoice() {
   deVoice = vs.find((v) => /^de(-|_|$)/i.test(v.lang) && v.localService) || vs.find((v) => /^de(-|_|$)/i.test(v.lang)) || null;
 }
 if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+const VORLESEN = false;
 function sag(text, cancel = true) {
-  $('status').textContent = text;
-  if (!save.stimme || save.mute || !synth || !text) return;
+  $('status').textContent = text;   // nur für Bildschirmleser; keine Ansagen, im Spiel läuft nur Musik
+  if (!VORLESEN || !save.stimme || save.mute || !synth || !text) return;
   try { if (cancel) synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; if (deVoice) u.voice = deVoice; u.rate = 0.95; u.pitch = 1.12; synth.speak(u); } catch { /* ohne Stimme weiter */ }
 }
 function stumm() { try { synth && synth.cancel(); } catch { /* egal */ } }
@@ -180,7 +179,14 @@ function resize() {
   $('btnFertig').style.top = (top + 4) + 'px';
   if (spur.width !== cv.width || spur.height !== cv.height) { spur.width = cv.width; spur.height = cv.height; }
 }
-const bauchMitte = () => ({ x: L.cx, y: L.gy - KUGELN[0].r * L.s });
+// Kamera: beim Rollen herausgezoomt (die schon gebauten Schneemänner stehen daneben), beim Schmücken nah dran
+let zoom = 1, zoomZiel = 1;
+const SZ = () => L.s * zoom;
+const bauchMitte = () => ({ x: L.cx, y: L.gy - KUGELN[0].r * SZ() });
+// Schneemänner dieser Runde, die neben dem neuen stehen bleiben (neuester zuerst)
+let reihe = [];
+const REIHE_MAX = 4;
+const reiheX = (i) => (i % 2 === 0 ? -1 : 1) * 540 * (1 + Math.floor(i / 2));
 
 // Rechteck eines Teils am Schneemann (Bildschirm-Pixel)
 function teilRect(id, platz, B, s, gy, mitArmen) {
@@ -266,6 +272,14 @@ function popFaktor(k) { const t0 = pops[k]; if (t0 == null) return 1; const t = 
 // ---------- Auftrag ----------
 function neuerAuftrag(frei = false) {
   stumm();
+  // fertigen Schneemann zur Seite schieben, Kamera zieht zurück
+  if (mode === 'fertig' && teileAm(bau).length + kugelnFertig > 0) {
+    reihe.unshift({ b: { ...bau }, x: 0 });
+    if (reihe.length > REIHE_MAX) reihe.length = REIHE_MAX;
+  }
+  if (mode === 'menu') reihe = [];
+  zoomZiel = frei ? 1 : (reihe.length ? 0.52 : 1);
+  if (SCHNELL) zoom = zoomZiel;
   auftrag = frei ? { frei: true, wunsch: null } : { frei: false, wunsch: wunschFuer(save) };
   bau = {}; fluege = []; funken = []; griff = null; wunschDa = false; pops = {};
   spx.clearRect(0, 0, spur.width, spur.height);
@@ -283,13 +297,13 @@ function zeigeWunsch() {
   if (auftrag.frei) {
     $('wTier').src = imgUrl('schneeflocke_glitzer'); $('wTier').alt = '';
     liste.textContent = 'Frei bauen – alles ist erlaubt!';
-    el.setAttribute('aria-label', 'Frei bauen. Antippen zum Vorlesen.');
+    el.setAttribute('aria-label', 'Frei bauen.');
     return;
   }
   const w = auftrag.wunsch, k = KUNDEN[w.kunde];
   $('wTier').src = imgUrl(w.kunde); $('wTier').alt = k.name;
   liste.innerHTML = w.teile.map((id) => `<span class="w" data-id="${id}"><img src="${imgUrl(bildVon(id))}" alt="${TEILE[id].name}"></span>`).join('');
-  el.setAttribute('aria-label', `${k.name} wünscht sich: ${w.teile.map((id) => TEILE[id].name).join(', ')}. Antippen zum Vorlesen.`);
+  el.setAttribute('aria-label', `${k.name} wünscht sich: ${w.teile.map((id) => TEILE[id].name).join(', ')}.`);
   wunschHaken();
 }
 function wunschHaken() {
@@ -305,7 +319,7 @@ function wunschVorlesen() {
 // ---------- Rollen ----------
 const ROLL_TEXT = ['Roll eine große Kugel!', 'Jetzt eine mittlere Kugel!', 'Und noch den Kopf!'];
 function neueKugel(erste = false) {
-  const i = kugelnFertig, ziel = KUGELN[i].r * L.s;
+  const i = kugelnFertig, ziel = KUGELN[i].r * L.s * zoomZiel;
   const seite = i % 2 === 0 ? -1 : 1;
   const r0 = ziel * 0.3;
   roll = { x: L.cx + seite * W * 0.22, y: clamp(L.gy + 40, L.horizont + r0 + 30, L.unten - 70 - r0), r: r0, r0, ziel, rot: 0, weg: 0, still: 0 };
@@ -323,7 +337,7 @@ function updateRoll(dt) {
     if (kugelFlug.t >= 1) {
       const i = kugelFlug.i; kugelFlug = null;
       kugelnFertig = i + 1; pops['kugel' + i] = zeit; SFX.landen();
-      for (let n = 0; n < 14; n++) funke(L.cx + (Math.random() - 0.5) * KUGELN[i].r * L.s * 2, bauchMitte().y + KUGELN[i].y * L.s + KUGELN[i].r * L.s * 0.8, '#ffffff');
+      for (let n = 0; n < 14; n++) funke(L.cx + (Math.random() - 0.5) * KUGELN[i].r * SZ() * 2, bauchMitte().y + KUGELN[i].y * SZ() + KUGELN[i].r * SZ() * 0.8, '#ffffff');
       if (kugelnFertig >= 3) { setTimeout(() => { if (mode === 'roll') startDeco(true); }, SCHNELL ? 0 : 650); }
       else neueKugel();
     }
@@ -360,7 +374,7 @@ function updateRoll(dt) {
 }
 function kugelLosschicken() {
   const i = kugelnFertig, B = bauchMitte();
-  kugelFlug = { i, t: 0, dur: SCHNELL ? 0.01 : 0.75, x0: roll.x, y0: roll.y, x1: L.cx, y1: B.y + KUGELN[i].y * L.s, r: roll.ziel, rot: roll.rot };
+  kugelFlug = { i, t: 0, dur: SCHNELL ? 0.01 : 0.75, x0: roll.x, y0: roll.y, x1: L.cx, y1: B.y + KUGELN[i].y * SZ(), r: roll.ziel, rot: roll.rot };
   roll = null; rollZiel = null;
   SFX.kugelFertig();
   sag(['Super! Ab auf den Platz!', 'Toll! Hopp, nach oben!', 'Geschafft!'][i]);
@@ -383,6 +397,7 @@ function zeichneRollKugel(X, x, y, r, rot, i) {
 // ---------- Schmücken ----------
 function startDeco(nachRollen = false) {
   setMode('deco');
+  zoomZiel = 1; if (SCHNELL) zoom = 1;
   baueReiter(); baueTeile();
   requestAnimationFrame(() => resize());
   if (nachRollen) {
@@ -734,7 +749,15 @@ function render(dt) {
   if (mode === 'menu' || mode === 'album') { zeichneFlocken(X, dt); return; }
   // Spur der rollenden Kugeln
   X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(spur, 0, 0); X.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const B = bauchMitte(), s = L.s;
+  const B = bauchMitte(), s = SZ();
+  // die schon gebauten Schneemänner daneben
+  for (let i = reihe.length - 1; i >= 0; i--) {
+    const r = reihe[i]; r.x = lerp(r.x, reiheX(i), Math.min(1, dt * 4));
+    const x = L.cx + r.x * s;
+    if (x < -300 * s || x > W + 300 * s) continue;
+    X.fillStyle = 'rgba(80,110,150,0.2)'; X.beginPath(); X.ellipse(x, L.gy - 4 * s, 175 * s, 30 * s, 0, 0, TAU); X.fill();
+    zeichneSchneemann(X, { x, y: B.y }, s, L.gy, r.b, 3);
+  }
   // Schatten unter dem Schneemann
   if (kugelnFertig > 0) { X.fillStyle = 'rgba(80,110,150,0.2)'; X.beginPath(); X.ellipse(B.x, L.gy - 4 * s, 175 * s, 30 * s, 0, 0, TAU); X.fill(); }
   // Fliegende Teile auf ihrem Platz noch nicht zeichnen
@@ -830,8 +853,6 @@ klick('btnPause', pause);
 klick('pResume', resume);
 klick('pMenu', openMenu);
 klick('pLeeren', () => { for (const p of Object.keys(bau)) wegfliegen(bau[p], p); bau = {}; setMode(pausiertAus); markiereLeiste(); wunschHaken(); pruefeFertig(); });
-klick('pStimme', () => { save.stimme = !save.stimme; persist(); paintMute(); if (save.stimme) sag('Vorlesen ist an.'); else stumm(); });
-klick('wunsch', wunschVorlesen);
 $('btnFertig').addEventListener('click', () => fertig());
 klick('geschenkBtn', () => oeffneGeschenk('fertig'));
 klick('gWeiter', geschenkFertig);
@@ -847,7 +868,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (mode
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-  if (mode !== 'pause') { zeit += dt; if (mode === 'roll') updateRoll(dt); }
+  if (mode !== 'pause') { zeit += dt; zoom = lerp(zoom, zoomZiel, Math.min(1, dt * 3)); if (Math.abs(zoom - zoomZiel) < 0.002) zoom = zoomZiel; if (mode === 'roll') updateRoll(dt); }
   render(mode === 'pause' ? 0 : dt);
   requestAnimationFrame(frame);
 }
@@ -855,7 +876,7 @@ function frame(now) {
 // Testzugang (nur für automatisierte Prüfungen)
 window.__schnee = {
   get mode() { return mode; }, get save() { return save; }, get bau() { return bau; }, get auftrag() { return auftrag; },
-  get kugeln() { return kugelnFertig; }, get musik() { return { an: !musik.paused, lied: LIEDER[liedNr] }; }, get roll() { return roll; }, get layout() { return L; }, get rects() { return rects; },
+  get kugeln() { return kugelnFertig; }, get reihe() { return reihe.length; }, get zoom() { return zoom; }, get musik() { return { an: !musik.paused, lied: LIEDER[liedNr] }; }, get roll() { return roll; }, get layout() { return L; }, get rects() { return rects; },
   setze: (id, seite = 0) => setzeTeil(id, null, seite),
   rollFertig: () => { while (mode === 'roll' && kugelnFertig < 3) { if (!roll) neueKugel(); roll.weg = roll.strecke; roll.r = roll.ziel; kugelLosschicken(); kugelFlug.t = 1; updateRoll(0); } }
 };

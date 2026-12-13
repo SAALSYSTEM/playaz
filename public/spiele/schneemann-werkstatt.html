@@ -117,7 +117,7 @@ body:not(.ready) #btnPlay{opacity:.6;pointer-events:none}
 <main id="app">
 <canvas id="game" aria-label="Verschneiter Dorfplatz mit dem Schneemann. Unten liegen die Teile zum Schmücken: antippen oder auf den Schneemann ziehen."></canvas>
 <div id="hud">
-  <button id="wunsch" type="button" aria-label="Wunsch noch einmal vorlesen"><img class="tier" id="wTier" src="" alt=""><span class="liste" id="wListe"></span><span class="ohr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>
+  <div id="wunsch"><img class="tier" id="wTier" src="" alt=""><span class="liste" id="wListe"></span></div>
   <button id="btnPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
 </div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
@@ -160,7 +160,6 @@ body:not(.ready) #btnPlay{opacity:.6;pointer-events:none}
     <button class="sec" id="pLeeren" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alles abnehmen</button>
     <button class="sec" id="pMenu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>Hauptmenü</button>
     <button class="sec" id="pMute" type="button" data-mute><span class="ico"></span>Ton</button>
-    <button class="sec" id="pStimme" type="button" aria-pressed="true"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="stimmeLbl">Vorlesen: an</span></button>
   </div>
 </section>
 

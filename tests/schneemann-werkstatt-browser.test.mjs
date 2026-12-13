@@ -166,6 +166,8 @@ test('Handy: rollen, Wunsch erfüllen, ziehen, Fertig, Geschenk, Album, Neuladen
   s = await S(page);
   assert.equal(s.mode, 'roll');
   assert.ok(s.auftrag.wunsch.teile.includes('zylinder'), 'neues Geschenk wird gleich gewünscht');
+  assert.equal(await page.evaluate(() => window.__schnee.reihe), 1, 'fertiger Schneemann bleibt daneben stehen');
+  assert.ok(await page.evaluate(() => window.__schnee.zoom) < 0.6, 'Kamera zieht zum Rollen zurück');
   // Neuladen: Spielstand bleibt
   await page.reload(); await page.waitForSelector('body.ready');
   s = await S(page);
