@@ -243,15 +243,16 @@ function zeichneSchneemann(X, B, s, gy, b, n = 3, opt = {}) {
       X.ellipse(ex, ey, rx, ry * (lo[4] || 1.8), 0, Math.PI, TAU);
       X.ellipse(ex, ey, rx, ry * 1.0, 0, 0, Math.PI);
       X.closePath(); X.clip();
-      if (ebene === 'hut' && n >= 3) {
-        // im Hut nur Stirn: Kopf etwas größer (ohne seinen Umriss), darauf das Gesicht
-        const r = kugelRect(2, B, s), cx = r.x + r.w / 2, cy = r.y + r.h / 2, f = 1.3;
-        X.beginPath(); X.arc(cx, cy, KUGELN[2].r * s * 0.97, 0, TAU); X.clip();
-        zeichne(X, KUGELN[2].id, cx - r.w * f / 2, cy - r.h * f / 2, r.w * f, r.h * f);
-        zeichneSchneemann(X, B, s, gy, b, n, { bis: li, nur: ['augen', 'nase', 'mund', 'bart', 'brille'] });
-        const sg = X.createLinearGradient(0, ey - ry * (lo[4] || 1.8), 0, ey + ry * 1.2);
-        sg.addColorStop(0, 'rgba(20,40,80,0.38)'); sg.addColorStop(1, 'rgba(20,40,80,0)');
-        X.fillStyle = sg; X.fillRect(ex - rx, ey - ry * 3, rx * 2, ry * 4.2);   // Schatten der Hutkrempe auf der Stirn
+      if (ebene === 'hut') {
+        // Hut geschlossen zeichnen: Öffnung in der Farbe des Bündchens füllen, unten eine Kante -> sitzt auf dem Kopf
+        X.fillStyle = TEILE[id].deckel || '#c8d6e8';
+        X.fillRect(ex - rx * 1.1, ey - ry * 3, rx * 2.2, ry * 4.2);
+        const sg = X.createLinearGradient(0, ey - ry * 1.8, 0, ey + ry);
+        sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,0.22)');
+        X.fillStyle = sg; X.fillRect(ex - rx * 1.1, ey - ry * 3, rx * 2.2, ry * 4.2);
+        X.restore(); X.save();
+        X.strokeStyle = '#1b2440'; X.lineWidth = Math.max(1.5, 5 * s); X.lineCap = 'round';
+        X.beginPath(); X.ellipse(ex, ey, rx, ry * 1.0, 0, 0.12, Math.PI - 0.12); X.stroke();
       } else zeichneSchneemann(X, B, s, gy, b, n, { bis: li });
       X.restore();
     }

@@ -42,7 +42,7 @@ export const EBENEN = ['umhang', 'arme', 'kugel0', 'kugel1', 'oberteil', 'knoepf
 // Alle Teile. mit = Wunschtext („Ich wünsche mir einen Schneemann mit …“), dx/dy = Feinkorrektur am Platz.
 // loch = Öffnung im Bild [Mitte x, Mitte y, Radius x, Radius y, Höhe oben (Faktor, für den hinteren Rand)] als Anteil der Bildgröße (Hutöffnung, Schalschlaufe,
 // Halsausschnitt): Dort scheint der Schneemann durch, das Teil sitzt also wirklich am Kopf/Hals. halt = Höhe der
-// Öffnungsmitte in Original-Pixeln (bezogen auf die Bauchmitte).
+// Öffnungsmitte in Original-Pixeln (bezogen auf die Bauchmitte). deckel = Farbe, mit der ein Hut unten geschlossen wird.
 export const TEILE = {
   kohleaugen_paar: { name: 'Kohleaugen', mit: 'Kohleaugen', platz: 'augen', reiter: 'gesicht', start: true },
   moehrennase: { name: 'Möhrennase', mit: 'einer Möhrennase', platz: 'nase', reiter: 'gesicht', start: true },
@@ -53,15 +53,15 @@ export const TEILE = {
   sonnenbrille: { name: 'Sonnenbrille', mit: 'einer Sonnenbrille', platz: 'brille', reiter: 'gesicht' },
   brille_rund: { name: 'Runde Brille', mit: 'einer runden Brille', platz: 'brille', reiter: 'gesicht' },
 
-  bommelmuetze_rot: { name: 'Bommelmütze', mit: 'einer roten Bommelmütze', platz: 'hut', reiter: 'huete', start: true, loch: [0.494, 0.862, 0.38, 0.098, 1.6], halt: -446, dx: 2 },
-  zylinder: { name: 'Zylinder', mit: 'einem Zylinder', platz: 'hut', reiter: 'huete', loch: [0.5, 0.826, 0.375, 0.091], halt: -446 },
-  kochtopf_hut: { name: 'Kochtopf', mit: 'einem Kochtopf als Hut', platz: 'hut', reiter: 'huete', loch: [0.5, 0.816, 0.339, 0.116], halt: -446 },
-  krone: { name: 'Krone', mit: 'einer Krone', platz: 'hut', reiter: 'huete', loch: [0.5, 0.824, 0.321, 0.083], halt: -446 },
+  bommelmuetze_rot: { name: 'Bommelmütze', mit: 'einer roten Bommelmütze', platz: 'hut', reiter: 'huete', start: true, loch: [0.494, 0.862, 0.38, 0.098, 1.6], halt: -446, deckel: '#d63a3c', dx: 2 },
+  zylinder: { name: 'Zylinder', mit: 'einem Zylinder', platz: 'hut', reiter: 'huete', loch: [0.5, 0.826, 0.375, 0.091], halt: -446, deckel: '#2a2a33' },
+  kochtopf_hut: { name: 'Kochtopf', mit: 'einem Kochtopf als Hut', platz: 'hut', reiter: 'huete', loch: [0.5, 0.816, 0.339, 0.116], halt: -446, deckel: '#aeb2ba' },
+  krone: { name: 'Krone', mit: 'einer Krone', platz: 'hut', reiter: 'huete', loch: [0.5, 0.824, 0.321, 0.083], halt: -446, deckel: '#f4b82a' },
   ohrenschuetzer_rosa: { name: 'Ohrenschützer', mit: 'rosa Ohrenschützern', platz: 'hut', reiter: 'huete', a: 'c', dy: 6 },
   kochmuetze: { name: 'Kochmütze', mit: 'einer Kochmütze', platz: 'hut', reiter: 'huete', dy: 8 },
-  strohhut_blume: { name: 'Strohhut', mit: 'einem Strohhut', platz: 'hut', reiter: 'huete', loch: [0.5, 0.775, 0.393, 0.118], halt: -446 },
+  strohhut_blume: { name: 'Strohhut', mit: 'einem Strohhut', platz: 'hut', reiter: 'huete', loch: [0.5, 0.775, 0.393, 0.118], halt: -446, deckel: '#f2b62f' },
   partyhut: { name: 'Partyhut', mit: 'einem Partyhut', platz: 'hut', reiter: 'huete', dy: 0 },
-  weihnachtsmuetze_gruen: { name: 'Weihnachtsmütze', mit: 'einer grünen Weihnachtsmütze', platz: 'hut', reiter: 'huete', loch: [0.575, 0.84, 0.37, 0.1, 1.7], halt: -446, dx: -16 },
+  weihnachtsmuetze_gruen: { name: 'Weihnachtsmütze', mit: 'einer grünen Weihnachtsmütze', platz: 'hut', reiter: 'huete', loch: [0.575, 0.84, 0.37, 0.1, 1.7], halt: -446, deckel: '#f0e2c4', dx: -16 },
 
   ringelschal_rot: { name: 'Roter Schal', mit: 'einem roten Schal', platz: 'hals', reiter: 'kleidung', start: true, loch: [0.496, 0.143, 0.313, 0.064, 3.4], halt: -316 },
   sternenschal_blau: { name: 'Sternenschal', mit: 'einem blauen Sternenschal', platz: 'hals', reiter: 'kleidung', loch: [0.486, 0.143, 0.296, 0.054, 3.6], halt: -316 },
