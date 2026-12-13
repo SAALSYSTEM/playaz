@@ -99,6 +99,11 @@ test('Handy: rollen, Wunsch erfüllen, ziehen, Fertig, Geschenk, Album, Neuladen
   let s = await S(page);
   assert.equal(s.mode, 'roll');
   assert.equal(s.auftrag.wunsch.teile.length, 1, 'erster Wunsch hat genau ein Teil');
+  await page.waitForFunction(() => window.__schnee.musik.an, null, { timeout: 5000 });
+  assert.match((await page.evaluate(() => window.__schnee.musik.lied)), /^musik-[123]\.mp3$/);
+  await page.click('#btnPause');
+  assert.equal(await page.evaluate(() => window.__schnee.musik.an), false, 'Musik pausiert in der Pause');
+  await page.click('#pResume');
   assert.ok(await page.locator('#wListe .w').count() === 1);
   // Kugeln mit dem Finger rollen
   const t0 = Date.now();
@@ -215,6 +220,7 @@ test('Gesperrte Teile, Frei bauen, Park, Tagesgeschenk, Ton', async () => {
   await page.click('#pMute');
   assert.equal((await S(page)).save.mute, true);
   await page.click('#pMenu');
+  assert.equal(await page.evaluate(() => window.__schnee.musik.an), false, 'Ton aus = keine Musik');
   await page.reload(); await page.waitForSelector('body.ready');
   assert.equal((await S(page)).save.mute, true);
   assert.equal(await page.locator('#mStart').getAttribute('aria-pressed'), 'false');

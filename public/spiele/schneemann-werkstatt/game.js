@@ -45,6 +45,7 @@ const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save));
 // ---------- Ton (WebAudio, erst nach der ersten Berührung) ----------
 let actx = null, noiseBuf = null;
 function unlockAudio() {
+  if (!musikFrei) { musikFrei = true; setTimeout(() => musikSync(), 0); }
   if (save.mute) return;
   try {
     actx ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -99,7 +100,21 @@ function paintMute() {
   $('stimmeLbl').textContent = save.stimme ? 'Vorlesen: an' : 'Vorlesen: aus';
   $('pStimme').setAttribute('aria-pressed', String(save.stimme));
 }
-function toggleMute() { save.mute = !save.mute; persist(); if (!save.mute) { unlockAudio(); SFX.click(); } else stumm(); paintMute(); }
+function toggleMute() { save.mute = !save.mute; persist(); if (!save.mute) { unlockAudio(); SFX.click(); } else stumm(); paintMute(); musikSync(); }
+
+// ---------- Musik: drei Weihnachtslieder (Pixabay) nacheinander, Start zufällig; läuft überall außer in der Pause ----------
+const LIEDER = ['musik-1.mp3', 'musik-2.mp3', 'musik-3.mp3'];
+const musik = $('musik'); musik.volume = 0.26;
+let liedNr = Math.floor(Math.random() * LIEDER.length), musikFrei = false;
+function liedLaden() { musik.src = new URL(LIEDER[liedNr], import.meta.url).href; }
+musik.addEventListener('ended', () => { liedNr = (liedNr + 1) % LIEDER.length; liedLaden(); musikSync(); });
+musik.addEventListener('error', () => { liedNr = (liedNr + 1) % LIEDER.length; });
+function musikSync() {
+  const soll = musikFrei && !save.mute && !document.hidden && mode !== 'pause';
+  if (!soll) { musik.pause(); return; }
+  if (!musik.src) liedLaden();
+  const p = musik.play(); if (p && p.catch) p.catch(() => {});
+}
 
 // ---------- Vorlesen ----------
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -732,6 +747,7 @@ function setMode(m) {
   if (m === 'menu') show('start');
   if (m === 'album') show('album');
   pruefeFertig();
+  musikSync();
 }
 function openMenu() {
   stumm();
@@ -797,7 +813,7 @@ klick('fertigFoto', foto);
 klick('fertigPark', () => { parkZurueck = 'fertig'; openPark(); });
 klick('tagBox', () => oeffneGeschenk('tag'));
 document.querySelectorAll('[data-mute]').forEach((b) => b.addEventListener('click', () => toggleMute()));
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); stumm(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); stumm(); } musikSync(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (mode === 'deco' || mode === 'roll') pause(); else if (mode === 'pause') resume(); } });
 
 // ---------- Schleife ----------
@@ -812,7 +828,7 @@ function frame(now) {
 // Testzugang (nur für automatisierte Prüfungen)
 window.__schnee = {
   get mode() { return mode; }, get save() { return save; }, get bau() { return bau; }, get auftrag() { return auftrag; },
-  get kugeln() { return kugelnFertig; }, get roll() { return roll; }, get layout() { return L; }, get rects() { return rects; },
+  get kugeln() { return kugelnFertig; }, get musik() { return { an: !musik.paused, lied: LIEDER[liedNr] }; }, get roll() { return roll; }, get layout() { return L; }, get rects() { return rects; },
   setze: (id, seite = 0) => setzeTeil(id, null, seite),
   rollFertig: () => { while (mode === 'roll' && kugelnFertig < 3) { if (!roll) neueKugel(); roll.weg = roll.strecke; roll.r = roll.ziel; kugelLosschicken(); kugelFlug.t = 1; updateRoll(0); } }
 };

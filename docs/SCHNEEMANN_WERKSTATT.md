@@ -25,7 +25,7 @@ Spielstand `schneemann.v1` (`teile`, `neu`, `auftraege`, `sterne`, `gebaut`, `pa
 - Regeln ohne Grafik: `public/spiele/schneemann-werkstatt/engine.js` (Teile, Plätze in Original-Pixeln relativ zur Bauchmitte, Ebenen, Wünsche, Sterne, Geschenke, Spielstand).
 - Oberfläche: `game.js` (Canvas für Szene, Rollen, Schneemann, Park; HTML für Wunschblase, Leiste, Menüs).
 - Plätze und Feinkorrekturen (`dx`, `dy`, Anker `a`) stehen im Teile-Katalog. Ohne Arme stehen Handteile neben dem Schneemann im Schnee.
-- Ton: kurze Geräusche synthetisch (Knirschen beim Rollen, Plopp, Jubel, Geschenk). Noch kein Hintergrundlied.
+- Ton: kurze Geräusche synthetisch (Knirschen beim Rollen, Plopp, Jubel, Geschenk). Musik: drei Weihnachtslieder von Pixabay (`musik-1.mp3` „We Wish You a Merry Christmas“, `musik-2.mp3` „Leise rieselt der Schnee“, `musik-3.mp3` „Christmas Music“; 64 kbit/s, gleiche Lautheit) laufen nacheinander, Start zufällig. Sie beginnen mit der ersten Berührung, laufen in allen Bildschirmen außer der Pause, folgen dem Ton-Knopf und stoppen im Hintergrund.
 - Vorlesen über die Sprachausgabe des Geräts (deutsche Stimme, falls vorhanden), abschaltbar in der Pause.
 
 ## Grafiken
