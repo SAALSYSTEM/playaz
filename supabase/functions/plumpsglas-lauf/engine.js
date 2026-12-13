@@ -14,11 +14,11 @@ export const SCHONZEIT = 1.2;                  // so lange darf ein neues Tier �
 export const VOLL = 2.5;                       // so lange über dem Rand = Glas voll
 export const KOMBO_ZEIT = 1.0;                 // Verschmelzungen in diesem Abstand zählen als Kombo
 export const REGENBOGEN = 100;                 // Punkte für zwei Einhörner
-export const WACHSEN = 0.2;
+export const WACHSEN = 0.2;                    // so lange wächst ein neues Tier auf volle Größe
 export const RUHE = 30;                        // nach so vielen Takten fast ohne Bewegung schläft das Glas (spart Rechenzeit) …
 export const RUHE_V = 2;                       // … wenn kein Tier schneller als das ist (Einheiten/s); ein Abwurf weckt es
 export const SIM_VERSION = 1;                  // bei jeder Regeländerung erhöhen (alte Ranglisten-Läufe zählen dann nicht mehr)
-export const TAG_LIMIT = 60 * 60 * 15;         // Tagesglas: nach 15 Minuten wird gewertet (begrenzt auch das Nachspielen auf dem Server)                    // so lange wächst ein neues Tier auf volle Größe
+export const TAG_LIMIT = 60 * 60 * 15;         // Tagesglas: nach 15 Minuten wird gewertet (begrenzt auch das Nachspielen auf dem Server)
 
 export const TIERE = [
   { id: 'kueken', name: 'Küken', r: 16, farbe: '#FFE58A' },
