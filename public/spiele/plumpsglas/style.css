@@ -51,6 +51,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .konto b{font-size:15px}
 .konto button{justify-self:start;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;padding:8px 14px;margin-top:2px}
 
+/* Tagesglas und Rangliste */
+.tagesbox{width:100%;max-width:440px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.tages{border:0;border-radius:18px;min-height:54px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;text-align:left;box-shadow:0 3px 0 rgba(17,18,26,.3)}
+.tages b{font-size:18px;color:var(--act)}
+.tages small{font-size:13px;opacity:.85}
+.rangknopf{border:0;border-radius:18px;min-height:54px;padding:0 14px;background:#fff;font-weight:700;box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.status{font-size:15px!important;background:#f4f4f6;border-radius:12px;padding:6px 10px}
+.status.ok{background:#e6f7e0}
+.unter{font-size:14px!important;opacity:.8}
+.tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.tabs button{border:0;border-radius:12px;min-height:40px;padding:0 14px;background:#f1f1f4;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--act)}
+.rangliste{list-style:none;margin:0 0 10px;padding:0;max-height:min(50vh,420px);overflow-y:auto;text-align:left;font-size:16px}
+.rangliste li{display:grid;grid-template-columns:30px 30px 1fr auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid #eee}
+.rangliste li.ich{background:#fff4cc;border-radius:10px}
+.rangliste .pl{font-weight:700;text-align:right}
+.rangliste .av{font-size:20px;text-align:center}
+.rangliste .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangliste .tier{width:26px;height:26px;margin-left:4px;vertical-align:middle}
+#rang{max-height:92vh}
+
 /* Tierkette */
 .kette{flex:none;display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:nowrap;padding:4px 0 0}
 .kette .kugel{--g:min(29px,calc((100vw - 44px) / 11))}
@@ -65,7 +86,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .hud small{font-size:11px;opacity:.7;white-space:nowrap}
 .punkte b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 .punkte{position:relative}
-.hudziel{font-size:11px;font-weight:600;color:#c25a00}
+.hudziel{font-size:11px;font-weight:600;color:#c25a00;white-space:nowrap}
+.hudziel.knapp{color:#FF4A13}
 .rekord b{font-size:18px;font-variant-numeric:tabular-nums}
 .naechstes{align-items:center}
 .naechstes .kugel{--g:38px;margin-top:2px}

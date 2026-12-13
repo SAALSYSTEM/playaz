@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
+import * as E from '../public/spiele/plumpsglas/engine.js';
 
 const ROOT = new URL('../public/', import.meta.url).pathname;
 function ladePlaywright() {
@@ -111,6 +112,35 @@ test('Neu laden: laufendes Glas wird fortgesetzt; Pause und Neues Spiel', async 
   assert.equal(nachher.n, vorher.n); assert.equal(nachher.score, vorher.score); assert.equal(nachher.drops, vorher.drops);
   await page.click('#btnPause'); await page.click('#btnNeuP');
   assert.equal((await S(page)).n, 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Tagesglas: Tiere von heute, Uhr, Tagesbestwert, Rangliste ohne Verbindung', async () => {
+  const { ctx, page, errors } = await open({ query: '?schnell' });
+  await page.click('#btnTag');
+  const info = await page.evaluate(() => { const P = window.__plumps; return { modus: P.modus, seed: P.st.seed, limit: P.st.limit, heute: P.E.berlinTag() }; });
+  assert.equal(info.modus, 'tag'); assert.equal(info.seed, info.heute); assert.equal(info.limit, 60 * 60 * 15);
+  assert.match(await page.textContent('#hudZiel'), /Tagesglas · 15:00/);
+  for (let i = 0; i < 400 && !(await S(page)).over; i++) {
+    await page.evaluate((i) => { const P = window.__plumps; P.zielen(180 + ((i % 3) - 1) * 8); P.abwerfen(); P.schritte(31); }, i);
+  }
+  await page.waitForSelector('#ende[open]');
+  const s = await S(page);
+  // Was der Browser aufgezeichnet hat, muss der Server exakt nachspielen können
+  const lauf = await page.evaluate(() => { const P = window.__plumps; return { seed: P.st.seed, zuege: P.E.kodiere(P.st.zuege), punkte: P.st.score }; });
+  const pr = E.pruefeLauf(lauf);
+  assert.ok(pr.ok, JSON.stringify(pr)); assert.equal(pr.punkte, s.score);
+  assert.equal(await page.isVisible('#btnRangE'), true);
+  assert.match(await page.textContent('#endeStatus'), /Tagesbestwert|gespeichert/);
+  const sv = await stand(page);
+  assert.equal(sv.tag, info.heute); assert.equal(sv.tagBest, s.score); assert.equal(sv.tageslauf, null);
+  await page.click('#btnRangE');
+  await page.waitForSelector('#rang[open]');
+  assert.match(await page.textContent('#rListe'), /nicht erreichbar/);
+  await page.click('#rZu');
+  await page.click('#btnZumMenu');
+  assert.match(await page.textContent('#tagInfo'), /Bestwert heute/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

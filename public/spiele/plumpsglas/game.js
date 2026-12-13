@@ -115,6 +115,9 @@ function openMenu() {
   if (save.lauf && !lauf) { save.lauf = null; persist(); }
   $('btnPlay').textContent = lauf ? `Weiterspielen (${fmt(lauf.score)})` : save.spiele ? 'Nochmal spielen' : "Los geht's!";
   $('btnNeu').hidden = !lauf;
+  const heute = E.berlinTag();
+  const tl = tagesLauf();
+  $('tagInfo').textContent = tl ? `Weiterspielen (${fmt(tl.score)}) · 15 Minuten` : save.tag === heute && save.tagBest ? `Dein Bestwert heute: ${fmt(save.tagBest)} – noch ein Versuch?` : 'Heute fallen für alle dieselben Tiere';
   if (ZIEL) {
     $('ziel').hidden = false;
     $('ziel').innerHTML = `Herausforderung: Schaffe mehr als <b>${fmt(ZIEL)}</b> Punkte` + (ZIEL_TIER >= 0 ? ` – dein Gegner kam ${bisZu(ZIEL_TIER)}.` : '!');
@@ -123,31 +126,53 @@ function openMenu() {
 }
 
 // ---------------------------------------------------------------- Spiel
-let st = null, pausiert = false, aimX = E.W / 2, zielt = false, willAbwerfen = false;
+let st = null, pausiert = false, aimX = E.W / 2, zielt = false, willAbwerfen = false, modus = 'frei';
+const slot = () => (modus === 'tag' ? 'tageslauf' : 'lauf');
+// Tagesglas von heute (oder gestern, falls über Mitternacht gespielt) zum Fortsetzen
+function tagesLauf() {
+  if (!save.tageslauf) return null;
+  const l = E.laden(save.tageslauf);
+  if (!l || !l.limit || (l.seed !== E.berlinTag() && l.seed !== E.berlinTag(new Date(), -1))) { save.tageslauf = null; persist(); return null; }
+  return l;
+}
 let rekordGemeldet = false, startRekord = 0, endeTimer = 0;
 let effekte = [], popups = [], regenbogen = [], wackel = 0;
 
-function start(fortsetzen) {
+function start(fortsetzen, m = 'frei') {
   ladeTon();
   clearTimeout(endeTimer);
-  st = null;
-  if (fortsetzen && save.lauf) st = E.laden(save.lauf);
-  if (!st) { const seed = Q.has('seed') ? parseInt(Q.get('seed'), 10) | 0 : undefined; st = E.neu(seed); save.lauf = E.sichern(st); persist(); }
+  modus = m; st = null;
+  if (fortsetzen) st = modus === 'tag' ? tagesLauf() : save.lauf ? E.laden(save.lauf) : null;
+  if (!st) {
+    if (modus === 'tag') st = E.neu(E.berlinTag(), E.TAG_LIMIT);
+    else st = E.neu(Q.has('seed') ? parseInt(Q.get('seed'), 10) | 0 : undefined);
+    save[slot()] = E.sichern(st); persist();
+  }
   pausiert = false; zielt = false; willAbwerfen = false; effekte = []; popups = []; regenbogen = []; wackel = 0;
   startRekord = save.rekord; rekordGemeldet = st.score > save.rekord;
   aimX = E.W / 2;
   zeige('spiel');
-  $('hudZiel').hidden = !ZIEL; $('hudZiel').textContent = 'Ziel ' + fmt(ZIEL);
+  $('hudZiel').hidden = !ZIEL && modus !== 'tag'; $('hudZiel').textContent = 'Ziel ' + fmt(ZIEL);
+  hudUhr = -1;
   hud(true);
   groesse();
   musikAn();
 }
 function anhalten() { pausiert = true; musikAus(); sichern(); }
-function sichern() { if (st && !st.over) { save.lauf = E.sichern(st); persist(); } }
+function sichern() { if (st && !st.over) { save[slot()] = E.sichern(st); persist(); } }
 
-let hudScore = -1, hudHeld = -1, hudBest = -1;
+let hudScore = -1, hudHeld = -1, hudBest = -1, hudUhr = -1;
 function hud(alles = false) {
   if (!st) return;
+  if (modus === 'tag') {
+    const rest = Math.max(0, Math.ceil((st.limit - st.t) / 60));
+    if (rest !== hudUhr) {
+      hudUhr = rest;
+      const el = $('hudZiel');
+      el.textContent = `Tagesglas · ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+      el.classList.toggle('knapp', rest <= 60);
+    }
+  }
   if (alles || st.score !== hudScore) {
     hudScore = st.score;
     $('score').textContent = fmt(st.score);
@@ -182,7 +207,7 @@ function ereignis(e) {
     popups.push({ x: e.x, y: e.y, text: '+' + e.p, life: 1.4 });
     wackel = 0.4;
     toast('🌈 Regenbogen! Zwei Einhörner!', 3000);
-  } else if (e.t === 'voll') {
+  } else if (e.t === 'voll' || e.t === 'zeit') {
     ende();
   }
   if (!rekordGemeldet && startRekord > 0 && st.score > startRekord) {
@@ -205,14 +230,25 @@ function ende() {
   save.rekord = Math.max(save.rekord, st.score);
   save.best = Math.max(save.best, st.best);
   save.regenbogen += st.regenbogen;
-  save.lauf = null;
+  save[slot()] = null;
+  let melde = null;
+  if (modus === 'tag') {
+    const vorher = save.tag === st.seed ? save.tagBest : 0;
+    if (st.score > vorher) { save.tag = st.seed; save.tagBest = st.score; if (st.score > 0) melde = { v: E.SIM_VERSION, seed: st.seed, zuege: E.kodiere(st.zuege), punkte: st.score }; }
+  }
   persist();
   spiele('voll', 0.6);
   musikAus();
   endeTimer = setTimeout(() => {
     $('endeTier').outerHTML = kugelHTML(st.best, false, ' riesig').replace('<span class="kugel', '<span id="endeTier" class="kugel');
     $('endePunkte').textContent = fmt(st.score);
-    $('endeTitel').textContent = neuerRekord && save.spiele > 1 ? 'Neuer Rekord!' : 'Glas voll!';
+    $('endeTitel').textContent = neuerRekord && save.spiele > 1 ? 'Neuer Rekord!' : st.zeit ? 'Zeit um!' : 'Glas voll!';
+    $('btnRangE').hidden = modus !== 'tag';
+    $('endeStatus').hidden = modus !== 'tag';
+    if (modus === 'tag') {
+      if (melde) meldeLauf(melde);
+      else zeigeStatus(`Dein Tagesbestwert (${fmt(save.tagBest)} Punkte) steht noch.`);
+    }
     let txt = `Du bist ${bisZu(st.best)} gekommen.`;
     if (!neuerRekord) txt += ` Dein Rekord: ${fmt(save.rekord)}.`;
     if (ZIEL) txt += st.score > ZIEL ? ` Herausforderung geschafft – ${fmt(st.score - ZIEL)} mehr!` : ` Noch ${fmt(ZIEL - st.score + 1)} bis zur Herausforderung.`;
@@ -222,9 +258,61 @@ function ende() {
   }, SCHNELL ? 0 : 1100);
 }
 
+// ---------------------------------------------------------------- Tagesrangliste (geprüft)
+const PS = () => window.PlaySaal, CFG = () => window.PLAYSAAL_CFG || {};
+function zeigeStatus(text, ok = false) { const el = $('endeStatus'); el.textContent = text; el.className = 'status' + (ok ? ' ok' : ''); el.hidden = false; }
+async function melden(l) {
+  const p = PS(); if (!p || !p.online) return { status: 'lokal' };
+  if (!(p.hatSitzung && p.hatSitzung())) return { status: 'gast' };
+  try {
+    const tk = p.token && p.token(); if (!tk) return { status: 'gast' };
+    const r = await fetch(CFG().url + '/functions/v1/plumpsglas-lauf', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG().key || '' }, body: JSON.stringify(l) });
+    if (r.status === 404) return { status: 'lokal' };
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.verifiziert) return { status: 'verifiziert', platz: j.platz_heute || null, von: j.spieler_heute || null };
+    if (r.ok) return { status: 'abgelehnt', grund: j.grund || '' };
+    return { status: 'fehler' };
+  } catch (e) { return { status: 'fehler' }; }
+}
+function meldeLauf(l) {
+  zeigeStatus('Wird geprüft …');
+  melden(l).then((r) => {
+    if (r.status === 'verifiziert') zeigeStatus('✓ Vom Server nachgespielt' + (r.platz ? ` · Platz ${r.platz}${r.von ? ' von ' + r.von : ''} heute` : ''), true);
+    else if (r.status === 'gast') zeigeStatus('Neuer Tagesbestwert! Melde dich an (Reiter am Rand), dann kommst du in die Rangliste.');
+    else if (r.status === 'abgelehnt') zeigeStatus(r.grund === 'zu_oft' ? 'Zu viele Meldungen. Gleich wieder versuchen.' : r.grund === 'kein_profil' ? 'Lege zuerst einen Spielernamen an (Konto).' : 'Nicht in die Rangliste übernommen.');
+    else if (r.status === 'fehler') zeigeStatus('Rangliste gerade nicht erreichbar. Dein Ergebnis bleibt auf diesem Gerät.');
+    else zeigeStatus('Neuer Tagesbestwert – gespeichert auf diesem Gerät.');
+  });
+}
+const avatar = (p, a) => ((p && p.avatare) || [])[(parseInt(String(a || 'a1').slice(1), 10) || 1) - 1] || '🙂';
+let rangZeit = 'heute';
+async function rangliste(zeit) {
+  rangZeit = zeit;
+  if (!$('rang').open) $('rang').showModal();
+  for (const b of document.querySelectorAll('#rTabs button')) b.setAttribute('aria-pressed', String(b.dataset.z === zeit));
+  const liste = $('rListe'); liste.textContent = 'Lädt …';
+  const p = PS();
+  const res = p && p.online && p.rpc ? await p.rpc('plumpsglas_rangliste', { p_zeitraum: zeit, p_anzahl: 50 }).catch(() => null) : null;
+  if (zeit !== rangZeit) return;
+  if (!res || res.fehler || !Array.isArray(res.daten)) { liste.textContent = 'Die Rangliste ist gerade nicht erreichbar.'; return; }
+  const rows = res.daten;
+  liste.textContent = '';
+  if (!rows.length) { liste.textContent = zeit === 'heute' ? 'Heute noch kein Eintrag. Spiel das Tagesglas!' : 'Noch keine Einträge.'; return; }
+  for (const r of rows) {
+    const li = document.createElement('li'); if (r.ich) li.className = 'ich';
+    const a = document.createElement('span'); a.className = 'pl'; a.textContent = String(r.platz);
+    const b = document.createElement('span'); b.className = 'av'; b.textContent = avatar(p, r.avatar);
+    const c = document.createElement('span'); c.className = 'nm'; c.textContent = r.name + (r.ich ? ' (du)' : '');
+    const d = document.createElement('b'); d.textContent = Number(r.punkte).toLocaleString('de-DE');
+    const s0 = Number(r.best);
+    if (Number.isInteger(s0) && s0 >= 0 && s0 <= E.LETZTES) { const im = document.createElement('img'); im.className = 'tier'; im.src = IMG + T[s0].id + '.webp'; im.alt = T[s0].name; im.title = 'bis ' + T[s0].name; d.appendChild(im); }
+    li.append(a, b, c, d); liste.appendChild(li);
+  }
+}
+
 async function teilen() {
   const url = `https://playsaal.com/spiele/plumpsglas?r=${st.score}&t=${st.best}`;
-  const text = `Ich habe im Plumpsglas ${fmt(st.score)} Punkte geschafft und bin ${bisZu(st.best)} gekommen. Schaffst du mehr?`;
+  const text = `Ich habe ${modus === 'tag' ? 'im heutigen Tagesglas' : 'im Plumpsglas'} ${fmt(st.score)} Punkte geschafft und bin ${bisZu(st.best)} gekommen. Schaffst du mehr?`;
   try {
     if (navigator.share) { await navigator.share({ title: 'Plumpsglas', text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -416,12 +504,17 @@ function weiter() { $('pause').close(); pausiert = false; last = 0; acc = 0; mus
 
 $('btnPlay').addEventListener('click', () => start(true));
 $('btnNeu').addEventListener('click', () => { save.lauf = null; persist(); start(false); });
+$('btnTag').addEventListener('click', () => start(true, 'tag'));
+$('btnRang').addEventListener('click', () => rangliste('heute'));
+$('btnRangE').addEventListener('click', () => rangliste('heute'));
+for (const b of document.querySelectorAll('#rTabs button')) b.addEventListener('click', () => rangliste(b.dataset.z));
+$('rZu').addEventListener('click', () => $('rang').close());
 $('btnPause').addEventListener('click', pause);
 $('btnWeiter').addEventListener('click', weiter);
 $('pause').addEventListener('cancel', (e) => { e.preventDefault(); weiter(); });
-$('btnNeuP').addEventListener('click', () => { $('pause').close(); save.lauf = null; persist(); start(false); });
+$('btnNeuP').addEventListener('click', () => { $('pause').close(); save[slot()] = null; persist(); start(false, modus); });
 $('btnMenuP').addEventListener('click', () => { $('pause').close(); openMenu(); });
-$('btnNochmal').addEventListener('click', () => { $('ende').close(); start(false); });
+$('btnNochmal').addEventListener('click', () => { $('ende').close(); start(false, modus); });
 $('btnTeilen').addEventListener('click', teilen);
 $('btnZumMenu').addEventListener('click', () => { $('ende').close(); openMenu(); });
 $('ende').addEventListener('cancel', (e) => { e.preventDefault(); $('ende').close(); openMenu(); });
@@ -445,5 +538,5 @@ window.__plumps = {
   get st() { return st; }, E,
   zielen: (x) => { aimX = x; }, abwerfen: () => { willAbwerfen = true; },
   schritte: (n) => { for (let i = 0; i < n && st && !st.over; i++) tick(); },
-  get pausiert() { return pausiert; }
+  get pausiert() { return pausiert; }, get modus() { return modus; }
 };

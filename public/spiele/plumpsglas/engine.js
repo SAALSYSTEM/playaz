@@ -14,7 +14,11 @@ export const SCHONZEIT = 1.2;                  // so lange darf ein neues Tier �
 export const VOLL = 2.5;                       // so lange über dem Rand = Glas voll
 export const KOMBO_ZEIT = 1.0;                 // Verschmelzungen in diesem Abstand zählen als Kombo
 export const REGENBOGEN = 100;                 // Punkte für zwei Einhörner
-export const WACHSEN = 0.2;                    // so lange wächst ein neues Tier auf volle Größe
+export const WACHSEN = 0.2;
+export const RUHE = 30;                        // nach so vielen Takten fast ohne Bewegung schläft das Glas (spart Rechenzeit) …
+export const RUHE_V = 2;                       // … wenn kein Tier schneller als das ist (Einheiten/s); ein Abwurf weckt es
+export const SIM_VERSION = 1;                  // bei jeder Regeländerung erhöhen (alte Ranglisten-Läufe zählen dann nicht mehr)
+export const TAG_LIMIT = 60 * 60 * 15;         // Tagesglas: nach 15 Minuten wird gewertet (begrenzt auch das Nachspielen auf dem Server)                    // so lange wächst ein neues Tier auf volle Größe
 
 export const TIERE = [
   { id: 'kueken', name: 'Küken', r: 16, farbe: '#FFE58A' },
@@ -52,11 +56,11 @@ function ziehe(st) {
   return 0;
 }
 
-export function neu(seed = (Math.random() * 2 ** 31) | 0) {
+export function neu(seed = (Math.random() * 2 ** 31) | 0, limit = 0) {
   const st = {
-    v: 1, seed: seed | 0, rng: seed | 0, t: 0, score: 0, bodies: [], nid: 1,
+    v: 1, seed: seed | 0, rng: seed | 0, limit: limit | 0, zeit: false, t: 0, score: 0, bodies: [], nid: 1,
     held: 0, next: 0, cool: 0, danger: 0, over: false,
-    combo: 0, comboT: 0, best: 0, merges: 0, drops: 0, regenbogen: 0, zuege: []
+    combo: 0, comboT: 0, best: 0, merges: 0, drops: 0, regenbogen: 0, ruhig: 0, zuege: []
   };
   st.held = ziehe(st); st.drops = 1; st.next = ziehe(st); st.drops = 0;
   return st;
@@ -83,6 +87,7 @@ export function abwerfen(st, x) {
   st.held = st.next;
   st.next = ziehe(st);
   st.cool = COOLDOWN;
+  st.ruhig = 0;
   return true;
 }
 
@@ -94,7 +99,8 @@ export function schritt(st) {
   if (st.cool > 0) st.cool = Math.max(0, st.cool - DT);
   if (st.comboT > 0) { st.comboT -= DT; if (st.comboT <= 0) { st.comboT = 0; st.combo = 0; } }
   const h = DT / SUB;
-  for (let sub = 0; sub < SUB; sub++) {
+  const schlaeft = st.ruhig >= RUHE;
+  for (let sub = 0; sub < SUB && !schlaeft; sub++) {
     const B = st.bodies;                       // nach jedem Verschmelzen ein neues Feld
     for (const b of B) {
       if (b.g < 1) { b.g = Math.min(1, b.g + h / WACHSEN); const e = 1 - (1 - b.g) * (1 - b.g); b.r = b.r0 + (TIERE[b.s].r - b.r0) * e; }
@@ -150,6 +156,13 @@ export function schritt(st) {
     }
     if (merges) verschmelzen(st, merges, ev);
   }
+  // Ruhe: liegt alles still, wird nicht weiter gerechnet, bis ein Tier fällt
+  if (!schlaeft) {
+    let still = true;
+    for (const b of st.bodies) if (b.g < 1 || b.vx * b.vx + b.vy * b.vy > RUHE_V * RUHE_V) { still = false; break; }
+    st.ruhig = still ? st.ruhig + 1 : 0;
+    if (st.ruhig >= RUHE) for (const b of st.bodies) { b.vx = 0; b.vy = 0; b.w = 0; }
+  }
   // Glas voll?
   let drueber = false;
   for (const b of st.bodies) {
@@ -158,6 +171,7 @@ export function schritt(st) {
   }
   if (drueber) st.danger += DT; else st.danger = Math.max(0, st.danger - DT * 2);
   if (st.danger >= VOLL) { st.over = true; ev.push({ t: 'voll', score: st.score }); }
+  else if (st.limit && st.t >= st.limit) { st.over = true; st.zeit = true; ev.push({ t: 'zeit', score: st.score }); }
   return ev;
 }
 
@@ -184,7 +198,7 @@ function verschmelzen(st, paare, ev) {
     let r0 = Math.max(a.r, b.r);
     for (const o of st.bodies) {
       if (o === a || o === b || weg.has(o)) continue;
-      const frei = Math.hypot(o.x - x, o.y - y) - o.r;
+      const ex = o.x - x, ey = o.y - y, frei = Math.sqrt(ex * ex + ey * ey) - o.r;   // sqrt statt hypot: überall bitgleich
       if (frei < r0) r0 = frei;
     }
     r0 = Math.max(4, Math.min(r0, x, W - x, H - y));
@@ -204,17 +218,18 @@ function verschmelzen(st, paare, ev) {
 const ZAHL = (x) => typeof x === 'number' && Number.isFinite(x);
 export function sichern(st) {
   return {
-    v: 1, seed: st.seed, rng: st.rng, t: st.t, score: st.score, nid: st.nid, held: st.held, next: st.next, cool: st.cool,
+    v: 1, seed: st.seed, rng: st.rng, limit: st.limit, t: st.t, score: st.score, nid: st.nid, held: st.held, next: st.next, cool: st.cool,
     danger: st.danger, combo: st.combo, comboT: st.comboT, best: st.best, merges: st.merges, drops: st.drops,
-    regenbogen: st.regenbogen, zuege: st.zuege.slice(),
+    regenbogen: st.regenbogen, ruhig: st.ruhig, zuege: st.zuege.slice(),
     bodies: st.bodies.map((b) => [b.id, b.s, b.x, b.y, b.vx, b.vy, b.r, b.r0, b.g, b.age, b.ang, b.w])
   };
 }
 export function laden(o) {
   try {
     if (!o || o.v !== 1 || !Array.isArray(o.bodies) || o.bodies.length > 300) return null;
-    const st = neu(o.seed | 0);
-    for (const k of ['rng', 't', 'score', 'nid', 'held', 'next', 'cool', 'danger', 'combo', 'comboT', 'best', 'merges', 'drops', 'regenbogen']) {
+    const st = neu(o.seed | 0, Number.isInteger(o.limit) && o.limit >= 0 && o.limit <= TAG_LIMIT ? o.limit : 0);
+    if (o.ruhig === undefined) o = { ...o, ruhig: 0 };     // Stände vom 13.12. (vor der Ruhe-Regel) laden weiter
+    for (const k of ['rng', 't', 'score', 'nid', 'held', 'next', 'cool', 'danger', 'combo', 'comboT', 'best', 'merges', 'drops', 'regenbogen', 'ruhig']) {
       if (!ZAHL(o[k])) return null;
       st[k] = o[k];
     }
@@ -234,24 +249,56 @@ export function laden(o) {
 
 // ---------------------------------------------------------------- Spielstand (Rekord, Statistik)
 export function ladeStand(json) {
-  const leer = { v: 1, rekord: 0, spiele: 0, best: 0, regenbogen: 0, musik: true, lauf: null };
+  const leer = { v: 1, rekord: 0, spiele: 0, best: 0, regenbogen: 0, musik: true, lauf: null, tag: 0, tagBest: 0, tageslauf: null };
   let o; try { o = JSON.parse(json); } catch { return leer; }
   if (!o || typeof o !== 'object' || o.v !== 1) return leer;
   const n = (x, max) => (Number.isFinite(x) && x >= 0 ? Math.min(Math.floor(x), max) : 0);
   return {
     v: 1, rekord: n(o.rekord, 1e9), spiele: n(o.spiele, 1e7), best: n(o.best, LETZTES), regenbogen: n(o.regenbogen, 1e6),
-    musik: o.musik !== false, lauf: o.lauf && typeof o.lauf === 'object' ? o.lauf : null
+    musik: o.musik !== false, lauf: o.lauf && typeof o.lauf === 'object' ? o.lauf : null,
+    tag: Number.isInteger(o.tag) && o.tag >= 20260101 && o.tag <= 29991231 ? o.tag : 0, tagBest: n(o.tagBest, 1e9),
+    tageslauf: o.tageslauf && typeof o.tageslauf === 'object' ? o.tageslauf : null
   };
 }
 
-// Für spätere Prüfung (Rangliste): Lauf aus Startwert und Zügen nachspielen
-export function nachspielen(seed, zuege, maxT = 60 * 60 * 120) {
-  const st = neu(seed);
+// ---------------------------------------------------------------- Tagesglas und Prüfung (Server spielt nach)
+// Datum in Berlin als Zahl JJJJMMTT – gleicher Startwert für alle an diesem Tag
+export function berlinTag(jetzt = new Date(), tage = 0) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(jetzt.getTime() + tage * 86400000));
+  return Number(p.replace(/-/g, ''));
+}
+// Züge kompakt: "Abstand in Takten.x mal 10" je Zug, mit ";" getrennt (z. B. "31.1805;40.920")
+export function kodiere(zuege) {
+  let t0 = 0; const out = [];
+  for (const [t, x] of zuege) { out.push((t - t0) + '.' + Math.round(x * 10)); t0 = t; }
+  return out.join(';');
+}
+export function dekodiere(text) {
+  if (typeof text !== 'string' || text.length > 150000) return null;
+  if (!text) return [];
+  const z = []; let t = 0;
+  for (const teil of text.split(';')) {
+    const m = /^(\d{1,6})\.(\d{1,4})$/.exec(teil);
+    if (!m) return null;
+    t += Number(m[1]);
+    const x = Number(m[2]) / 10;
+    if (x > W || t > TAG_LIMIT) return null;
+    z.push([t, x]);
+  }
+  return z;
+}
+// Lauf nachspielen. Gültig nur, wenn jeder Zug genau so möglich war und das Spiel mit den gemeldeten Punkten endet.
+export function pruefeLauf(lauf) {
+  const z = dekodiere(lauf && lauf.zuege);
+  if (!z) return { ok: false, grund: 'zuege' };
+  const st = neu(lauf.seed | 0, TAG_LIMIT);
   let i = 0;
-  while (!st.over && st.t < maxT) {
-    while (i < zuege.length && zuege[i][0] === st.t) { abwerfen(st, zuege[i][1]); i++; }
-    if (i >= zuege.length && st.cool <= 0 && st.bodies.every((b) => Math.abs(b.vy) < 1 && Math.abs(b.vx) < 1)) break;
+  while (!st.over) {
+    if (i < z.length && z[i][0] < st.t) return { ok: false, grund: 'zug' };
+    if (i < z.length && z[i][0] === st.t) { if (!abwerfen(st, z[i][1])) return { ok: false, grund: 'zug' }; i++; continue; }
     schritt(st);
   }
-  return st;
+  if (i < z.length) return { ok: false, grund: 'zuege' };
+  if (st.score !== lauf.punkte) return { ok: false, grund: 'punkte' };
+  return { ok: true, punkte: st.score, best: st.best, takte: st.t, zeit: st.zeit };
 }

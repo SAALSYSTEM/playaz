@@ -129,11 +129,31 @@ test('Bot-Läufe: nie NaN, nie außerhalb, Spiel endet, Schwierigkeit passt', ()
   assert.ok(ergebnisse.filter((e) => e.schlau).every((e) => e.best >= 7), JSON.stringify(ergebnisse));
 });
 
-test('Gleichlauf: Nachspielen aus Startwert und Zügen ergibt dieselben Punkte', () => {
-  const { st } = bot(5, true);
-  const r = E.nachspielen(st.seed, st.zuege);
-  assert.equal(r.score, st.score);
-  assert.equal(r.best, st.best);
+test('Tagesglas: Prüfung spielt den Lauf exakt nach, Betrug fällt auf', () => {
+  const st = E.neu(20261213, E.TAG_LIMIT); let r = 5;
+  const rand = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; };
+  while (!st.over) { if (E.bereit(st) && st.t % 37 === 0) E.abwerfen(st, E.W * rand()); E.schritt(st); }
+  const lauf = { seed: 20261213, zuege: E.kodiere(st.zuege), punkte: st.score };
+  const p = E.pruefeLauf(lauf);
+  assert.ok(p.ok, JSON.stringify(p));
+  assert.equal(p.punkte, st.score); assert.equal(p.best, st.best); assert.equal(p.takte, st.t);
+  assert.deepEqual(E.dekodiere(lauf.zuege), st.zuege, 'Kodierung verlustfrei');
+  assert.equal(E.pruefeLauf({ ...lauf, punkte: st.score + 1 }).grund, 'punkte');
+  assert.equal(E.pruefeLauf({ ...lauf, seed: 20261212 }).ok, false, 'andere Tiere am anderen Tag');
+  const z = lauf.zuege.split(';'); z[3] = '1.' + z[3].split('.')[1];       // zu früh nach dem vorigen Zug
+  assert.equal(E.pruefeLauf({ ...lauf, zuege: z.join(';') }).grund, 'zug');
+  assert.equal(E.pruefeLauf({ ...lauf, zuege: 'kaputt' }).grund, 'zuege');
+  assert.equal(E.dekodiere('5.9999'), null, 'außerhalb des Glases');
+});
+
+test('Tagesglas: nach 15 Minuten wird gewertet; gleicher Tag = gleiche Tiere', () => {
+  const st = E.neu(20261213, E.TAG_LIMIT);
+  let ev = [];
+  while (!st.over) ev = E.schritt(st);
+  assert.equal(ev[0].t, 'zeit'); assert.ok(st.zeit); assert.equal(st.t, E.TAG_LIMIT);
+  const a = E.neu(20261213), b = E.neu(20261213), folge = (x) => { const f = []; for (let i = 0; i < 30; i++) { x.cool = 0; f.push(x.held); E.abwerfen(x, 180); x.bodies = []; } return f; };
+  assert.deepEqual(folge(a), folge(b));
+  assert.equal(E.berlinTag(new Date('2026-12-13T23:30:00Z')), 20261214, 'Berliner Zeit');
 });
 
 test('Speichern und Laden mitten im Spiel: Fortsetzung identisch', () => {
@@ -150,7 +170,7 @@ test('Speichern und Laden mitten im Spiel: Fortsetzung identisch', () => {
 });
 
 test('Spielstand: streng geprüft, Standardwerte', () => {
-  assert.deepEqual(E.ladeStand('kaputt'), { v: 1, rekord: 0, spiele: 0, best: 0, regenbogen: 0, musik: true, lauf: null });
+  assert.deepEqual(E.ladeStand('kaputt'), { v: 1, rekord: 0, spiele: 0, best: 0, regenbogen: 0, musik: true, lauf: null, tag: 0, tagBest: 0, tageslauf: null });
   const s = E.ladeStand(JSON.stringify({ v: 1, rekord: 1234.7, spiele: -3, best: 99, musik: false }));
   assert.equal(s.rekord, 1234); assert.equal(s.spiele, 0); assert.equal(s.best, 10); assert.equal(s.musik, false);
 });

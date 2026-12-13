@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Plumpsglas · Tiere verschmelzen bis zum Einhorn</title><meta name="description" content="Lass Tiere ins Glas plumpsen: Zwei gleiche werden zum nächstgrößeren – vom Küken bis zum Einhorn. Kostenlos im Browser, ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/plumpsglas"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="Plumpsglas · Schaffst du das Einhorn?"><meta property="og:description" content="Zwei gleiche Tiere plumpsen zusammen – vom Küken bis zum Einhorn. Aber pass auf, dass das Glas nicht überläuft!"><meta property="og:url" content="https://playsaal.com/spiele/plumpsglas"><meta property="og:image" content="https://playsaal.com/bilder/plumpsglas-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Plumpsglas · Schaffst du das Einhorn?"><meta name="twitter:description" content="Zwei gleiche Tiere plumpsen zusammen – vom Küken bis zum Einhorn. Aber pass auf, dass das Glas nicht überläuft!"><meta name="twitter:image" content="https://playsaal.com/bilder/plumpsglas-og.jpg"><meta name="theme-color" content="#11121A"><link rel="icon" href="/favicon.ico"><link rel="preload" as="image" href="/spiele/plumpsglas/img/kueche.webp"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/spiele/plumpsglas/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'plumpsglas',t:Date.now()}))}catch(e){}</script></head>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Plumpsglas · Tiere verschmelzen bis zum Einhorn</title><meta name="description" content="Lass Tiere ins Glas plumpsen: Zwei gleiche werden zum nächstgrößeren – vom Küken bis zum Einhorn. Kostenlos im Browser, ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/plumpsglas"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="Plumpsglas · Schaffst du das Einhorn?"><meta property="og:description" content="Zwei gleiche Tiere plumpsen zusammen – vom Küken bis zum Einhorn. Aber pass auf, dass das Glas nicht überläuft!"><meta property="og:url" content="https://playsaal.com/spiele/plumpsglas"><meta property="og:image" content="https://playsaal.com/bilder/plumpsglas-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Plumpsglas · Schaffst du das Einhorn?"><meta name="twitter:description" content="Zwei gleiche Tiere plumpsen zusammen – vom Küken bis zum Einhorn. Aber pass auf, dass das Glas nicht überläuft!"><meta name="twitter:image" content="https://playsaal.com/bilder/plumpsglas-og.jpg"><meta name="theme-color" content="#11121A"><link rel="icon" href="/favicon.ico"><link rel="preload" as="image" href="/spiele/plumpsglas/img/kueche.webp"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/spiele/plumpsglas/style.css?v=2"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'plumpsglas',t:Date.now()}))}catch(e){}</script></head>
 <body><a class="pz-home" href="/" aria-label="Alle Spiele auf PlaySaal" title="Alle Spiele"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="#FFD21C"/></svg></a>
 <main id="app">
   <header class="head">
@@ -25,6 +25,10 @@
     <div class="kette gross-kette" id="mKette" aria-label="Die Tierkette"></div>
     <button type="button" class="gross" id="btnPlay">Los geht's!</button>
     <button type="button" class="mittel" id="btnNeu" hidden>Neues Spiel</button>
+    <div class="tagesbox">
+      <button type="button" class="tages" id="btnTag"><b>🏆 Tagesglas</b><small id="tagInfo">Heute fallen für alle dieselben Tiere</small></button>
+      <button type="button" class="rangknopf" id="btnRang" aria-label="Tagesrangliste ansehen" title="Tagesrangliste">Rangliste</button>
+    </div>
     <p class="hilfe">Finger aufs Glas, hin und her schieben, loslassen. Bleibt ein Tier zu lange über dem orangen Rand, ist das Glas voll.</p>
     <div class="konto" id="kontoBoxMenu" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleiben Rekord und laufendes Glas erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtnMenu">Konto anlegen</button></div>
   </section>
@@ -55,12 +59,21 @@
   <h2 id="endeTitel">Glas voll!</h2>
   <div class="endpunkte"><b id="endePunkte">0</b><small>Punkte</small></div>
   <p id="endeText"></p>
+  <p id="endeStatus" class="status" hidden></p>
   <div class="konto" id="kontoBox" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleibt dein Rekord erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtn">Konto anlegen</button></div>
   <div class="endknoepfe">
     <button type="button" class="gross" id="btnNochmal">Nochmal</button>
+    <button type="button" class="mittel" id="btnRangE" hidden>🏆 Tagesrangliste</button>
     <button type="button" class="mittel" id="btnTeilen">Herausfordern</button>
     <button type="button" class="klein" id="btnZumMenu">Menü</button>
   </div>
 </dialog>
-<script type="module" src="/spiele/plumpsglas/game.js?v=1"></script>
+<dialog id="rang" aria-labelledby="rangTitel">
+  <h2 id="rangTitel">Tagesrangliste</h2>
+  <p class="unter">Im Tagesglas fallen heute für alle dieselben Tiere. Gewertet wird dein bestes Glas – vom Server nachgespielt.</p>
+  <div class="tabs" id="rTabs" role="group" aria-label="Zeitraum"><button type="button" data-z="heute" aria-pressed="true">Heute</button><button type="button" data-z="monat" aria-pressed="false">Monat</button><button type="button" data-z="gesamt" aria-pressed="false">Gesamt</button></div>
+  <ol class="rangliste" id="rListe"></ol>
+  <button type="button" class="mittel" id="rZu">Zurück</button>
+</dialog>
+<script type="module" src="/spiele/plumpsglas/game.js?v=2"></script>
 <script src="/assets/playsaal-config.js" defer></script><script src="/assets/playsaal.js" defer></script></body></html>
