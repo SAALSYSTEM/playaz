@@ -1,0 +1,93 @@
+/* Rote Welle – Oberfläche. Die Kreuzung zeichnet game.js auf die Leinwand (#cv) über den ganzen Bildschirm. */
+:root{color-scheme:dark;--ink:#11121A;--act:#FFD21C;--brand:#FF9200;font-family:"Fredoka","Barlow",ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{color:var(--ink);background:#1d2140}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.pz-home{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(17,18,26,.72);color:#f6f7f9;border:1px solid rgba(246,247,249,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#app{position:fixed;inset:0;margin:0 auto;max-width:560px;display:flex;flex-direction:column;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}
+#app>*{pointer-events:auto}
+#app>.spiel{pointer-events:none}
+.head{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:52px;gap:8px}
+.logo{margin:0;font-weight:700;font-size:25px;letter-spacing:-.4px;color:#ff3b2f;white-space:nowrap;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff,0 4px 10px rgba(0,0,0,.35)}
+.logo span{color:#FF9200}
+.tools{display:flex;gap:6px}
+.tool{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;padding:0}
+.tool svg{width:22px;height:22px}
+.tool .cross{display:none}.tool[aria-pressed="false"] .cross{display:inline}.tool[aria-pressed="false"] .wave{display:none}
+#btnMusik[aria-pressed="false"],#btnSound[aria-pressed="false"]{opacity:.7}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* Startbildschirm: über der (abgedunkelten) Kreuzung */
+.menu{align-items:center;justify-content:center;gap:10px;overflow-y:auto;padding:4px 0}
+.hero{display:flex;flex-direction:column;align-items:center}
+.hero img{width:min(120px,18vh);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:hops 2.4s ease-in-out infinite}
+@keyframes hops{50%{transform:translateY(-6px) rotate(3deg)}}
+.sprech{margin-top:4px;background:#fff;border-radius:18px;padding:8px 14px;font-weight:600;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center;max-width:340px}
+.ziel{background:var(--ink);color:#fff;border-radius:16px;padding:8px 14px;font-weight:600;text-align:center;max-width:440px;border:1px solid rgba(255,255,255,.2)}
+.ziel b{color:var(--act)}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:440px}
+.werte div{background:rgba(255,255,255,.92);border-radius:16px;padding:6px 4px;text-align:center}
+.werte small{display:block;font-size:12px;opacity:.7}
+.werte b{font-size:20px;white-space:nowrap}
+.gross,.mittel,.klein{border:0;border-radius:20px;font-weight:700}
+.gross{width:100%;max-width:440px;min-height:60px;font-size:24px;background:var(--act);box-shadow:0 4px 0 #c99a00,0 6px 14px rgba(0,0,0,.25)}
+.gross:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.mittel{width:100%;max-width:440px;min-height:48px;font-size:18px;background:#fff;box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.klein{min-height:44px;padding:0 18px;font-size:16px;background:transparent;text-decoration:underline}
+.tagesbox{width:100%;max-width:440px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.tages{border:0;border-radius:18px;min-height:54px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18)}
+.tages b{font-size:18px;color:var(--act)}
+.tages small{font-size:13px;opacity:.85}
+.rangknopf{border:0;border-radius:18px;min-height:54px;padding:0 14px;background:#fff;font-weight:700;box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.hilfe{margin:0;max-width:440px;width:100%;font-size:14px;background:rgba(255,255,255,.9);border-radius:14px;padding:8px 12px 8px 28px;line-height:1.35}
+.konto{width:100%;max-width:440px;background:#fff;border-radius:16px;padding:10px 12px;display:grid;gap:4px;font-size:14px}
+.konto b{font-size:15px}
+.konto button{justify-self:start;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;padding:8px 14px;margin-top:2px}
+
+/* Spiel */
+.hud{flex:none;display:flex;gap:6px;justify-content:center;margin-top:2px}
+.hud>div{background:rgba(255,255,255,.92);border-radius:16px;padding:3px 14px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:96px}
+.hud small{font-size:11px;opacity:.7;white-space:nowrap}
+.punkte b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.rekord b{font-size:20px;font-variant-numeric:tabular-nums;margin-top:3px}
+.rekord.knapp b{color:#FF4A13}
+.tipp{margin:auto auto 18%;background:rgba(17,18,26,.82);color:#fff;font-weight:600;border-radius:16px;padding:10px 16px;text-align:center;max-width:320px;animation:puls 1.6s ease-in-out infinite}
+@keyframes puls{50%{transform:scale(1.04)}}
+
+/* Toast und Dialoge */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;z-index:50;max-width:90vw;text-align:center;border:1px solid rgba(255,255,255,.2)}
+dialog{border:0;border-radius:26px;padding:16px 18px 14px;width:min(92vw,400px);text-align:center;background:#fff;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(17,18,26,.55)}
+dialog h2{margin:4px 0 4px;font-size:28px}
+dialog p{margin:2px 0 10px;font-size:17px}
+dialog .konto{margin:0 auto 10px;text-align:left;box-shadow:0 0 0 1px #eee}
+.endbild{width:110px;height:auto;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.endpunkte b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.endpunkte small{opacity:.7}
+.endknoepfe{display:grid;gap:8px;justify-items:center}
+.status{font-size:15px!important;background:#f4f4f6;border-radius:12px;padding:6px 10px}
+.status.ok{background:#e6f7e0}
+.unter{font-size:14px!important;opacity:.8}
+.tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.tabs button{border:0;border-radius:12px;min-height:40px;padding:0 14px;background:#f1f1f4;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--act)}
+.rangliste{list-style:none;margin:0 0 10px;padding:0;max-height:min(50vh,420px);overflow-y:auto;text-align:left;font-size:16px}
+.rangliste li{display:grid;grid-template-columns:30px 30px 1fr auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid #eee}
+.rangliste li.ich{background:#fff4cc;border-radius:10px}
+.rangliste .pl{font-weight:700;text-align:right}
+.rangliste .av{font-size:20px;text-align:center}
+.rangliste .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangliste small{font-weight:400;opacity:.6;margin-left:4px}
+#rang{max-height:92vh}
+
+@media (prefers-reduced-motion:reduce){.hero img,.endbild,.tipp{animation:none}}
+@media (max-width:360px){.logo{font-size:21px}.tool{width:40px;height:40px}.tools{gap:4px}}
+@media (max-height:640px){.hero img{width:80px}.sprech{font-size:15px}.hilfe{font-size:13px}}
+@media (max-height:560px){.hilfe{display:none}}

@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Rote Welle · Weihnachtsverkehr an der Kreuzung</title><meta name="description" content="Schalte die Ampeln an der verschneiten Kreuzung: Lass alle Autos durch, ohne dass es kracht oder jemand zu lange wartet. Kostenlos im Browser, ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/rote-welle"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="Rote Welle · Weihnachtsverkehr – halt die Kreuzung frei!"><meta property="og:description" content="Ampeln schalten, Gegenverkehr im Blick behalten, Schlitten durchlassen. Wie viele Autos schaffst du?"><meta property="og:url" content="https://playsaal.com/spiele/rote-welle"><meta property="og:image" content="https://playsaal.com/bilder/rote-welle-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rote Welle · Weihnachtsverkehr – halt die Kreuzung frei!"><meta name="twitter:description" content="Ampeln schalten, Gegenverkehr im Blick behalten, Schlitten durchlassen. Wie viele Autos schaffst du?"><meta name="twitter:image" content="https://playsaal.com/bilder/rote-welle-og.jpg"><meta name="theme-color" content="#11121A"><link rel="icon" href="/favicon.ico"><link rel="preload" as="image" href="/spiele/rote-welle/img/kreuzung.webp"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/spiele/rote-welle/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'rote-welle',t:Date.now()}))}catch(e){}</script></head>
+<body><a class="pz-home" href="/" aria-label="Alle Spiele auf PlaySaal" title="Alle Spiele"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="#FFD21C"/></svg></a>
+<canvas id="cv" aria-label="Die Kreuzung. Tippe auf eine Straße, um ihre Ampel zwischen Rot und Grün umzuschalten." role="img"></canvas>
+<main id="app">
+  <header class="head">
+    <h1 class="logo">Rote <span>Welle</span></h1>
+    <div class="tools">
+      <button id="btnMusik" class="tool" type="button" aria-pressed="true" aria-label="Musik ausschalten" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/><path class="cross" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnSound" class="tool" type="button" aria-pressed="true" aria-label="Ton ausschalten" title="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnPause" class="tool" type="button" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.3" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.3" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <section class="screen menu" id="menu">
+    <div class="hero">
+      <img src="/spiele/rote-welle/img/schneemann.webp" alt="" width="140" height="140">
+      <div class="sprech">Schalt die Ampeln! Kein Zusammenstoß – und keiner darf zu lange warten.</div>
+    </div>
+    <div class="ziel" id="ziel" hidden></div>
+    <div class="werte">
+      <div><small>Rekord</small><b id="mRekord">0</b></div>
+      <div><small>Autos durch</small><b id="mAutos">0</b></div>
+      <div><small>Spiele</small><b id="mSpiele">0</b></div>
+    </div>
+    <button type="button" class="gross" id="btnPlay">Los geht's!</button>
+    <div class="tagesbox">
+      <button type="button" class="tages" id="btnTag"><b>🏆 Tagesverkehr</b><small id="tagInfo">Heute kommen für alle dieselben Autos</small></button>
+      <button type="button" class="rangknopf" id="btnRang" aria-label="Tagesrangliste ansehen" title="Tagesrangliste">Rangliste</button>
+    </div>
+    <ul class="hilfe">
+      <li><b>Tippe auf eine Straße:</b> ihre Ampel springt zwischen Rot und Grün.</li>
+      <li><b>Blinker</b> = Abbieger. Linksabbieger kreuzen den Gegenverkehr!</li>
+      <li>Wartet ein Auto zu lange (roter Ring), gibt es Stau.</li>
+      <li>🎁 Geschenkwagen 3 · 🚌 Bus 3 · 🦌 Schlitten 10 Punkte</li>
+    </ul>
+    <div class="konto" id="kontoBoxMenu" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleibt dein Rekord erhalten und du kommst in die Tagesrangliste. (ab 16 Jahren)</span><button type="button" id="kontoBtnMenu">Konto anlegen</button></div>
+  </section>
+
+  <section class="screen spiel" id="spiel" hidden>
+    <div class="hud">
+      <div class="punkte"><small>Punkte</small><b id="score">0</b></div>
+      <div class="rekord"><small id="hudLabel">Rekord</small><b id="rekord">0</b></div>
+    </div>
+    <div class="tipp" id="tipp" hidden>Tippe auf eine Straße, um ihre Ampel umzuschalten</div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="pause" aria-labelledby="pauseTitel">
+  <h2 id="pauseTitel">Pause</h2>
+  <p>Die Autos warten auf dich.</p>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnWeiter">Weiter</button>
+    <button type="button" class="mittel" id="btnNeuP">Neu starten</button>
+    <button type="button" class="klein" id="btnMenuP">Menü</button>
+  </div>
+</dialog>
+<dialog id="ende" aria-labelledby="endeTitel">
+  <img class="endbild" id="endeBild" src="/spiele/rote-welle/img/wolke.webp" alt="" width="120" height="80">
+  <h2 id="endeTitel">Gekracht!</h2>
+  <div class="endpunkte"><b id="endePunkte">0</b><small>Punkte</small></div>
+  <p id="endeText"></p>
+  <p id="endeStatus" class="status" hidden></p>
+  <div class="konto" id="kontoBox" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleibt dein Rekord erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtn">Konto anlegen</button></div>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnNochmal">Nochmal</button>
+    <button type="button" class="mittel" id="btnRangE" hidden>🏆 Tagesrangliste</button>
+    <button type="button" class="mittel" id="btnTeilen">Herausfordern</button>
+    <button type="button" class="klein" id="btnZumMenu">Menü</button>
+  </div>
+</dialog>
+<dialog id="rang" aria-labelledby="rangTitel">
+  <h2 id="rangTitel">Tagesrangliste</h2>
+  <p class="unter">Im Tagesverkehr kommen heute für alle dieselben Autos. Gewertet wird deine beste Runde – vom Server nachgespielt.</p>
+  <div class="tabs" id="rTabs" role="group" aria-label="Zeitraum"><button type="button" data-z="heute" aria-pressed="true">Heute</button><button type="button" data-z="monat" aria-pressed="false">Monat</button><button type="button" data-z="gesamt" aria-pressed="false">Gesamt</button></div>
+  <ol class="rangliste" id="rListe"></ol>
+  <button type="button" class="mittel" id="rZu">Zurück</button>
+</dialog>
+<script type="module" src="/spiele/rote-welle/game.js?v=1"></script>
+<script src="/assets/playsaal-config.js" defer></script><script src="/assets/playsaal.js" defer></script></body></html>

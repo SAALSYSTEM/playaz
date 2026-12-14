@@ -66,6 +66,8 @@
       info: (g) => { const d = J(g['kruemel.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 110 Level', wert: lv * 100 + (d.unlocked || 0) }; } },
     { id: 'ausfahrt', name: 'Ausfahrt frei', prefix: 'ausfahrt.', haupt: ['ausfahrt.v1'],
       info: (g) => { const d = J(g['ausfahrt.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 50 Level · ' + Object.keys(d.tage || {}).length + ' Tagesrätsel', wert: lv * 100 + Object.keys(d.tage || {}).length }; } },
+    { id: 'rotewelle', name: 'Rote Welle', prefix: 'rotewelle.', haupt: ['rotewelle.v1'],
+      info: (g) => { const d = J(g['rotewelle.v1']) || {}; const r = Number(d.rekord) || 0, sp = Number(d.spiele) || 0; return { text: 'Rekord ' + r.toLocaleString('de-DE') + ' · ' + sp + (sp === 1 ? ' Spiel' : ' Spiele'), wert: r * 1e4 + sp }; } },
     { id: 'plumpsglas', name: 'Plumpsglas', prefix: 'plumpsglas.', haupt: ['plumpsglas.v1'],
       info: (g) => { const d = J(g['plumpsglas.v1']) || {}; const r = Number(d.rekord) || 0, sp = Number(d.spiele) || 0, b = Number(d.best) || 0; return { text: 'Rekord ' + r.toLocaleString('de-DE') + ' · ' + sp + (sp === 1 ? ' Spiel' : ' Spiele'), wert: r + b * 1e7 + sp }; } },
     { id: 'schneemann', name: 'Schneemann-Werkstatt', prefix: 'schneemann.', haupt: ['schneemann.v1'],
