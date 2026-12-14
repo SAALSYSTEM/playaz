@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 240" fill-rule="evenodd" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fffab4"/><stop offset=".26" stop-color="#ffe771"/>
+   <stop offset=".56" stop-color="#ffce34"/><stop offset=".57" stop-color="#ffb01c"/>
+   <stop offset=".91" stop-color="#ff981b"/><stop offset="1" stop-color="#ffda40"/>
+  </linearGradient>
+  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff5733"/><stop offset="1" stop-color="#b40f20"/></linearGradient>
+  <path id="k" d="M0 0H39V13L34 16V41L56 15L50 12V0H86L83 15L54 50L83 91L89 93V108H48V95L53 92L34 63V92L39 95V108H0L-3 94L6 91V17L0 14Z"/>
+  <path id="r" d="M0 0H49Q79 0 79 31Q79 54 61 60L77 91L85 94V108H50L33 66V92L39 95V108H0V95L6 92V16L0 13ZM33 19V46H40Q53 46 53 32Q53 19 41 19Z"/>
+  <g id="title">
+   <use href="#k" transform="translate(21 42) rotate(-8) scale(1 1.15)"/>
+   <path transform="translate(121 31) rotate(-6)" d="M0 109L7 106L26 18L19 15V0H70L88 104L94 106V121H51V106L58 103L56 90H33L30 104L37 106V121H0ZM37 69H53L45 25Z"/>
+   <path transform="translate(218 21) rotate(-4)" d="M0 0H46Q81 0 81 37Q81 74 47 74H34V97L43 99V115H0V100L6 97V17L0 14ZM34 21V53H40Q54 53 54 37Q54 21 41 21Z"/>
+   <path transform="translate(307 16) rotate(-2)" d="M0 0H72V32H56L53 22H34V44H60V65H34V90H55L58 78H75V112H0V98L6 95V17L0 14Z"/>
+   <use href="#r" transform="translate(392 14) scale(1 1.05)"/>
+   <use href="#k" transform="translate(484 16) rotate(3) scale(.92 1.06)"/>
+   <path transform="translate(574 22) rotate(5)" d="M0 0H39V15L33 17V78Q33 95 43 95Q54 95 54 78V17L49 15V0H85V15L79 17V79Q79 117 42 117Q5 117 5 79V17L0 15Z"/>
+   <use href="#r" transform="translate(665 30) rotate(7) scale(.92 1.13)"/>
+   <path transform="translate(750 41) rotate(8) scale(.82 1.02)" d="M72 4V39H53Q53 18 37 21Q19 27 43 43Q83 60 79 88Q77 128 5 117V79H25Q25 103 43 98Q63 91 29 70Q-3 54 1 29Q5 -8 72 4Z"/>
+  </g>
+  <path id="spark" d="M0 -19L4 -4L17 0L4 4L0 19L-4 4L-17 0L-4 -4Z"/>
+ </defs>
+ <g stroke="#401827" stroke-width="6">
+  <path fill="#ae1928" d="M142 166L258 160V214L151 228L170 194ZM678 166L562 160V214L669 228L650 194Z"/>
+  <path fill="#741529" d="M201 211L258 222V176ZM619 211L562 222V176Z"/>
+  <path fill="url(#red)" d="M202 158Q410 124 618 158V213Q410 187 202 213Z"/>
+ </g>
+ <path id="curve" d="M208 200Q410 172 612 200" fill="none"/>
+ <text fill="#fff5c3" font-family="Arial,sans-serif" font-weight="1000" font-size="32" letter-spacing="3.5"><textPath href="#curve" startOffset="50%" text-anchor="middle">PIRATENDUELL</textPath></text>
+ <path fill="#ffe265" d="M231 174l10 9-10 11-9-9ZM589 174l-10 9 10 11 9-9Z"/>
+ <use href="#title" y="12" stroke="#35192b" stroke-width="19" fill="#35192b"/>
+ <use href="#title" stroke="#35192b" stroke-width="18" fill="#35192b"/>
+ <use href="#title" y="9" stroke="#9e4216" stroke-width="6" fill="#b34b14"/>
+ <use href="#title" y="4" stroke="#ed7720" stroke-width="5" fill="#fc9020"/>
+ <use href="#title" fill="#fff8b6" stroke="#fff9ce" stroke-width="4"/>
+ <use href="#title" y="2" fill="url(#gold)"/>
+ <g fill="#fff"><use href="#spark" x="195" y="29"/><use href="#spark" x="680" y="45"/><use href="#spark" transform="translate(365 101) scale(.65)"/></g>
+</svg>

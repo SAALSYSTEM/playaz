@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#064778" />
+    <title>Kaperkurs · Piratenduell | PlaySaal</title>
+    <meta
+      name="description"
+      content="Versenke die Piratenflotte, kontere im richtigen Moment und wähle deine Beute. Ein schnelles Piratenduell für Handy und Rechner."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="spiel.css" />
+    <script defer src="engine.js"></script>
+    <script defer src="szene.js"></script>
+    <script defer src="spiel.js"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z" /></symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M2 9H6L12 4V20L6 15H2Z" />
+        <path fill="none" d="M16 8Q20 12 16 16M19 5Q26 12 19 19" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24">
+        <path d="M2 9H6L12 4V20L6 15H2Z" />
+        <path d="M16 9L22 15M22 9L16 15" />
+      </symbol>
+      <symbol id="trophy" viewBox="0 0 24 24">
+        <path d="M6 3H18Q18 14 12 15Q6 14 6 3M11 14H13V19H11ZM7 20H17V22H7Z" />
+        <path fill="none" d="M6 5H2Q2 12 9 12M18 5H22Q22 12 15 12" />
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="M12 2L22 6Q22 18 12 22Q2 18 2 6Z" />
+        <path stroke="none" fill="#1461ab" d="M12 5L19 8Q19 15 12 19Z" />
+      </symbol>
+      <symbol id="aim" viewBox="0 0 24 24">
+        <circle fill="none" cx="12" cy="12" r="8" />
+        <path d="M12 1V7M12 17V23M1 12H7M17 12H23" />
+        <circle cx="12" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="M12 21Q-3 10 4 5Q8 2 12 7Q16 2 20 5Q27 10 12 21" />
+      </symbol>
+      <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2L4 14H11L9 22L20 9H13Z" /></symbol>
+      <symbol id="star" viewBox="0 0 24 24">
+        <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z" />
+      </symbol>
+      <symbol id="sail" viewBox="0 0 24 24">
+        <path d="M3 17H22L18 21H6ZM6 14L13 3V14ZM16 6L20 14H16Z" />
+      </symbol>
+      <symbol id="anchor" viewBox="0 0 24 24">
+        <g fill="none">
+          <circle cx="12" cy="5" r="3" />
+          <path d="M12 8V21M6 11H18M3 15Q12 27 21 15M3 18V15H6M21 18V15H18" />
+        </g>
+      </symbol>
+    </svg>
+    <main id="game" data-mode="menu">
+      <canvas
+        id="sea"
+        aria-label="Dein blaues Schiff links im Duell mit der Piratenflotte rechts"
+      ></canvas>
+      <div id="home">
+        <div class="brand">
+          <svg><use href="#sail" /></svg>Play<span>Saal</span>
+        </div>
+        <div class="tools">
+          <button class="round" id="help" aria-label="Spielanleitung">?</button>
+          <button class="round" id="soundBtn" aria-label="Ton ausschalten">
+            <svg><use href="#sound" /></svg>
+          </button>
+        </div>
+        <h1><img src="logo.svg" alt="Kaperkurs – Piratenduell" /></h1>
+        <div class="start">
+          <button id="go" class="gold" disabled>
+            <svg><use href="#play" /></svg> <span>Lädt …</span>
+          </button>
+          <div class="record">
+            <svg><use href="#trophy" /></svg>Rekord <b id="record">0</b>
+          </div>
+        </div>
+      </div>
+      <section id="hud" hidden>
+        <div class="status">
+          <div class="life">
+            <div><strong>Du</strong><small id="hp"></small></div>
+            <div class="bar"><i id="hpBar"></i></div>
+          </div>
+          <button id="pauseBtn" class="round" aria-label="Pause">
+            <svg><use href="#pause" /></svg>
+          </button>
+          <div class="life rival">
+            <div><strong id="foe"></strong><small id="foeHp"></small></div>
+            <div class="bar"><i id="foeBar"></i></div>
+          </div>
+        </div>
+        <div class="scoreline">Duell <span id="level"></span><em>◆</em><b id="points"></b> Pkt.</div>
+        <div id="hint"></div>
+        <div class="controls">
+          <button id="guard" class="blue">
+            <svg><use href="#shield" /></svg><span>Schild</span>
+          </button>
+          <button id="fire" class="gold">
+            <svg><use href="#aim" /></svg><span>Feuer</span>
+          </button>
+        </div>
+      </section>
+      <dialog id="dialog" aria-labelledby="heading">
+        <div id="eyebrow"></div>
+        <h2 id="heading"></h2>
+        <div id="body"></div>
+        <div id="actions"></div>
+      </dialog>
+      <noscript>Bitte aktiviere JavaScript zum Spielen.</noscript>
+    </main>
+  </body>
+</html>
