@@ -1,4 +1,4 @@
-// Kopiert die Spiellogik (SCHRÄGLAGE, SEITENWECHSEL, PUNKTLANDUNG, PAPIERPILOT, DARTFIEBER, LEITUNGSCHAOS, AUSFAHRT FREI, KERKERLAUF, LETZTE BASTION, ROCKET REELS, ROULETTE, TEXAS HOLD'EM, PUTT-PROFI, NEUNMALKLUG, NEON COAST, PLUMPSGLAS, ROTE WELLE) in die Edge Functions (sie brauchen dieselben Dateien wie der Browser).
+// Kopiert die Spiellogik (SCHRÄGLAGE, SEITENWECHSEL, PUNKTLANDUNG, PAPIERPILOT, DARTFIEBER, LEITUNGSCHAOS, AUSFAHRT FREI, KERKERLAUF, LETZTE BASTION, ROCKET REELS, ROULETTE, TEXAS HOLD'EM, PUTT-PROFI, NEUNMALKLUG, NEON COAST, PLUMPSGLAS, ROTE WELLE, KAPERKURS) in die Edge Functions (sie brauchen dieselben Dateien wie der Browser).
 // node tools/edge-sync.mjs         kopiert
 // node tools/edge-sync.mjs --check prüft nur, ob die Kopien aktuell sind (Exit-Code 1, wenn nicht)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,8 @@ const FUNKTIONEN = [
   { quelle: 'public/spiele/neunmalklug', ziel: 'supabase/functions/neunmalklug-lauf', dateien: ['sim.js'] },
   { quelle: 'public/spiele/neon-coast', ziel: 'supabase/functions/neon-coast-lauf', dateien: ['tagesnacht.js', 'engine.js', 'welt.js', 'daten.js', 'bilder.js', 'det.js'] },
   { quelle: 'public/spiele/plumpsglas', ziel: 'supabase/functions/plumpsglas-lauf', dateien: ['engine.js'] },
-  { quelle: 'public/spiele/rote-welle', ziel: 'supabase/functions/rote-welle-lauf', dateien: ['engine.js'] }
+  { quelle: 'public/spiele/rote-welle', ziel: 'supabase/functions/rote-welle-lauf', dateien: ['engine.js'] },
+  { quelle: 'public/spiele/kaperkurs', ziel: 'supabase/functions/kaperkurs-lauf', dateien: ['engine.js'] }
 ];
 let veraltet = 0;
 for (const fn of FUNKTIONEN) for (const f of fn.dateien) {

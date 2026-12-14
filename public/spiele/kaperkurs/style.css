@@ -1,0 +1,122 @@
+/* Kaperkurs – Oberfläche. Bucht, Schiffe und Kugeln zeichnet game.js auf die Leinwand (#cv) über den ganzen Bildschirm. */
+:root{color-scheme:dark;--ink:#11121A;--act:#FFD21C;--brand:#FF9200;font-family:"Fredoka","Barlow",ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{color:var(--ink);background:#0a5aa8}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.pz-home{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 12px);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(17,18,26,.72);color:#f6f7f9;border:1px solid rgba(246,247,249,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#app{position:fixed;inset:0;margin:0 auto;max-width:560px;display:flex;flex-direction:column;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}
+#app>*{pointer-events:auto}
+#app>.spiel{pointer-events:none}
+.head{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:52px;gap:8px}
+.logo{margin:0;font-weight:700;font-size:25px;letter-spacing:-.4px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #11121A,0 3px 10px rgba(0,0,0,.45)}
+.logo span{color:var(--brand)}
+.tools{display:flex;gap:6px}
+.tool{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;padding:0;color:var(--ink)}
+.tool svg{width:22px;height:22px}
+.tool .cross{display:none}.tool[aria-pressed="false"] .cross{display:inline}.tool[aria-pressed="false"] .wave{display:none}
+#btnMusik[aria-pressed="false"],#btnSound[aria-pressed="false"]{opacity:.7}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* Hafen (Startbildschirm) über der abgedunkelten Bucht */
+.menu{align-items:center;justify-content:flex-start;gap:9px;overflow-y:auto;padding:2px 0 8px;touch-action:pan-y}
+.titel{width:min(92%,420px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));margin-top:2px;animation:wiegen 3.2s ease-in-out infinite}
+@keyframes wiegen{50%{transform:translateY(-4px) rotate(-1deg)}}
+.ziel{background:var(--ink);color:#fff;border-radius:16px;padding:8px 14px;font-weight:600;text-align:center;max-width:440px;border:1px solid rgba(255,255,255,.2)}
+.ziel b{color:var(--act)}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:440px}
+.werte div{background:rgba(255,255,255,.93);border-radius:16px;padding:6px 4px;text-align:center}
+.werte small{display:block;font-size:12px;opacity:.7}
+.werte b{font-size:20px;white-space:nowrap}
+.gross,.mittel,.klein{border:0;border-radius:20px;font-weight:700}
+.gross{width:100%;max-width:440px;min-height:60px;font-size:24px;background:var(--act);color:var(--ink);box-shadow:0 4px 0 #c99a00,0 6px 14px rgba(0,0,0,.25)}
+.gross:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.mittel{width:100%;max-width:440px;min-height:48px;font-size:18px;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.klein{min-height:44px;padding:0 18px;font-size:16px;background:transparent;text-decoration:underline;color:var(--ink)}
+.tagesbox{width:100%;max-width:440px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.tages{border:0;border-radius:18px;min-height:54px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18)}
+.tages b{font-size:18px;color:var(--act)}
+.tages small{font-size:13px;opacity:.85}
+.rangknopf{border:0;border-radius:18px;min-height:54px;padding:0 14px;background:#fff;font-weight:700;color:var(--ink);box-shadow:0 3px 0 rgba(17,18,26,.15)}
+.werft{width:100%;max-width:440px;background:rgba(255,255,255,.93);border-radius:16px;padding:8px 10px;display:grid;gap:6px}
+.werft>b{font-size:15px}
+.schiffe{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.schiff{border:2px solid transparent;border-radius:14px;background:#eef3f8;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:72px}
+.schiff[aria-pressed="true"]{border-color:var(--brand);background:#fff4e0}
+.schiff canvas{width:56px;height:46px}
+.schiff small{font-size:11px;line-height:1.1;text-align:center}
+.schiff.zu canvas{filter:grayscale(1) brightness(.6)}
+.schiff.zu small{font-weight:700}
+.hilfe{margin:0;max-width:440px;width:100%;font-size:14px;background:rgba(255,255,255,.9);border-radius:14px;padding:8px 12px 8px 28px;line-height:1.35}
+.konto{width:100%;max-width:440px;background:#fff;border-radius:16px;padding:10px 12px;display:grid;gap:4px;font-size:14px}
+.konto b{font-size:15px}
+.konto button{justify-self:start;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;padding:8px 14px;margin-top:2px}
+
+/* Kampf: Lebensbalken, Punkte, Wind */
+.leben{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.balken{background:rgba(17,18,26,.78);border-radius:14px;padding:4px 8px 5px;color:#fff;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.18)}
+.balken span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
+.balken i{display:block;height:12px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden}
+.balken i b{display:block;height:100%;width:100%;border-radius:8px;background:linear-gradient(#7ff0c8,#1fb98a);transition:width .18s}
+.balken.feind i b{background:linear-gradient(#ff9a7a,#d9362b)}
+.balken.du.knapp i b{background:linear-gradient(#ffd27a,#e8552f)}
+.balken em{font-style:normal;font-variant-numeric:tabular-nums;min-width:24px;text-align:right;font-size:13px;opacity:.9}
+.hud{flex:none;display:flex;gap:6px;justify-content:center;margin-top:6px}
+.chip{background:rgba(255,255,255,.93);border-radius:16px;padding:2px 14px 3px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:92px}
+.chip small{font-size:11px;opacity:.7;white-space:nowrap}
+.chip b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.wind b{font-size:19px;margin-top:3px}
+.tipp{margin:auto auto 9%;background:rgba(17,18,26,.85);color:#fff;font-weight:600;border-radius:16px;padding:10px 16px;text-align:center;max-width:330px;animation:puls 1.6s ease-in-out infinite}
+@keyframes puls{50%{transform:scale(1.04)}}
+
+/* Toast und Dialoge */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 150px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;z-index:50;max-width:90vw;text-align:center;border:1px solid rgba(255,255,255,.2);pointer-events:none}
+dialog{border:0;border-radius:26px;padding:16px 18px 14px;width:min(92vw,420px);max-height:94dvh;overflow-y:auto;text-align:center;background:#fff;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.45);touch-action:pan-y}
+dialog::backdrop{background:rgba(17,18,26,.55)}
+dialog h2{margin:4px 0 4px;font-size:28px}
+dialog p{margin:2px 0 10px;font-size:17px}
+dialog .konto{margin:0 auto 10px;text-align:left;box-shadow:0 0 0 1px #eee}
+.ober{display:block;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.karten{display:grid;gap:8px}
+.karte{border:0;border-radius:18px;background:#f3f6fa;box-shadow:0 3px 0 rgba(17,18,26,.12);display:grid;grid-template-columns:48px 1fr;gap:2px 10px;align-items:center;text-align:left;padding:10px 12px;min-height:64px}
+.karte:hover{background:#fff4d0}
+.karte .ic{grid-row:span 2;font-size:32px;text-align:center}
+.karte b{font-size:18px}
+.karte small{font-size:14px;opacity:.85;line-height:1.25}
+.karte small i{font-style:normal;opacity:.65}
+.endpunkte b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.endpunkte small{opacity:.7}
+.endknoepfe{display:grid;gap:8px;justify-items:center}
+.status{font-size:15px!important;background:#f4f4f6;border-radius:12px;padding:6px 10px}
+.status.ok{background:#e6f7e0}
+.unter{font-size:14px!important;opacity:.8}
+.tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.tabs button{border:0;border-radius:12px;min-height:40px;padding:0 14px;background:#f1f1f4;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--act)}
+.rangliste{list-style:none;margin:0 0 10px;padding:0;max-height:min(50vh,420px);overflow-y:auto;text-align:left;font-size:16px}
+.rangliste li{display:grid;grid-template-columns:30px 30px 1fr auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid #eee}
+.rangliste li.ich{background:#fff4cc;border-radius:10px}
+.rangliste .pl{font-weight:700;text-align:right}
+.rangliste .av{font-size:20px;text-align:center}
+.rangliste .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangliste small{font-weight:400;opacity:.6;margin-left:4px}
+
+@media (prefers-reduced-motion:reduce){.titel,.tipp{animation:none}}
+@media (max-width:360px){.logo{font-size:21px}.tool{width:40px;height:40px}.tools{gap:4px}.balken{font-size:12px}.balken span{max-width:64px}}
+@media (max-height:700px){.hilfe{display:none}}
+@media (max-height:560px){.titel{width:min(60%,300px)}.werft{display:none}.chip b{font-size:20px}.tipp{margin:auto auto 1%;padding:6px 12px;font-size:14px}}
+@media (max-height:480px) and (min-width:560px){
+  #beute{width:min(94vw,720px)}
+  .karten{grid-template-columns:repeat(3,1fr)}
+  .karte{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .karte .ic{grid-row:auto;font-size:26px}
+  dialog h2{font-size:22px}
+  dialog p{font-size:15px;margin-bottom:6px}
+  .endpunkte b{font-size:34px}
+  #ende .endknoepfe{grid-template-columns:repeat(2,1fr)}
+}

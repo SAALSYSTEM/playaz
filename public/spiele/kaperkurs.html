@@ -1,0 +1,89 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Kaperkurs · Piratenduell auf hoher See</title><meta name="description" content="Zurückziehen, zielen, Feuer! Versenke Rotbart, die Geisterbraut und Goldkrone, wehre ihre Kugeln ab und wähle deine Beute. Kostenlos im Browser, ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/kaperkurs"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="Kaperkurs · Wie viele Piraten versenkst du?"><meta property="og:description" content="Kanone zurückziehen, Wind lesen, Feuer! Ein Piratenduell für Handy und Rechner."><meta property="og:url" content="https://playsaal.com/spiele/kaperkurs"><meta property="og:image" content="https://playsaal.com/bilder/kaperkurs-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Kaperkurs · Wie viele Piraten versenkst du?"><meta name="twitter:description" content="Kanone zurückziehen, Wind lesen, Feuer! Ein Piratenduell für Handy und Rechner."><meta name="twitter:image" content="https://playsaal.com/bilder/kaperkurs-og.jpg"><meta name="theme-color" content="#11121A"><link rel="icon" href="/favicon.ico"><link rel="preload" as="image" href="/spiele/kaperkurs/img/bucht.webp"><link rel="preload" as="image" href="/spiele/kaperkurs/img/flotte.webp"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/spiele/kaperkurs/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'kaperkurs',t:Date.now()}))}catch(e){}</script></head>
+<body><a class="pz-home" href="/" aria-label="Alle Spiele auf PlaySaal" title="Alle Spiele"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="#FFD21C"/></svg></a>
+<canvas id="cv" aria-label="Die Bucht: dein Schiff links, das Piratenschiff rechts. Zurückziehen und loslassen feuert die Kanone, Antippen einer roten Kugel wehrt sie ab." role="img"></canvas>
+<main id="app">
+  <header class="head">
+    <h1 class="logo">Kaper<span>kurs</span></h1>
+    <div class="tools">
+      <button id="btnMusik" class="tool" type="button" aria-pressed="true" aria-label="Musik ausschalten" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/><path class="cross" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnSound" class="tool" type="button" aria-pressed="true" aria-label="Ton ausschalten" title="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnPause" class="tool" type="button" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.3" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.3" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <section class="screen menu" id="menu">
+    <img class="titel" src="/spiele/kaperkurs/img/logo.svg" alt="Kaperkurs – Piratenduell" width="820" height="240">
+    <div class="ziel" id="ziel" hidden></div>
+    <div class="werte">
+      <div><small>Rekord</small><b id="mRekord">0</b></div>
+      <div><small>Versenkt</small><b id="mVersenkt">0</b></div>
+      <div><small>Dublonen</small><b id="mDublonen">0</b></div>
+    </div>
+    <button type="button" class="gross" id="btnPlay">Leinen los!</button>
+    <div class="tagesbox">
+      <button type="button" class="tages" id="btnTag"><b>🏆 Tagesfahrt</b><small id="tagInfo">Heute: 9 Duelle, für alle gleich</small></button>
+      <button type="button" class="rangknopf" id="btnRang" aria-label="Tagesrangliste ansehen" title="Tagesrangliste">Rangliste</button>
+    </div>
+    <div class="werft">
+      <b>Deine Flotte</b>
+      <div class="schiffe" id="schiffe" role="group" aria-label="Schiff wählen"></div>
+    </div>
+    <ul class="hilfe">
+      <li><b>Zurückziehen und loslassen</b> feuert die Kanone. Je weiter, desto kräftiger.</li>
+      <li><b>Von oben aufs Deck</b> zählt voll, mittschiffs ist es ein <b>Volltreffer</b>. Bordwand, Bug und Heck nur Streifschuss.</li>
+      <li><b>Wind</b> treibt die Kugel ab, der Gegner segelt hin und her.</li>
+      <li><b>Rote Kugeln antippen:</b> die Kartätsche holt sie aus der Luft. Fässer explodieren, Truhen bringen Dublonen.</li>
+    </ul>
+    <div class="konto" id="kontoBoxMenu" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleiben Rekord, Dublonen und Schiffe erhalten und du kommst in die Tagesrangliste. (ab 16 Jahren)</span><button type="button" id="kontoBtnMenu">Konto anlegen</button></div>
+  </section>
+
+  <section class="screen spiel" id="spiel" hidden>
+    <div class="leben">
+      <div class="balken du"><span>Du</span><i><b id="hpBar"></b></i><em id="hpTxt">100</em></div>
+      <div class="balken feind"><span id="gName">Rotbart</span><i><b id="gBar"></b></i><em id="gTxt">70</em></div>
+    </div>
+    <div class="hud">
+      <div class="chip"><small id="duellTxt">Duell 1 · Punkte</small><b id="score">0</b></div>
+      <div class="chip wind"><small>Wind</small><b id="windTxt">–</b></div>
+    </div>
+    <div class="tipp" id="tipp" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="pause" aria-labelledby="pauseTitel">
+  <h2 id="pauseTitel">Pause</h2>
+  <p>Die Piraten warten auf dich.</p>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnWeiter">Weiter</button>
+    <button type="button" class="mittel" id="btnNeuP">Neue Fahrt</button>
+    <button type="button" class="klein" id="btnMenuP">Hafen</button>
+  </div>
+</dialog>
+<dialog id="beute" aria-labelledby="beuteTitel">
+  <small class="ober" id="beuteOber">Duell 1 gewonnen</small>
+  <h2 id="beuteTitel">Wähle deine Beute</h2>
+  <p class="unter" id="beuteText"></p>
+  <div class="karten" id="karten"></div>
+</dialog>
+<dialog id="ende" aria-labelledby="endeTitel">
+  <h2 id="endeTitel">Versenkt!</h2>
+  <div class="endpunkte"><b id="endePunkte">0</b><small>Punkte</small></div>
+  <p id="endeText"></p>
+  <p id="endeStatus" class="status" hidden></p>
+  <div class="konto" id="kontoBox" hidden><b>🏆 Rekord sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleibt dein Rekord erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtn">Konto anlegen</button></div>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnNochmal">Nochmal</button>
+    <button type="button" class="mittel" id="btnRangE" hidden>🏆 Tagesrangliste</button>
+    <button type="button" class="mittel" id="btnTeilen">Herausfordern</button>
+    <button type="button" class="klein" id="btnZumMenu">Hafen</button>
+  </div>
+</dialog>
+<dialog id="rang" aria-labelledby="rangTitel">
+  <h2 id="rangTitel">Tagesrangliste</h2>
+  <p class="unter">In der Tagesfahrt segeln heute alle gegen dieselben neun Schiffe, bei demselben Wind. Gewertet wird deine beste Fahrt – vom Server nachgespielt.</p>
+  <div class="tabs" id="rTabs" role="group" aria-label="Zeitraum"><button type="button" data-z="heute" aria-pressed="true">Heute</button><button type="button" data-z="monat" aria-pressed="false">Monat</button><button type="button" data-z="gesamt" aria-pressed="false">Gesamt</button></div>
+  <ol class="rangliste" id="rListe"></ol>
+  <button type="button" class="mittel" id="rZu">Zurück</button>
+</dialog>
+<script type="module" src="/spiele/kaperkurs/game.js?v=1"></script>
+<script src="/assets/playsaal-config.js" defer></script><script src="/assets/playsaal.js" defer></script></body></html>
