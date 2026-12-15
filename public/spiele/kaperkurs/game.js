@@ -38,7 +38,8 @@ const SND = {
   fanfare: '/spiele/putt-profi/sound/fanfare.mp3',
   sieg: '/spiele/putt-profi/sound/geschafft.mp3',
   hafen: '/spiele/putt-profi/sound/musik.mp3',
-  kampf: '/spiele/letzte-bastion/sound/kampf.mp3'
+  kampf: '/spiele/kaperkurs/sound/musik.mp3',        // „Pirates Action Loop“ (Pixabay)
+  kanone: '/spiele/kaperkurs/sound/kanone.mp3'       // „Powerful Cannon Shot“ (Pixabay)
 };
 const puffer = {};
 function audio() {
@@ -68,8 +69,9 @@ function spiele(k, vol = 0.6, rate = 1) {
   s.connect(g).connect(master); s.start();
 }
 let rauschen = null;
-function knall(vol = 0.5, tief = 1) {                 // Kanonendonner: Rauschen durch Tiefpass plus dumpfer Schlag
+function knall(vol = 0.5, tief = 1) {                 // Kanonendonner: Aufnahme, sonst Rauschen durch Tiefpass plus dumpfer Schlag
   const a = audio(); if (!a) return;
+  if (puffer.kanone && tief >= 0.75 && tief <= 1.2) { spiele('kanone', Math.min(1, vol * 1.3), tief + Math.random() * 0.06); return; }   // nur Abschüsse, Einschläge bleiben erzeugt
   if (!rauschen) { rauschen = a.createBuffer(1, a.sampleRate * 0.8, a.sampleRate); const d = rauschen.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); }
   const t = a.currentTime, n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   n.buffer = rauschen; f.type = 'lowpass'; f.frequency.setValueAtTime(1400 * tief, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.6);
@@ -100,7 +102,7 @@ function setMuted(m) {
   musikStellen();
 }
 
-// Musik: im Hafen „Sun, Sea and Surf“ (Putt-Profi), im Kampf die Spannungsschleife (Letzte Bastion), überblendet
+// Musik: im Hafen „Sun, Sea and Surf“ (Putt-Profi), im Kampf „Pirates Action Loop“, überblendet
 const musik = { hafen: null, kampf: null };
 function musikStellen() {
   const a = ac; if (!a || muted || SCHNELL) return;
