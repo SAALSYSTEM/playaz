@@ -20,7 +20,7 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 // ---------------------------------------------------------------- Farben (Drehung des Farbtons gegenüber dem grünen Original)
 const FARBEN = [
   { name: 'Grün', rot: 0 }, { name: 'Türkis', rot: 70 }, { name: 'Blau', rot: 115 }, { name: 'Lila', rot: 165 }, { name: 'Pink', rot: 215 },
-  { name: 'Rot', rot: 255 }, { name: 'Orange', rot: 285 }, { name: 'Gelb', rot: 312 }, { name: 'Regenbogen', rot: -1 },
+  { name: 'Rot', rot: 262 }, { name: 'Orange', rot: 285 }, { name: 'Gelb', rot: 312 }, { name: 'Regenbogen', rot: -1 },
 ];
 const BLUMEN_ROT = [0, 80, 230, 305, 45];       // Pink, Gelb, Blau, Lila, Rot
 const KRISTALL_ROT = [0, 60, 300];
@@ -47,7 +47,8 @@ function hueMatrix(deg) {
     0.213 - cs * 0.213 + sn * 0.143, 0.715 + cs * 0.285 + sn * 0.140, 0.072 - cs * 0.072 - sn * 0.283,
     0.213 - cs * 0.213 - sn * 0.787, 0.715 - cs * 0.715 + sn * 0.715, 0.072 + cs * 0.928 + sn * 0.072];
 }
-function gedreht(src, deg) {
+// maske: nur passende Pixel umfärben (Glibber: nur Grün, Blume: nur die pinken Blüten), sonst alles
+function gedreht(src, deg, maske = null) {
   const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, cv = leinwand(w, h), x = cv.getContext('2d');
   x.drawImage(src, 0, 0, w, h);
   if (!deg) return cv;
@@ -55,6 +56,7 @@ function gedreht(src, deg) {
     const d = x.getImageData(0, 0, w, h), p = d.data, m = hueMatrix(deg);
     for (let i = 0; i < p.length; i += 4) {
       const r = p[i], g = p[i + 1], b = p[i + 2];
+      if (maske && !maske(r, g, b)) continue;
       p[i] = r * m[0] + g * m[1] + b * m[2]; p[i + 1] = r * m[3] + g * m[4] + b * m[5]; p[i + 2] = r * m[6] + g * m[7] + b * m[8];
     }
     x.putImageData(d, 0, 0);
@@ -179,10 +181,12 @@ function phBoden() {
   return cv;
 }
 
+const NUR_GRUEN = (r, g, b) => g > r * 1.05 && g > b * 1.15;
+const NUR_PINK = (r, g, b) => r > g * 1.25 && b > g * 0.9;
 function spritesBauen() {
   const s = { glibber: [], blume: [], kristall: [], icon: {} };
-  for (let f = 0; f < FARBEN.length - 1; f++) s.glibber[f] = bild.glibber ? gedreht(bild.glibber, FARBEN[f].rot) : phGlibber((100 + FARBEN[f].rot) % 360);
-  s.blume = BLUMEN_ROT.map((rot) => bild.blume ? gedreht(bild.blume, rot) : phBlume((330 + rot) % 360));
+  for (let f = 0; f < FARBEN.length - 1; f++) s.glibber[f] = bild.glibber ? gedreht(bild.glibber, FARBEN[f].rot, NUR_GRUEN) : phGlibber((100 + FARBEN[f].rot) % 360);
+  s.blume = BLUMEN_ROT.map((rot) => bild.blume ? gedreht(bild.blume, rot, NUR_PINK) : phBlume((330 + rot) % 360));
   s.kristall = KRISTALL_ROT.map((rot) => bild.kristall ? gedreht(bild.kristall, rot) : phKristall((280 + rot) % 360));
   s.pilz = bild.pilz || phPilz(); s.stein = bild.stein || phStein(); s.busch = bild.busch || phBusch();
   s.baum = bild.baum || phBaum(); s.haus = bild.haus || phHaus(); s.wolke = bild.wolke || phWolke();
@@ -408,7 +412,7 @@ function zeichneGlibber(k, farbe, istSpieler) {
   const tempo = Math.hypot(k.vx, k.vy) / E.tempo(k.r);
   const welle = motion() ? Math.sin(zeit * 9 + (k.id || 0)) * 0.035 * (0.5 + tempo) : 0;
   const sx = 1 + welle + v.beule, sy = 1 - welle * 0.9 + v.beule * 0.6;
-  const r = v.rv, h = r * 1.95 * sy, w = h * (b.width / b.height) * sx / sy;
+  const r = v.rv, w = r * 2.2 * sx, h = (r * 2.2 / (b.width / b.height)) * sy;   // Breite fest, Höhe nach Bildformat
   c.save(); c.translate(k.x, k.y + r * 0.72); c.rotate(v.kipp);
   c.drawImage(b, -w / 2, -h, w, h);
   c.restore();
@@ -471,7 +475,7 @@ function zeichnen() {
   for (const t of teilchen) { c.globalAlpha = Math.max(0, 1 - t.t / t.d); c.fillStyle = t.f; c.beginPath(); c.arc(t.x, t.y, t.r, 0, 7); c.fill(); }
   c.globalAlpha = 1;
   // Wolken über allem; erst sichtbar, wenn der Glibber groß genug ist, sinken herab, sobald er sie fressen kann
-  const wolkenAlpha = sm(28, 70, cam.r) * 0.95;
+  const wolkenAlpha = sm(55, 95, cam.r) * 0.95;
   if (wolkenAlpha > 0.02) for (const w of g.wolken) {
     const ess = E.essbar(g.p.r, w.s);
     w.hoehe = (w.hoehe ?? 1.9) + ((ess ? 0.45 : 1.9) - (w.hoehe ?? 1.9)) * 0.05;
@@ -529,7 +533,7 @@ function vorschauZeigen(id = 'vorschau') {
   const cv = $(id), x = cv.getContext('2d'), b = glibberBild(save.farbe, zeit);
   x.clearRect(0, 0, cv.width, cv.height);
   x.fillStyle = 'rgba(25,70,20,.18)'; x.beginPath(); x.ellipse(150, 236, 96, 18, 0, 0, 7); x.fill();
-  const h = 220, w = h * b.width / b.height; x.drawImage(b, 150 - w / 2, 240 - h, w, h);
+  const w = Math.min(250, 220 * b.width / b.height), h = w * b.height / b.width; x.drawImage(b, 150 - w / 2, 240 - h, w, h);
 }
 function menuZeigen() {
   modus = 'menu'; stick.id = null; tasten.clear(); musikAus();
