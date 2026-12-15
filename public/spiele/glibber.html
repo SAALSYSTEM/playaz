@@ -1,0 +1,86 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Glibber · Friss dich groß!</title><meta name="description" content="Ein kleiner Schleim-Glibber frisst sich durch eine bunte Welt: erst Blumen, dann Pilze, Steine, Büsche, Bäume, Häuser – und am Ende sogar eine Wolke. Für Kinder ab 4, ohne Zeitdruck und ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/glibber"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Glibber · Friss dich groß!"><meta property="og:description" content="Blumen, Pilze, Bäume, Häuser – der Glibber frisst alles, was kleiner ist, und wird immer größer. Für Kinder ab 4."><meta property="og:url" content="https://playsaal.com/spiele/glibber"><meta property="og:image" content="https://playsaal.com/bilder/glibber-og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Glibber: ein grüner Schleim-Klecks frisst sich durch eine bunte Wiese mit Blumen, Bäumen und Häusern"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Glibber · Friss dich groß!"><meta name="twitter:description" content="Blumen, Pilze, Bäume, Häuser – der Glibber frisst alles, was kleiner ist, und wird immer größer. Für Kinder ab 4."><meta name="twitter:image" content="https://playsaal.com/bilder/glibber-og.jpg?v=1"><meta name="twitter:image:alt" content="Glibber: ein grüner Schleim-Klecks frisst sich durch eine bunte Wiese mit Blumen, Bäumen und Häusern"><meta name="theme-color" content="#11121A"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../assets/fonts.css"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'glibber',t:Date.now()}))}catch(e){}</script><style>
+:root{color-scheme:dark;--ink:#11121A;--brand:#FF9200;--act:#FFD21C;font-family:"Fredoka","Barlow",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
+body{background:#2f6b2a;color:var(--ink)}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh * .62));overflow:hidden;background:#6cc24a}
+@supports not (height:100dvh){#app{width:min(100vw,calc(100vh * .62))}}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.knopf{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);width:52px;height:52px;border-radius:16px;display:grid;place-items:center;border:0;padding:0;cursor:pointer;text-decoration:none}
+.pz-home{left:10px;background:rgba(17,18,26,.78);color:#f6f7f9;border:2px solid rgba(255,210,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#btnTon{right:10px}
+#btnMenu{right:70px}
+#btnTon,#btnMenu{background:rgba(255,255,255,.93);box-shadow:0 3px 10px rgba(0,0,0,.3);color:var(--ink)}
+.knopf svg{width:28px;height:28px}
+.knopf:focus-visible,button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#leiste{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;gap:5px;padding:5px;border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:none}
+.stufe{position:relative;width:40px;height:40px;border-radius:12px;background:#eef3ea;display:grid;place-items:center;overflow:hidden}
+.stufe img{width:32px;height:32px;object-fit:contain;filter:grayscale(1) brightness(1.15);opacity:.35}
+.stufe.offen img{filter:none;opacity:1}
+.stufe.ziel{background:#fff6c9;box-shadow:inset 0 0 0 3px var(--act)}
+.stufe.ziel img{opacity:.7;filter:grayscale(.4)}
+.stufe .balken{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--brand);border-radius:0 3px 3px 0}
+.stufe.ganz::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#2ebd59 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.stufe.krone::before{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(255,146,0,.55)}
+#banner{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 134px);transform:translate(-50%,-14px) scale(.9);opacity:0;transition:opacity .25s,transform .25s;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);font-weight:700;font-size:20px;white-space:nowrap;pointer-events:none;max-width:94%}
+#banner.zeigen{opacity:1;transform:translate(-50%,0) scale(1)}
+#banner img{width:42px;height:42px;object-fit:contain}
+#tipp{position:absolute;z-index:3;left:50%;bottom:16%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;color:#fff;font-weight:700;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 12px rgba(0,0,0,.25);white-space:nowrap}
+#tipp .finger{font-size:54px;animation:wisch 1.6s ease-in-out infinite}
+@keyframes wisch{0%,100%{transform:translate(-40px,0) rotate(-8deg)}50%{transform:translate(40px,-14px) rotate(8deg)}}
+.overlay{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:rgba(17,18,26,.35)}
+.overlay[hidden]{display:none}
+.karte{width:100%;max-width:340px;background:#fff;border-radius:28px;padding:18px 18px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.karte h1,.karte h2{margin:0;font-size:46px;line-height:1;color:#2f9e3a;letter-spacing:.5px;text-shadow:0 3px 0 #c8ef9d}
+.karte h2{font-size:36px;color:#ff7a00;text-shadow:0 3px 0 #ffe0a3}
+.karte .unter{margin:6px 0 4px;font-size:19px;font-weight:600;color:#3d4152}
+.karte canvas{display:block;margin:2px auto 4px;width:150px;height:130px}
+.farben{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 14px}
+.farbe{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9dde5;padding:0;cursor:pointer;position:relative}
+.farbe[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.farbe:disabled{cursor:default;background:#e6e9ef!important}
+.farbe:disabled::after{content:"";position:absolute;inset:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='%2399a0ad'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%2399a0ad' stroke-width='2.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.los{display:block;width:100%;height:64px;border:0;border-radius:20px;background:var(--act);color:var(--ink);font:inherit;font-size:26px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #d1a600}
+.los:active{transform:translateY(3px);box-shadow:0 2px 0 #d1a600}
+.zweit{display:block;width:100%;height:50px;margin-top:10px;border:0;border-radius:16px;background:#eef1f6;color:var(--ink);font:inherit;font-size:20px;font-weight:600;cursor:pointer}
+.stats{margin:12px 0 0;font-size:16px;color:#5b6070;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.cover .knopf,body.cover #leiste,body.cover #banner,body.cover #tipp,body.cover .overlay{display:none!important}
+body.cover #app{position:static;transform:none;width:auto;height:auto;background:none}
+body.cover #game{position:static;width:auto;height:auto}
+@media (prefers-reduced-motion:reduce){#tipp .finger{animation:none}#banner{transition:none}}
+</style></head><body>
+<main id="app">
+<canvas id="game" role="img" aria-label="Bunte Wiese von oben: ein kleiner Schleim-Glibber zwischen Blumen, Pilzen, Steinen, Büschen, Bäumen und Häusern. Pfeiltasten oder WASD bewegen den Glibber, M schaltet den Ton."></canvas>
+<a class="knopf pz-home" href="/" aria-label="Zurück zu allen Spielen" title="Alle Spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<button class="knopf" id="btnMenu" type="button" aria-label="Menü mit Farben" title="Menü" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+<button class="knopf" id="btnTon" type="button" aria-label="Ton ausschalten" aria-pressed="true"></button>
+<div id="leiste" aria-hidden="true"></div>
+<div id="banner" aria-hidden="true"><img alt=""><span></span></div>
+<div id="tipp" hidden><span class="finger" aria-hidden="true">👆</span><span>Mit dem Finger ziehen!</span></div>
+<section class="overlay" id="menu" aria-labelledby="mTitel">
+  <div class="karte">
+    <h1 id="mTitel">Glibber</h1>
+    <p class="unter">Friss dich groß!</p>
+    <canvas id="vorschau" width="300" height="260" aria-hidden="true"></canvas>
+    <div class="farben" id="farben" role="group" aria-label="Farbe deines Glibbers"></div>
+    <button class="los" id="btnLos" type="button">Los geht's!</button>
+    <button class="zweit" id="btnNeu" type="button" hidden>Neue Welt</button>
+    <p class="stats" id="stats"></p>
+  </div>
+</section>
+<section class="overlay" id="sieg" aria-labelledby="sTitel" hidden>
+  <div class="karte">
+    <h2 id="sTitel">Riesen-Glibber!</h2>
+    <p class="unter">Du hast sogar eine Wolke gefressen!</p>
+    <canvas id="siegBild" width="300" height="260" aria-hidden="true"></canvas>
+    <p class="unter" id="sNeu" hidden></p>
+    <button class="los" id="btnNeueWelt" type="button">Neue Welt</button>
+    <button class="zweit" id="btnWeiter" type="button">Weiter fressen</button>
+  </div>
+</section>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="glibber/game.js"></script>
+<script src="../assets/playsaal-config.js" defer></script><script src="../assets/playsaal.js" defer></script></body></html>

@@ -76,6 +76,8 @@
       info: (g) => { const d = J(g['plumpsglas.v1']) || {}; const r = Number(d.rekord) || 0, sp = Number(d.spiele) || 0, b = Number(d.best) || 0; return { text: 'Rekord ' + r.toLocaleString('de-DE') + ' · ' + sp + (sp === 1 ? ' Spiel' : ' Spiele'), wert: r + b * 1e7 + sp }; } },
     { id: 'schneemann', name: 'Schneemann-Werkstatt', prefix: 'schneemann.', haupt: ['schneemann.v1'],
       info: (g) => { const d = J(g['schneemann.v1']) || {}; const n = Number(d.gebaut) || 0, t = Array.isArray(d.teile) ? d.teile.length : 8; return { text: n + (n === 1 ? ' Schneemann' : ' Schneemänner') + ' · ' + t + ' von 32 Teilen', wert: t * 1000 + n }; } },
+    { id: 'glibber', name: 'Glibber', prefix: 'glibber.', haupt: ['glibber.v1'],
+      info: (g) => { const d = J(g['glibber.v1']) || {}; const w = Number(d.welten) || 0, k = Number(d.kristalle) || 0, f = Array.isArray(d.farben) ? d.farben.length : 1; return { text: w + ' Riesen-Glibber · ' + f + ' von 9 Farben · ' + k + ' Kristalle', wert: w * 100000 + k * 10 + f }; } },
     { id: 'fischhafen', name: 'Fischhafen', prefix: 'fischhafen.', haupt: ['fischhafen.v1'],
       info: (g) => { const d = J(g['fischhafen.v1']) || {}; const m = Number(d.muenzen) || 0, v = Number(d.verkauft) || 0; const a = d.aus || { netz: d.netz, band: d.band }; const n = ['netz', 'band', 'tor1', 'gaeste', 'tor2'].filter((k) => a[k]).length; return { text: m + ' Hafenmünzen · ' + v + ' Portionen verkauft · ' + n + ' von 5 Ausbauten', wert: n * 100000 + v + m }; } },
     { id: 'neoncoast', name: 'Neon Coast – Fluchtwagen', prefix: 'neoncoast.', haupt: ['neoncoast.v1'],

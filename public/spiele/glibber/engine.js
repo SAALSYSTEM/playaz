@@ -5,7 +5,7 @@
 
 export const START_R = 10, MAX_R = 240;
 export const ESSEN = 0.9;       // frisst alles, dessen Radius höchstens 90 % des eigenen ist
-export const WACHS = 0.2;       // wächst um 20 % der Fläche des Gefressenen
+export const WACHS = 0.025;       // wächst um 20 % der Fläche des Gefressenen
 export const SICHT = 8.5;       // sichtbare Weltbreite = SICHT × r
 export const HOCH = 16 / 9;     // Hochformat
 export const FELD = 320;        // Kantenlänge eines Weltfelds
@@ -45,8 +45,7 @@ export function offeneStufen(r) { let n = 0; while (n < STUFEN && r >= offenAb(n
 // Fortschritt zur nächsten Stufe (0..1); 1, wenn alle offen sind
 export function fortschritt(r) {
   const n = offeneStufen(r); if (n >= STUFEN) return 1;
-  const von = n === 0 ? START_R : Math.min(offenAb(n - 1), START_R) === START_R && n === 1 ? START_R : offenAb(n - 1);
-  const a = Math.max(START_R, von), b = offenAb(n);
+  const a = n === 0 ? 0 : Math.max(START_R, offenAb(n - 1)), b = offenAb(n);
   return Math.max(0, Math.min(1, (r - a) / (b - a)));
 }
 
@@ -90,7 +89,7 @@ function feldErzeugen(g, cx, cy) {
       for (const o of gross) if ((o.x - x) ** 2 + (o.y - y) ** 2 < ((o.s + s) * 0.72) ** 2) { frei = false; break; }
       if (!frei) continue;
       const o = { id: key + ':' + objs.length, t, x, y, s, v };
-      objs.push(o); if (t >= 2) gross.push(o);
+      objs.push(o); if (t >= 1) gross.push(o);
     }
   }
   if (r() < 0.45) {   // ab und zu ein Kristall
@@ -138,7 +137,9 @@ export function laufDaten(g) {
 }
 
 function wachsen(g, s, faktor = 1) {
-  const p = g.p; p.r = Math.min(MAX_R, Math.sqrt(p.r * p.r + WACHS * faktor * s * s));
+  // am Anfang wächst er schneller, damit die ersten Stufen schnell kommen
+  const p = g.p, schub = 1 + 1.2 * Math.max(0, 1 - (p.r - START_R) / 30);
+  p.r = Math.min(MAX_R, Math.sqrt(p.r * p.r + WACHS * schub * faktor * s * s));
   const n = offeneStufen(p.r);
   if (n > g.offen) { g.offen = n; g.ev.push({ art: 'stufe', i: n - 1 }); }
 }
@@ -153,8 +154,8 @@ function essen(g, o) {
   if (o.t === WOLKE && !g.geschafft) { g.geschafft = true; g.ev.push({ art: 'riese' }); }
 }
 // schiebt einen Glibber aus einem festen Ding heraus; true, wenn er es berührt
-function abprallen(k, o, kr = 0.8) {
-  const dx = k.x - o.x, dy = k.y - o.y, d = Math.hypot(dx, dy), min = k.r * kr + o.s * 0.62;
+function abprallen(k, o, kr = 0.7) {
+  const dx = k.x - o.x, dy = k.y - o.y, d = Math.hypot(dx, dy), min = k.r * kr + o.s * 0.5;
   if (d >= min) return false;
   const nx = d > 1e-6 ? dx / d : 1, ny = d > 1e-6 ? dy / d : 0;
   k.x = o.x + nx * min; k.y = o.y + ny * min;
@@ -179,24 +180,24 @@ function rivaleNeu(g) {
   const r = Math.max(START_R * 0.8, p.r * (0.5 + g.rnd() * 0.8));
   g.rivalen.push({ id: ++g.nr, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r, vx: 0, vy: 0, farbe: 1 + Math.floor(g.rnd() * (FARBEN_ANZ - 2)), ziel: null, denk: 0, modus: 'futter', stoss: 0 });
 }
-function naechstes(g, k, radius, minS = 0, nurEssbarFuer = k.r) {
+function naechstes(g, k, radius, minS = 0, sperre = null) {
   let best = null, bd = Infinity;
   objekteIn(g, k.x - radius, k.y - radius, k.x + radius, k.y + radius, (o) => {
-    if (!essbar(nurEssbarFuer, o.s) || (o.s < minS && o.t !== KRISTALL)) return;
+    if (!essbar(k.r, o.s) || (o.s < minS && o.t !== KRISTALL) || (sperre && sperre.has(o.id))) return;
     const d = (o.x - k.x) ** 2 + (o.y - k.y) ** 2; if (d < bd) { bd = d; best = o; }
   });
   return best;
 }
 // Ziel für den Hinweis-Pfeil und den Test-Bot: lohnendes Futter in der Nähe, sobald möglich die nächste Wolke
-export function naechstesFutter(g) {
+export function naechstesFutter(g, sperre = null) {
   const p = g.p;
   if (essbar(p.r, ARTEN[WOLKE].s * (1 - VAR))) {
     let w = null, wd = Infinity;
-    for (const o of g.wolken) if (essbar(p.r, o.s)) { const d = dist(o, p); if (d < wd) { wd = d; w = o; } }
+    for (const o of g.wolken) if (essbar(p.r, o.s) && !(sperre && sperre.has(o.id))) { const d = dist(o, p); if (d < wd) { wd = d; w = o; } }
     if (w) return w;
   }
   const R = sichtH(p.r);
-  return naechstes(g, p, R * 0.7, p.r * 0.3) || naechstes(g, p, R * 1.6, p.r * 0.3) || naechstes(g, p, R * 0.8) || naechstes(g, p, R * 2.2);
+  return naechstes(g, p, R * 0.7, p.r * 0.3, sperre) || naechstes(g, p, R * 1.6, p.r * 0.3, sperre) || naechstes(g, p, R * 0.8, 0, sperre) || naechstes(g, p, R * 2.2, 0, sperre);
 }
 // liegt gerade essbares Futter im Bild?
 export function futterImBild(g) {
@@ -218,13 +219,13 @@ export function tick(g, dt, dir = { x: 0, y: 0 }) {
   const um = p.r + RAND, nah = [];
   objekteIn(g, p.x - um, p.y - um, p.x + um, p.y + um, (o) => nah.push(o));
   for (const o of nah) {
-    if (essbar(p.r, o.s)) { if (dist(o, p) < p.r + o.s * 0.25) essen(g, o); }
+    if (essbar(p.r, o.s)) { if (dist(o, p) < p.r + o.s * 0.5) essen(g, o); }
     else if (abprallen(p, o) && g.zeit - (o.stoss || -9) > 0.6) { o.stoss = g.zeit; if (g.zeit - g.stossZeit > 0.4) { g.stossZeit = g.zeit; g.ev.push({ art: 'stoss', o }); } }
   }
   for (let i = g.wolken.length - 1; i >= 0; i--) {
     const o = g.wolken[i];
     o.x += 12 * dt;
-    if (essbar(p.r, o.s) && dist(o, p) < p.r + o.s * 0.25) essen(g, o);
+    if (essbar(p.r, o.s) && dist(o, p) < p.r + o.s * 0.4) essen(g, o);
   }
   // ---- andere Glibber
   rivalenTick(g, dt);
