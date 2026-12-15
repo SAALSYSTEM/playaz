@@ -1,0 +1,54 @@
+# NEONSCHWARM – Neon-Weltraum-Shooter
+
+Stand: 15.12.2026 · Adresse: `/spiele/neonschwarm` · Spielstand: `localStorage` → `neonschwarm.v1` (Ton aus: `neonschwarm.muted`) · Kategorien: Action, Geschicklichkeit
+
+Galaga-Prinzip mit modernem Aufbau: Alien-Formationen fliegen in Bögen ein, einzelne stürzen sich auf das Schiff, nach jeder Welle wählt man eins von drei Upgrades. Hochformat, Handy und Rechner.
+
+## Spielen
+
+- **Steuerung:** Finger irgendwo aufsetzen und ziehen, das Schiff folgt relativ (Faktor 1,3), der Finger verdeckt es also nicht. Geschossen wird automatisch. Am Rechner Pfeiltasten/WASD, Leertaste = Nova, P/Esc = Pause, 1–3 = Upgrade wählen.
+- **Schild:** 3 Punkte, jeder Treffer kostet einen, danach 1,8 s Schutz. Kugeln in der Nähe verschwinden beim Treffer.
+- **Nova:** lädt durch Abschüsse (Nova-Lader beschleunigt), Knopf unten rechts: alle Kugeln weg, 5 Schaden an allen Gegnern, 28 am Boss.
+- **Overdrive:** seltene blaue Kapsel (4,5 % je Abschuss), 6,5 s fast doppelte Feuerrate.
+- **Kombo:** Abschüsse innerhalb von 1,5 s zählen weiter, alle 8 steigt der Multiplikator (bis ×5). Abschuss im Sturzflug ×1,5.
+
+## Gegner
+
+| Art | Bild | Leben | Punkte | Verhalten |
+|---|---|---|---|---|
+| Libelle | cyan | 1 | 50 | Sturzflug in Schlangenlinie |
+| Stachler | rot | 1 | 80 | Kamikaze, lenkt auf das Schiff |
+| Krabbe | magenta | 3 | 120 | schießt gezielt (Formation und Sturzflug) |
+| Panzerkäfer | grün | 6 | 200 | stürzt selten, Dreifachschuss ab mittlerer Stufe |
+
+**Wächter** (Level 5/15/25, Endlos alle 5 Wellen) und **Boss** (Level 10/20/30, Endlos alle 10): Fächer, gezielte Salven, ab halber Energie Spirale; schickt Stachler als Eskorte. Der leuchtende Kern nimmt 1,6-fachen Schaden. Namen: Schwarmmutter, Vex-Königin, Kernkaiserin.
+
+## Upgrades
+
+Fächerschuss (bis 5 Schüsse), Schnellfeuer (5 Stufen, je −16 % Abstand), Plasma (+35 % Schaden je Stufe), Durchschlag (2), Drohne (2 Begleiter), Raketen (3, zielsuchend), Schild +1 (3), Reparatur (nur mit Schaden; bei 1 Schild immer im Angebot), Nova-Lader (2). Ist alles voll: Sternenstaub (+1.000).
+
+## Kampagne und Endlos
+
+- 30 Level in 3 Sektoren (Orion-Rand, Nebel von Vex, Schwarmkern), 2–4 Wellen plus Wächter/Boss. Upgrades gelten nur im laufenden Level. Ab Level 8 Startausrüstung: je 7 Level ein Upgrade vor der ersten Welle.
+- Sterne: 3 ohne Treffer, 2 mit einem, sonst 1. Bonus am Ende: 500 je Schildpunkt, 2.000 ohne Treffer. Das nächste Level ist frei, sobald das vorige geschafft ist.
+- Endlos: Wellen werden stetig schwerer (ab Welle 26 noch schneller und dichter), Rekord und beste Welle werden gespeichert.
+- 12 Auszeichnungen (Menü).
+- Teilen/Herausfordern: `?l=Level&p=Punkte` bzw. `?r=Punkte&w=Welle`. Das Menü zeigt dann das Ziel mit „Annehmen“.
+
+## Technik
+
+| Datei | Inhalt |
+|---|---|
+| `public/spiele/neonschwarm.html` | Seite, Menüs, HUD, Dialoge, SEO |
+| `public/spiele/neonschwarm/engine.js` | Regeln ohne DOM: fester 60-Hz-Takt, eigener Zufall mit Startwert, Level, Wellen, Bosse, Upgrades |
+| `public/spiele/neonschwarm/game.js` | Leinwand (Neon-Glow über vorgezeichnete Sprites, additive Funken, Ringe, Wackeln), Steuerung, Ton, Spielstand, Teilen |
+| `tools/neonschwarm-bot.mjs` | Prüf-Pilot (zielt und weicht aus), `node tools/neonschwarm-bot.mjs` zeigt alle 30 Level |
+| `tools/neonschwarm-assets.py` | ChatGPT-Originale aus `design/neonschwarm/` → WebP, Kachel, Teilen-Vorschau |
+
+Die Regeln sind deterministisch (gleicher Startwert + gleiche Eingaben = gleiches Spiel). Eine geprüfte Tagesrangliste („Tagesschwarm“) ließe sich wie bei Plumpsglas später ergänzen, ohne die Regeln umzubauen.
+
+**Töne (Pixabay, vom Nutzer geliefert), einmalig mit ffmpeg geschnitten:** `musik.mp3` (Starfleet Command, normale Wellen), `boss-musik.mp3` (Star-Wars-Style Battle Music, Bosse), `laser.mp3` (Sci-Fi Blaster Shot, 0,3 s, gedrosselt), `explosion.mp3` (Explosion Sound Effect, 1,1 s), `treffer.mp3` (Massive Explosion 2, 2 s), `boss-explosion.mp3` (Nuclear Explosion, 4,5 s), `boss-anflug.mp3` (Massive Building), `powerup.mp3` (Video Game Power Up, 1,3 s). Gegnerschüsse und Raketen sind kurze erzeugte Töne.
+
+**Grafiken (ChatGPT):** Schiff, vier Aliens, Boss, Weltraum (mit Spiegelbild nahtlos), Kachel, Teilen-Vorschau.
+
+Tests: `node --test tests/neonschwarm-sim.test.mjs && node --test --test-concurrency=1 tests/neonschwarm-browser.test.mjs` (Bildschirmfotos: `NEON_BILDER=1`).

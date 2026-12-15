@@ -1,0 +1,89 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Neonschwarm · Weltraum-Shooter im Browser</title><meta name="description" content="Neon-Weltraum-Shooter wie Galaga: Alien-Schwärme abschießen, nach jeder Welle ein Upgrade wählen, Bosse besiegen. 30 Level und Endlosmodus – kostenlos im Browser, ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/neonschwarm"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="Neonschwarm · Hältst du dem Schwarm stand?"><meta property="og:description" content="Alien-Schwärme, Upgrades nach jeder Welle, riesige Bosse. Der Neon-Shooter für Handy und Rechner."><meta property="og:url" content="https://playsaal.com/spiele/neonschwarm"><meta property="og:image" content="https://playsaal.com/bilder/neonschwarm-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Neonschwarm · Hältst du dem Schwarm stand?"><meta name="twitter:description" content="Alien-Schwärme, Upgrades nach jeder Welle, riesige Bosse. Der Neon-Shooter für Handy und Rechner."><meta name="twitter:image" content="https://playsaal.com/bilder/neonschwarm-og.jpg"><meta name="theme-color" content="#05060d"><link rel="icon" href="/favicon.ico"><link rel="preload" as="image" href="/spiele/neonschwarm/img/schiff.webp"><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/spiele/neonschwarm/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'neonschwarm',t:Date.now()}))}catch(e){}</script></head>
+<body><a class="pz-home" href="/" aria-label="Alle Spiele auf PlaySaal" title="Alle Spiele"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="#FFD21C"/></svg></a>
+<canvas id="cv" aria-label="Weltraum. Finger aufsetzen und ziehen, um das Schiff zu steuern. Geschossen wird automatisch." role="img"></canvas>
+<main id="app">
+  <header class="head">
+    <h1 class="logo" id="logoKlein" hidden>NEON<span>SCHWARM</span></h1>
+    <div class="tools">
+      <button id="btnMusik" class="tool" type="button" aria-pressed="true" aria-label="Musik ausschalten" title="Musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/><path class="cross" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnSound" class="tool" type="button" aria-pressed="true" aria-label="Ton ausschalten" title="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="btnPause" class="tool" type="button" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.3" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.3" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Startbildschirm -->
+  <section class="screen menu" id="menu">
+    <h1 class="titel">NEON<span>SCHWARM</span></h1>
+    <img class="held" src="/spiele/neonschwarm/img/schiff.webp" alt="" width="131" height="192">
+    <div class="ziel" id="ziel" hidden></div>
+    <div class="werte">
+      <div><small>Sterne</small><b id="mSterne">0/90</b></div>
+      <div><small>Rekord</small><b id="mRekord">0</b></div>
+      <div><small>Beste Welle</small><b id="mWelle">–</b></div>
+    </div>
+    <button type="button" class="gross" id="btnKampagne">Start · Level 1</button>
+    <div class="zwei">
+      <button type="button" class="mittel" id="btnEndlos"><b>∞ Endlos</b><small id="endlosInfo">Wie weit kommst du?</small></button>
+      <button type="button" class="mittel" id="btnLevels"><b>Level</b><small>30 Level · 3 Sektoren</small></button>
+    </div>
+    <button type="button" class="klein" id="btnAwards">🏆 Auszeichnungen <span id="awardZahl">0/12</span></button>
+    <p class="hilfe">Finger irgendwo aufsetzen und ziehen – dein Schiff folgt. Geschossen wird von selbst. Nach jeder Welle wählst du ein Upgrade. Ist die Nova geladen: antippen und alles in der Nähe zerplatzt.</p>
+    <div class="konto" id="kontoBoxMenu" hidden><b>🏆 Fortschritt sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleiben Sterne, Rekord und Auszeichnungen erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtnMenu">Konto anlegen</button></div>
+  </section>
+
+  <!-- Levelauswahl -->
+  <section class="screen levels" id="levels" hidden>
+    <div class="lvkopf"><button type="button" class="zurueck" id="lvZurueck" aria-label="Zurück zum Menü">‹</button><h2>Level wählen</h2></div>
+    <div class="sektoren" id="sektoren"></div>
+  </section>
+
+  <!-- Spiel: die Leinwand liegt dahinter -->
+  <section class="screen spiel" id="spiel" hidden>
+    <div class="hud">
+      <div class="punkte"><b id="score">0</b><span id="mult" class="mult" hidden>×2</span></div>
+      <div class="welle" id="hudWelle">Welle 1</div>
+      <div class="schild" id="hudSchild" aria-label="Schild"></div>
+    </div>
+    <div class="bossbalken" id="bossBalken" hidden><span id="bossName">Boss</span><i><b id="bossHp"></b></i></div>
+    <div class="banner" id="banner" aria-live="polite" hidden></div>
+    <button type="button" class="nova" id="btnNova" aria-label="Nova auslösen" disabled><span>NOVA</span></button>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Upgrade-Wahl -->
+<div class="wahl" id="wahl" hidden role="dialog" aria-modal="true" aria-labelledby="wahlTitel">
+  <h2 id="wahlTitel">Welle geschafft!</h2>
+  <p id="wahlUnter">Wähle ein Upgrade</p>
+  <div class="karten" id="karten"></div>
+</div>
+
+<dialog id="pause" aria-labelledby="pauseTitel">
+  <h2 id="pauseTitel">Pause</h2>
+  <div class="ausbau" id="pAusbau"></div>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnWeiter">Weiter</button>
+    <button type="button" class="mittel" id="btnNeuP">Neu starten</button>
+    <button type="button" class="klein" id="btnMenuP">Aufgeben · Menü</button>
+  </div>
+</dialog>
+<dialog id="ende" aria-labelledby="endeTitel">
+  <div class="endsterne" id="endSterne" hidden><span>★</span><span>★</span><span>★</span></div>
+  <h2 id="endeTitel">Level geschafft!</h2>
+  <div class="endpunkte"><b id="endePunkte">0</b><small id="endeKlein">Punkte</small></div>
+  <p id="endeText"></p>
+  <div class="konto" id="kontoBox" hidden><b>🏆 Fortschritt sichern</b><span>Mit einem kostenlosen PlaySaal-Konto bleiben Sterne und Rekord erhalten – auch auf einem neuen Gerät. (ab 16 Jahren)</span><button type="button" id="kontoBtn">Konto anlegen</button></div>
+  <div class="endknoepfe">
+    <button type="button" class="gross" id="btnNaechstes">Nächstes Level</button>
+    <button type="button" class="mittel" id="btnNochmal">Nochmal</button>
+    <button type="button" class="mittel" id="btnTeilen">Teilen &amp; herausfordern</button>
+    <button type="button" class="klein" id="btnZumMenu">Menü</button>
+  </div>
+</dialog>
+<dialog id="awards" aria-labelledby="awTitel">
+  <h2 id="awTitel">Auszeichnungen</h2>
+  <ul class="awliste" id="awListe"></ul>
+  <button type="button" class="mittel" id="awZu">Zurück</button>
+</dialog>
+<script type="module" src="/spiele/neonschwarm/game.js?v=1"></script>
+<script src="/assets/playsaal-config.js" defer></script><script src="/assets/playsaal.js" defer></script></body></html>
