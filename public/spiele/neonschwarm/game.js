@@ -277,7 +277,7 @@ function hud() {
   let h = ''; for (let i = 0; i < p.maxHp; i++) h += `<i class="${i < p.hp ? '' : 'leer'}"></i>`;
   $('hudSchild').innerHTML = h;
   $('btnNova').style.setProperty('--l', st.nova.toFixed(3));
-  $('btnNova').disabled = st.nova < 1;
+  $('btnNova').setAttribute('aria-disabled', String(st.nova < 1));
   if (st.boss) $('bossHp').style.transform = `scaleX(${Math.max(0, st.boss.hp / st.boss.maxHp)})`;
 }
 
@@ -607,7 +607,13 @@ window.addEventListener('keydown', (e) => {
   else if (st.phase === 'wahl' && ['1', '2', '3'].includes(e.key)) { const b = $('karten').children[Number(e.key) - 1]; if (b) b.click(); }
 });
 window.addEventListener('keyup', (e) => tasten.delete(e.key.toLowerCase()));
-$('btnNova').addEventListener('click', () => { novaWunsch = true; });
+// Nova schon beim Aufsetzen auslösen (schneller) und Doppeltipp-Zoom auf dem iPhone verhindern
+$('btnNova').addEventListener('touchstart', (e) => { e.preventDefault(); if (st && st.nova >= 1) novaWunsch = true; }, { passive: false });
+$('btnNova').addEventListener('click', () => { if (st && st.nova >= 1) novaWunsch = true; });
+cv.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+$('spiel').addEventListener('touchstart', (e) => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
 
 function tastenZiel(dt) {
   if (!tasten.size) return;

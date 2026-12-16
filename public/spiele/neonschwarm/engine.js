@@ -2,7 +2,7 @@
 // Fester Takt (60 Hz) und eigener Zufall mit Startwert: derselbe Startwert und dieselben Eingaben ergeben dasselbe Spiel.
 // Das hält eine spätere geprüfte Tagesrangliste offen (Server spielt nach), ohne dass heute etwas davon nötig ist.
 
-export const W = 360, H = 640, DT = 1 / 60, SIM_VERSION = 1;
+export const W = 360, H = 640, DT = 1 / 60, SIM_VERSION = 2;
 export const LEVELS = 30;
 export const SEKTOREN = [
   { name: 'Orion-Rand', boss: 'Schwarmmutter', farbe: '#8b5cf6' },
@@ -98,8 +98,8 @@ function welle(d, w, seed, sektor) {
     reihen,
     stil: r() < 0.5 ? 'seite' : 'oben',
     sturz: lerp(2.6, 0.85, clamp(d, 0, 1.25) / 1.25) / extra,
-    schuss: lerp(1.9, 0.55, clamp(d, 0, 1.25) / 1.25) / extra,
-    kugel: 150 + 115 * Math.min(d, 1.25) + 50 * Math.max(0, d - 1.25),
+    schuss: lerp(1.9, 0.7, clamp(d, 0, 1.25) / 1.25) / extra,
+    kugel: 150 + 95 * Math.min(d, 1.25) + 50 * Math.max(0, d - 1.25),
     tempo: 1 + 0.35 * Math.min(d, 1.25) + 0.15 * Math.max(0, d - 1.25)
   };
 }
@@ -134,22 +134,25 @@ function aktuelleWelle(st) {
   if (st.modus === 'endlos') return endlosWelle(st.welleNr + 1);
   const def = st.def;
   if (st.welleNr < def.wellen.length) return { ...def.wellen[st.welleNr], d: def.d };
-  return { d: def.d, boss: def.boss, sektor: def.sektor, kugel: 150 + 115 * def.d };
+  return { d: def.d, boss: def.boss, sektor: def.sektor, kugel: 150 + 95 * def.d };
 }
 
 function starteWelle(st) {
   const w = aktuelleWelle(st);
   const dd = Math.min(w.d, 1.25), mehr = Math.max(0, w.d - 1.25);
-  st.w = { tempo: 1 + 0.35 * dd + 0.15 * mehr, kugel: 150 + 115 * dd + 50 * mehr, sturz: 2, schuss: 1.5, ...w };
+  st.w = { tempo: 1 + 0.35 * dd + 0.15 * mehr, kugel: 150 + 95 * dd + 50 * mehr, sturz: 2, schuss: 1.5, ...w };
   st.welleT = 0; st.form.t = 0;
   st.sektor = w.sektor ?? st.sektor;
+  st.druck = druck(st);
+  st.panzer = st.modus === 'endlos' ? 1 + 0.09 * st.welleNr : 1 + 1.0 * st.def.d + 0.15 * st.welleNr;
   st.sturzT = 2.5; st.schussT = 1.8; st.start = 1.4;
   st.gegner = []; st.boss = null;
   if (w.boss) {
     const b = w.boss, gross = b.gross;
     const stufe = st.modus === 'endlos' ? b.stufe : 0;
-    const hp = gross ? (st.modus === 'endlos' ? 170 + 26 * stufe : 170 + 95 * b.sektor) : (st.modus === 'endlos' ? 80 + 16 * stufe : 75 + 45 * b.sektor);
+    let hp = gross ? (st.modus === 'endlos' ? 170 + 26 * stufe : 170 + 95 * b.sektor) : (st.modus === 'endlos' ? 80 + 16 * stufe : 75 + 45 * b.sektor);
     const s = gross ? 1 : 0.72;
+    hp = Math.round(hp * (1 + 0.06 * ausbau(st)));
     st.boss = {
       gross, sektor: b.sektor, x: W / 2, y: -160, w: 290 * s, h: 195 * s, hp, maxHp: hp, t: 0, rein: 2.6,
       phaseT: 0, a: 0, flash: 0, eskorte: gross ? 8 : 10, schuss: 0, d: w.d
@@ -164,7 +167,7 @@ function starteWelle(st) {
     for (let x = 0; x < cols; x++) {
       const typ = w.reihen[y][x], A = ALIENS[typ];
       st.gegner.push({
-        id: st.nextId++, typ, hp: A.hp, maxHp: A.hp, sx: x - (cols - 1) / 2, sy: y,
+        id: st.nextId++, typ, hp: Math.round(A.hp * st.panzer), maxHp: Math.round(A.hp * st.panzer), sx: x - (cols - 1) / 2, sy: y,
         x: -60, y: -60, zustand: 'warten', warte: 0.35 + y * 1.0 + x * 0.1 + (w.stil === 'oben' ? (x % 2) * 0.05 : 0),
         t: 0, seite: w.stil === 'oben' ? (x < cols / 2 ? -1 : 1) : seite, stil: w.stil, flash: 0, schuesse: 0
       });
@@ -172,6 +175,11 @@ function starteWelle(st) {
     }
   }
 }
+
+// Wie stark das Schiff schon ausgebaut ist (Reparatur und Sternenstaub zählen nicht)
+function ausbau(st) { let n = 0; for (const k of ['facher', 'tempo', 'plasma', 'durch', 'drohne', 'rakete', 'schild', 'nova']) n += st.up[k]; return n; }
+// Druck: je mehr Upgrades, desto öfter Sturzflüge und Schüsse – der Schwarm wächst mit
+function druck(st) { return 1 + 0.09 * ausbau(st); }
 
 function slot(st, g) {
   const f = st.form.t;
@@ -223,14 +231,16 @@ function feuern(st) {
   const od = st.overdrive > 0;
   p.feuer -= DT;
   if (p.feuer <= 0) {
-    p.feuer += 0.2 * Math.pow(0.84, u.tempo) * (od ? 0.55 : 1);
+    p.feuer += 0.2 * Math.pow(0.87, u.tempo) * (od ? 0.55 : 1);
     if (p.feuer < 0) p.feuer = 0;
     const dmg = 1 + 0.35 * u.plasma;
     const winkel = FACHER[u.facher];
     for (const deg of winkel) {
       const a = deg * Math.PI / 180;
       const off = winkel.length === 2 ? deg * 2.3 : deg * 0.6;
-      st.schuesse.push({ x: p.x + off, y: p.y - 22, vx: Math.sin(a) * 600, vy: -Math.cos(a) * 600, dmg, durch: u.durch, hit: [], art: od ? 'od' : 'n' });
+      // Fächer: die Seitenschüsse treffen nur halb so hart (sonst schmilzt alles)
+      const seite = winkel.length === 1 || (winkel.length % 2 === 1 && deg === 0) ? 1 : winkel.length === 2 ? 0.75 : 0.5;
+      st.schuesse.push({ x: p.x + off, y: p.y - 22, vx: Math.sin(a) * 600, vy: -Math.cos(a) * 600, dmg: dmg * seite, durch: u.durch, hit: [], art: od ? 'od' : 'n' });
     }
     ev(st, 'schuss');
   }
@@ -357,7 +367,7 @@ function gegnerTakt(st) {
   const wenige = st.gegner.length <= 6;
   st.sturzT -= DT * (st.welleT > 40 ? 3 : 1) * (wenige ? 1.6 : 1);
   if (st.sturzT <= 0 && inForm.length) {
-    st.sturzT = w.sturz * (0.75 + rnd(st) * 0.5);
+    st.sturzT = w.sturz / st.druck * (0.75 + rnd(st) * 0.5);
     const gruppe = st.welleT > 8 && rnd(st) < 0.25 + Math.min(st.w.d, 1) * 0.3 ? 2 : 1;
     for (let n = 0; n < gruppe && inForm.length; n++) {
       // Panzerkäfer stürzen selten
@@ -370,8 +380,9 @@ function gegnerTakt(st) {
   // Schüsse aus der Formation
   st.schussT -= DT;
   if (st.schussT <= 0) {
-    st.schussT = w.schuss * (0.7 + rnd(st) * 0.6);
-    const schuetzen = inForm.filter((g) => g.typ === 'magenta' || g.typ === 'green');
+    st.schussT = w.schuss / st.druck * (0.7 + rnd(st) * 0.6);
+    // ab mittlerer Stufe schießen auch Libellen und Stachler aus der Formation
+    const schuetzen = inForm.filter((g) => g.typ === 'magenta' || g.typ === 'green' || (w.d > 0.5 && rnd(st) < 0.3));
     if (schuetzen.length && st.kugeln.length < 70) {
       const g = schuetzen[Math.floor(rnd(st) * schuetzen.length)];
       if (g.typ === 'green' && w.d > 0.4) for (const s of [-0.22, 0, 0.22]) zielKugel(st, g.x, g.y + 12, w.kugel * 0.85, s);
@@ -404,7 +415,7 @@ function bossTakt(st) {
   const wut = b.hp < b.maxHp * 0.5;
   const zyklus = b.t % 7;
   const v = w.kugel;
-  b.schuss -= DT;
+  b.schuss -= DT * st.druck;
   const gx = b.w * 0.27, gy = b.y + b.h * 0.28;
   if (zyklus < 2.4) {
     if (b.schuss <= 0) {

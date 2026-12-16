@@ -188,7 +188,7 @@ test('Boss erscheint mit Balken; Nova-Knopf lädt und löst aus', async () => {
   await page.waitForFunction(() => window.__neon.st.boss && window.__neon.st.boss.rein <= 0, null, { timeout: 8000 });
   assert.ok(await page.locator('#bossBalken').isVisible());
   await page.evaluate(() => { window.__neon.st.nova = 1; });
-  await page.waitForFunction(() => !document.getElementById('btnNova').disabled);
+  await page.waitForFunction(() => document.getElementById('btnNova').getAttribute('aria-disabled') === 'false');
   const hp0 = await page.evaluate(() => window.__neon.st.boss.hp);
   await foto(page, 'boss');
   await page.click('#btnNova');
