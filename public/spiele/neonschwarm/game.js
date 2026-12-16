@@ -144,7 +144,8 @@ function openMenu() {
   const frei = E.freigeschaltet(save);
   $('mSterne').textContent = sterneSumme() + '/' + E.LEVELS * 3;
   $('mRekord').textContent = save.rekord ? fmt(save.rekord) : '–';
-  $('mWelle').textContent = save.welle || '–';
+  const levelPunkte = Object.values(save.best).reduce((a, b) => a + b, 0);   // Summe der Bestwerte aller Level
+  $('mPunkte').textContent = levelPunkte ? fmt(levelPunkte) : '–';
   $('btnKampagne').textContent = sterneSumme() ? `Weiter · Level ${frei}` : 'Start · Level 1';
   $('endlosInfo').textContent = save.welle ? `Beste Welle ${save.welle}` : 'Wie weit kommst du?';
   $('awardZahl').textContent = save.awards.length + '/' + E.AWARDS.length;

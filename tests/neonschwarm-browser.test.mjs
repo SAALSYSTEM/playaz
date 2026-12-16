@@ -152,14 +152,17 @@ test('Zerstört: Endedialog, Endlos-Rekord, Teilen-Link mit Punkten', async () =
   assert.match(clip, /neonschwarm\?r=4321&w=1/);
   await page.click('#btnZumMenu');
   assert.equal(await page.textContent('#mRekord'), '4.321');
+  assert.equal(await page.textContent('#mPunkte'), '–');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('Levelauswahl: freigeschaltete Level, Sterne, Bosslevel; Startausrüstung ab Level 8', async () => {
   const sterne = {}; for (let i = 1; i <= 9; i++) sterne[i] = (i % 3) + 1;
-  const { ctx, page, errors } = await open({ save: { sterne, best: {}, rekord: 0, welle: 0, spiele: 9, musik: true, awards: [] } });
+  const { ctx, page, errors } = await open({ save: { sterne, best: { 1: 1200, 2: 3400 }, rekord: 0, welle: 0, spiele: 9, musik: true, awards: [] } });
   assert.equal(await page.textContent('#btnKampagne'), 'Weiter · Level 10');
+  assert.equal(await page.textContent('#mPunkte'), '4.600');
+  assert.equal(await page.textContent('#mRekord'), '–');
   await page.click('#btnLevels');
   await foto(page, 'levels');
   assert.equal(await page.locator('.lv:not([disabled])').count(), 10);
