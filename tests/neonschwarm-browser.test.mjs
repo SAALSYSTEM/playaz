@@ -166,7 +166,8 @@ test('Levelauswahl: freigeschaltete Level, Sterne, Bosslevel; Startausrüstung a
   await page.click('#btnLevels');
   await foto(page, 'levels');
   assert.equal(await page.locator('.lv:not([disabled])').count(), 10);
-  assert.equal(await page.locator('.lv.boss').count(), 6);
+  assert.equal(await page.locator('.lv.boss').count(), 18);
+  assert.equal(await page.locator('.sektor').count(), 9);
   assert.equal(await page.locator('.lv .pk').nth(1).textContent(), '3.400');
   await page.locator('.lv', { hasText: '8' }).first().click();
   const s = await S(page);
@@ -222,4 +223,33 @@ test('Handy-Größen: Menü und Levelauswahl ohne Abschneiden, Schiff im Bild', 
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+test('Sektor 4–9: neue Gegner, Minen, Laser und neue Bosse werden ohne Fehler gezeichnet', async () => {
+  const sterne = {}; for (let i = 1; i <= 89; i++) sterne[i] = 1;
+  for (const [lvl, name] of [[38, 'kryos'], [58, 'glut'], [78, 'kristall']]) {
+    const { ctx, page, errors } = await open({ save: { sterne, best: {}, rekord: 0, welle: 0, spiele: 3, musik: true, awards: [] }, query: '?schnell&seed=3' });
+    await page.evaluate((n) => window.__neon.starte('level', n), lvl);
+    await page.evaluate(() => { const st = window.__neon.st; st.gott = true; while (st.phase === 'wahl') window.__neon.E.waehle(st, 0); });
+    await page.locator('#wahl').evaluate((el) => { el.hidden = true; });
+    // ein paar Sekunden laufen lassen, Fähigkeiten auslösen
+    await page.evaluate(() => { const st = window.__neon.st; for (let i = 0; i < 60 * 9; i++) window.__neon.E.step(st, { x: 180, y: 590 }); for (const g of st.gegner) if (g.faehig !== undefined) g.faehig = 0.01; });
+    await page.waitForTimeout(700);
+    await foto(page, name);
+    const info = await page.evaluate(() => { const st = window.__neon.st; return { sektor: st.sektor, arten: [...new Set(st.gegner.map((g) => g.typ))], minen: st.minen.length, laser: st.gegner.some((g) => g.laser) }; });
+    assert.ok(info.arten.length > 0, JSON.stringify(info));
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  // Boss Sonnenschlund (Level 60)
+  const { ctx, page, errors } = await open({ save: { sterne, best: {}, rekord: 0, welle: 0, spiele: 3, musik: true, awards: [] }, query: '?schnell&seed=3' });
+  await page.evaluate(() => { window.__neon.starte('level', 60); const st = window.__neon.st; st.gott = true; while (st.phase === 'wahl') window.__neon.E.waehle(st, 0); st.welleNr = st.wellenGesamt - 2; st.gegner = []; });
+  await page.waitForFunction(() => window.__neon.st.phase === 'wahl');
+  await page.locator('#karten .karte').first().click();
+  await page.waitForFunction(() => window.__neon.st.boss && window.__neon.st.boss.rein <= 0, null, { timeout: 8000 });
+  await page.waitForTimeout(1500);
+  await foto(page, 'sonnenschlund');
+  assert.equal(await page.textContent('#bossName'), 'Sonnenschlund');
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

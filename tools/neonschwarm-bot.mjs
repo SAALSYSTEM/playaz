@@ -23,6 +23,16 @@ export function botEingabe(st, schwach = 0) {
           if (d2 < 32 * 32) gefahr += (1 - t) * 1000 / (1 + d2 / 60);
         }
       }
+      for (const m of st.minen) {
+        for (let t = 0; t <= 0.6; t += 0.1) {
+          const d2 = (m.x - x) ** 2 + (m.y + m.vy * t - y) ** 2;
+          if (d2 < 30 * 30) gefahr += 800 / (1 + d2 / 60);
+        }
+      }
+      for (const g of st.gegner) {
+        if (g.laser && g.laser.t > 0.5 && Math.abs(x - g.x) < 28) gefahr += 4000;
+        if (g.zustand === 'blink' && (g.zx - x) ** 2 + (g.zy - y) ** 2 < 60 * 60) gefahr += 300;
+      }
       for (const g of st.gegner) {
         if (g.zustand !== 'sturz') continue;
         for (let t = 0; t <= 0.6; t += 0.1) {

@@ -67,7 +67,7 @@
     { id: 'ausfahrt', name: 'Ausfahrt frei', prefix: 'ausfahrt.', haupt: ['ausfahrt.v1'],
       info: (g) => { const d = J(g['ausfahrt.v1']) || {}; const lv = Object.keys(d.best || {}).length; return { text: lv + ' von 50 Level · ' + Object.keys(d.tage || {}).length + ' Tagesrätsel', wert: lv * 100 + Object.keys(d.tage || {}).length }; } },
     { id: 'neonschwarm', name: 'Neonschwarm', prefix: 'neonschwarm.', haupt: ['neonschwarm.v1'],
-      info: (g) => { const d = J(g['neonschwarm.v1']) || {}; const s = d.sterne || {}; const st = Object.values(s).reduce((a, b) => a + (Number(b) || 0), 0), lv = Object.keys(s).length, r = Number(d.rekord) || 0; return { text: lv + ' von 30 Level · ' + st + ' ★ · Endlos ' + r.toLocaleString('de-DE'), wert: st * 1e7 + r }; } },
+      info: (g) => { const d = J(g['neonschwarm.v1']) || {}; const s = d.sterne || {}; const st = Object.values(s).reduce((a, b) => a + (Number(b) || 0), 0), lv = Object.keys(s).length, r = Number(d.rekord) || 0; return { text: lv + ' von 90 Level · ' + st + ' ★ · Endlos ' + r.toLocaleString('de-DE'), wert: st * 1e7 + r }; } },
     { id: 'kaperkurs', name: 'Kaperkurs', prefix: 'kaperkurs.', haupt: ['kaperkurs.v1'],
       info: (g) => { const d = J(g['kaperkurs.v1']) || {}; const r = Number(d.rekord) || 0, v = Number(d.versenkt) || 0, du = Number(d.dublonen) || 0; return { text: 'Rekord ' + r.toLocaleString('de-DE') + ' · ' + v + ' versenkt · ' + du.toLocaleString('de-DE') + ' Dublonen', wert: r * 1e4 + v + du }; } },
     { id: 'rotewelle', name: 'Rote Welle', prefix: 'rotewelle.', haupt: ['rotewelle.v1'],

@@ -27,8 +27,13 @@ const ZIEL = (() => {
 
 // ---------------------------------------------------------------- Bilder
 function bild(name) { const im = new Image(); im.decoding = 'async'; im.src = IMG + name + '.webp'; im.onload = () => { cache.clear(); }; return im; }
-const B = { schiff: bild('schiff'), boss: bild('boss'), weltraum: bild('weltraum'), cyan: bild('cyan'), magenta: bild('magenta'), green: bild('green'), red: bild('red') };
-const FARBE = { cyan: '#38e8ff', magenta: '#ff3fd2', green: '#9dff3a', red: '#ff3b3b' };
+const B = {};
+for (const n of ['schiff', 'boss', 'boss-frost', 'boss-sonne', 'boss-thron', 'weltraum', 'weltraum-eis', 'weltraum-glut', 'cyan', 'magenta', 'green', 'red',
+  'schild', 'teiler', 'teilchen', 'minen', 'mine', 'phantom', 'strahler', 'brut', 'brutling']) B[n] = bild(n);
+const BOSSBILD = { mutter: 'boss', frost: 'boss-frost', sonne: 'boss-sonne', thron: 'boss-thron' };
+const BOSSNAME = { mutter: 'Schwarmmutter', frost: 'Frostkoloss', sonne: 'Sonnenschlund', thron: 'Schwarmthron' };
+const KERNFARBE = { mutter: '255,120,240', frost: '120,220,255', sonne: '255,170,60', thron: '255,90,230' };
+const FARBE = { cyan: '#38e8ff', magenta: '#ff3fd2', green: '#9dff3a', red: '#ff3b3b', schild: '#5cc8ff', teiler: '#ff8a1f', teilchen: '#ff8a1f', minen: '#ffd21c', phantom: '#b57bff', strahler: '#ffe8a8', brut: '#ff4fb8', brutling: '#9dff3a' };
 const cache = new Map();
 // Leuchtende Kugeln und Schüsse einmal vorzeichnen (schneller als shadowBlur in jedem Bild)
 function glow(key, w, h, draw) {
@@ -256,7 +261,7 @@ function zeigeWahl(start = false) {
 
 function bossBanner() {
   const b = st.boss; if (!b) return;
-  const name = b.gross ? E.SEKTOREN[b.sektor].boss : 'Wächter';
+  const name = b.gross ? (modus === 'endlos' ? BOSSNAME[b.bild] : E.SEKTOREN[b.sektor].boss) : 'Wächter';
   banner(b.gross ? 'BOSS' : 'WÄCHTER', name);
   $('bossName').textContent = name;
   $('bossBalken').hidden = false;
@@ -294,8 +299,10 @@ function ende(geschafft) {
       if (lvl === 1) award('erster');
       if (stars === 3) award('kratzer');
       if (lvl % 10 === 5) award('waechter');
-      if (lvl === 10) award('sektor1'); if (lvl === 20) award('sektor2'); if (lvl === 30) award('sektor3');
-      if (sterneSumme() >= E.LEVELS * 3) award('sterne90');
+      const bossAward = { 10: 'sektor1', 20: 'sektor2', 30: 'sektor3', 40: 'frost', 60: 'sonne', 90: 'thron' }[lvl];
+      if (bossAward) award(bossAward);
+      if (st.schildeGebrochen >= 10) award('schilde');
+      if (sterneSumme() >= E.LEVELS * 3) award('alleSterne');
       text = st.treffer === 0 ? 'Kein einziger Treffer – perfekt!' : st.treffer === 1 ? 'Nur ein Treffer. Ohne Treffer gibt es 3 Sterne.' : `${st.treffer} Treffer eingesteckt. Weniger Treffer = mehr Sterne.`;
       text += neuRekord ? ' Neuer Bestwert für dieses Level!' : ` Dein Bestwert in Level ${lvl}: ${fmt(save.best[lvl])}.`;
       if (ZIEL && ZIEL.modus === 'level' && ZIEL.lvl === lvl) text += st.score > ZIEL.punkte ? ` Herausforderung (${fmt(ZIEL.punkte)}) geschlagen!` : ` Für die Herausforderung fehlen ${fmt(ZIEL.punkte - st.score + 1)} Punkte.`;
@@ -413,6 +420,17 @@ function ereignisse() {
         blitz = 0.5; blitzFarbe = '#ff9cf0'; wackeln(12); spiele('boss-explosion', 0.55, 1.35); spiele('treffer', 0.4, 0.8);
         novaKills = 0;
         break;
+      case 'schildTreffer': funken(e.x, e.y, '#7fdcff', 3, 80, 0.25); piep(1400, 900, 0.05, 0.02, 'sine'); break;
+      case 'schildBruch': funken(e.x, e.y, '#7fdcff', 22, 180, 0.6); ring(e.x, e.y, '#7fdcff', 40, 0.4, 3); schwebText(e.x, e.y - 18, 'SCHILD WEG', '#7fdcff'); piep(1800, 300, 0.25, 0.05, 'sawtooth'); break;
+      case 'teilen': ring(e.x, e.y, '#ff8a1f', 30, 0.3, 3); break;
+      case 'mine': piep(220, 160, 0.12, 0.03, 'triangle'); break;
+      case 'mineWeg': funken(e.x, e.y, '#ffd21c', 12, 150, 0.45); ring(e.x, e.y, '#ffd21c', 26, 0.3, 2); spiele('explosion', 0.18, 1.5, 0.04); break;
+      case 'blink': funken(e.x, e.y, '#b57bff', 10, 90, 0.4); piep(600, 1500, 0.18, 0.03, 'sine'); break;
+      case 'auftauchen': ring(e.x, e.y, '#b57bff', 40, 0.35, 3); break;
+      case 'laserLaden': piep(300, 1200, 1.0, 0.025, 'sawtooth'); break;
+      case 'laser': wackeln(3); piep(900, 200, 0.6, 0.05, 'square'); break;
+      case 'heilen': ring(e.x, e.y, '#9dff3a', 90, 0.5, 3); funken(e.x, e.y, '#9dff3a', 10, 120, 0.5); break;
+      case 'brut': funken(e.x, e.y, '#ff4fb8', 8, 90, 0.4); break;
       case 'bossAnflug': if (st.phase === 'kampf') bossBanner(); spiele('boss-anflug', 0.7); musikAn('boss'); break;
       case 'bossTot':
         for (let i = 0; i < 6; i++) setTimeout(() => { funken(e.x + (Math.random() - 0.5) * 160, e.y + (Math.random() - 0.5) * 80, i % 2 ? '#ff3fd2' : '#ff9a1f', 40, 260, 1); }, SCHNELL ? 0 : i * 120);
@@ -421,7 +439,7 @@ function ereignisse() {
         schwebText(e.x, e.y, '+' + fmt(e.pts), '#FFD21C', true);
         $('bossBalken').hidden = true;
         if (!e.gross) award('waechter');
-        if (modus === 'endlos' && e.gross) award(['sektor1', 'sektor2', 'sektor3'][st.sektor]);
+        if (modus === 'endlos' && e.gross) award(e.bild === 'mutter' ? ['sektor1', 'sektor2', 'sektor3'][Math.min(2, e.sektor)] : e.bild === 'thron' ? 'thron' : e.bild);
         break;
       case 'welle':
         musikAn('normal');
@@ -443,7 +461,7 @@ function ereignisse() {
 function zeichne(dt) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // Hintergrund: Weltraumbild scrollt langsam, darüber Sterne
-  const bg = B.weltraum;
+  const bg = B[st ? (E.SEKTOREN[st.sektor].bg === 'weltraum' ? 'weltraum' : 'weltraum-' + E.SEKTOREN[st.sektor].bg) : 'weltraum'];
   ctx.fillStyle = '#04050c'; ctx.fillRect(0, 0, cw, ch);
   if (bg.complete && bg.naturalWidth) {
     const s = Math.max(cw / bg.naturalWidth, 0.5), h = bg.naturalHeight * s;
@@ -471,21 +489,63 @@ function zeichne(dt) {
   // Boss
   const b = st.boss;
   if (b) {
-    const im = B.boss;
+    const im = B[BOSSBILD[b.bild] || 'boss'];
     const puls = 0.6 + 0.4 * Math.sin(st.t * 6);
-    const kx = b.x, ky = b.y - b.h * 0.12;
+    const kx = b.x, ky = b.y + b.kern * b.h, kf = KERNFARBE[b.bild] || KERNFARBE.mutter;
     ctx.globalCompositeOperation = 'lighter';
     const rg = ctx.createRadialGradient(kx, ky, 0, kx, ky, b.w * 0.32);
-    rg.addColorStop(0, `rgba(255,120,240,${0.55 * puls})`); rg.addColorStop(1, 'rgba(255,0,200,0)');
+    rg.addColorStop(0, `rgba(${kf},${0.55 * puls})`); rg.addColorStop(1, `rgba(${kf},0)`);
     ctx.fillStyle = rg; ctx.fillRect(kx - b.w * 0.4, ky - b.w * 0.4, b.w * 0.8, b.w * 0.8);
     ctx.globalCompositeOperation = 'source-over';
     if (im.complete && im.naturalWidth) ctx.drawImage(im, b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
     if (b.flash > 0 && im.complete) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(im, b.x - b.w / 2, b.y - b.h / 2, b.w, b.h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   }
 
+  // Laser der Strahler: erst Warnlinie, dann Strahl
+  for (const g of st.gegner) {
+    if (!g.laser) continue;
+    if (!g.laser.an) {
+      ctx.globalAlpha = 0.25 + 0.5 * (g.laser.t / 1.05) * (0.6 + 0.4 * Math.sin(st.t * 30));
+      ctx.strokeStyle = '#ff4a6a'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(g.x, g.y + 14); ctx.lineTo(g.x, E.H); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    } else {
+      const fade = Math.min(1, (1.75 - g.laser.t) / 0.15);
+      ctx.globalCompositeOperation = 'lighter';
+      const lg = ctx.createLinearGradient(g.x - 16, 0, g.x + 16, 0);
+      lg.addColorStop(0, 'rgba(255,200,80,0)'); lg.addColorStop(0.35, `rgba(255,210,120,${0.6 * fade})`); lg.addColorStop(0.5, `rgba(255,255,240,${fade})`); lg.addColorStop(0.65, `rgba(255,210,120,${0.6 * fade})`); lg.addColorStop(1, 'rgba(255,200,80,0)');
+      ctx.fillStyle = lg; ctx.fillRect(g.x - 16, g.y + 10, 32, E.H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  // Phantom: Schimmer am Ort, wo es gleich auftaucht
+  for (const g of st.gegner) {
+    if (g.zustand !== 'blink') continue;
+    const q = Math.min(1, g.t / 0.6);
+    ctx.globalAlpha = q * 0.7; ctx.strokeStyle = '#b57bff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(g.zx, g.zy, 22 - q * 8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // Minen
+  for (const m of st.minen) {
+    const im = B.mine, s = 20 * (1 + 0.08 * Math.sin(m.t * 9));
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(m.t * 9);
+    ctx.drawImage(SPR.funke('#ff5a3a'), m.x - 16, m.y - 16, 32, 32);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, m.x - s / 2, m.y - s / 2, s, s);
+    else { ctx.fillStyle = '#ffd21c'; ctx.beginPath(); ctx.arc(m.x, m.y, 8, 0, 7); ctx.fill(); }
+  }
+
   // Gegner
   for (const g of st.gegner) {
     if (g.zustand === 'warten') continue;
+    if (g.zustand === 'blink') {
+      // verblasst, bevor es springt
+      const im = B[g.typ], w = E.ALIENS[g.typ].w * 1.25, h = im.naturalWidth ? w * im.naturalHeight / im.naturalWidth : w;
+      ctx.globalAlpha = Math.max(0, 1 - g.t / 0.35);
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, g.x - w / 2, g.y - h / 2, w, h);
+      ctx.globalAlpha = 1;
+      continue;
+    }
     const A = E.ALIENS[g.typ], im = B[g.typ];
     const w = A.w * 1.25, h = im.naturalWidth ? w * im.naturalHeight / im.naturalWidth : w;
     const wob = g.zustand === 'form' ? Math.sin(st.t * 4 + g.id) * 0.08 : 0;
@@ -499,6 +559,16 @@ function zeichne(dt) {
     if (g.maxHp > 1 && g.hp < g.maxHp) {
       ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(g.x - 12, g.y + A.r + 4, 24, 3);
       ctx.fillStyle = FARBE[g.typ]; ctx.fillRect(g.x - 12, g.y + A.r + 4, 24 * g.hp / g.maxHp, 3);
+    }
+    if (g.schild > 0) {
+      // Energieschild: leuchtender Bogen vorne, Balken zeigt, wie viel er noch aushält
+      const q = g.schild / g.maxSchild;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.45 * q;
+      ctx.strokeStyle = '#7fdcff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(g.x, g.y + 2, A.r + 9, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(127,220,255,.25)'; ctx.fillRect(g.x - 12, g.y - A.r - 8, 24, 3);
+      ctx.fillStyle = '#7fdcff'; ctx.fillRect(g.x - 12, g.y - A.r - 8, 24 * q, 3);
     }
   }
 
