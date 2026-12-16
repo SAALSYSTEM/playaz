@@ -152,7 +152,7 @@ function openMenu() {
   if (ZIEL) {
     $('ziel').hidden = false;
     $('ziel').innerHTML = ZIEL.modus === 'level'
-      ? `Herausforderung: Schaffe in <b>Level ${ZIEL.lvl}</b> mehr als <b>${fmt(ZIEL.punkte)}</b> Punkte!<button type="button" id="btnZiel">Annehmen</button>`
+      ? `Herausforderung: Schaffe in <b>Level ${ZIEL.lvl}</b> mehr als <b>${fmt(ZIEL.punkte)}</b> Punkte!<small class="dein">${save.best[ZIEL.lvl] ? `Dein Bestwert dort: ${fmt(save.best[ZIEL.lvl])}` + (save.best[ZIEL.lvl] > ZIEL.punkte ? ' – geschafft ✓' : '') : 'Du hast dieses Level noch nicht geschafft.'}</small><button type="button" id="btnZiel">Annehmen</button>`
       : `Herausforderung: Knacke <b>${fmt(ZIEL.punkte)}</b> Punkte im Endlosmodus` + (ZIEL.welle ? ` – dein Gegner kam bis Welle <b>${ZIEL.welle}</b>.` : '!') + '<button type="button" id="btnZiel">Annehmen</button>';
     $('btnZiel').addEventListener('click', () => ZIEL.modus === 'level' ? starte('level', ZIEL.lvl) : starte('endlos'));
   }
@@ -172,8 +172,8 @@ function openLevels() {
       const n = s * 10 + i, stars = save.sterne[n] || 0;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + (i === 5 || i === 10 ? ' boss' : '') + (n === frei && !stars ? ' neu' : '');
       b.disabled = n > frei && !(ZIEL && ZIEL.modus === 'level' && ZIEL.lvl === n);
-      b.innerHTML = `${i === 10 ? '<span class="bt">👑</span>' : i === 5 ? '<span class="bt">👾</span>' : ''}<b>${n}</b><span class="st">${'★'.repeat(stars)}<i>${'★'.repeat(n > frei ? 0 : 3 - stars)}</i></span>`;
-      b.setAttribute('aria-label', `Level ${n}${b.disabled ? ', gesperrt' : stars ? `, ${stars} Sterne` : ''}`);
+      b.innerHTML = `${i === 10 ? '<span class="bt">👑</span>' : i === 5 ? '<span class="bt">👾</span>' : ''}<b>${n}</b><span class="st">${'★'.repeat(stars)}<i>${'★'.repeat(n > frei ? 0 : 3 - stars)}</i></span><span class="pk">${save.best[n] ? fmt(save.best[n]) : ''}</span>`;
+      b.setAttribute('aria-label', `Level ${n}${b.disabled ? ', gesperrt' : stars ? `, ${stars} Sterne, Bestwert ${fmt(save.best[n] || 0)} Punkte` : ''}`);
       b.addEventListener('click', () => starte('level', n));
       r.appendChild(b);
     }
@@ -297,7 +297,8 @@ function ende(geschafft) {
       if (lvl === 10) award('sektor1'); if (lvl === 20) award('sektor2'); if (lvl === 30) award('sektor3');
       if (sterneSumme() >= E.LEVELS * 3) award('sterne90');
       text = st.treffer === 0 ? 'Kein einziger Treffer – perfekt!' : st.treffer === 1 ? 'Nur ein Treffer. Ohne Treffer gibt es 3 Sterne.' : `${st.treffer} Treffer eingesteckt. Weniger Treffer = mehr Sterne.`;
-      if (neuRekord) text += ' Neuer Bestwert für dieses Level!';
+      text += neuRekord ? ' Neuer Bestwert für dieses Level!' : ` Dein Bestwert in Level ${lvl}: ${fmt(save.best[lvl])}.`;
+      if (ZIEL && ZIEL.modus === 'level' && ZIEL.lvl === lvl) text += st.score > ZIEL.punkte ? ` Herausforderung (${fmt(ZIEL.punkte)}) geschlagen!` : ` Für die Herausforderung fehlen ${fmt(ZIEL.punkte - st.score + 1)} Punkte.`;
     } else text = `Zerstört in Welle ${st.welleNr + 1} von ${st.wellenGesamt}. Tipp: Bleib unten und weiche seitlich aus – die Nova rettet dich, wenn es eng wird.`;
   } else {
     const w = st.welleNr + 1;

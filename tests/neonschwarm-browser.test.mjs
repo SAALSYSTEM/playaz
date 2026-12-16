@@ -167,6 +167,7 @@ test('Levelauswahl: freigeschaltete Level, Sterne, Bosslevel; Startausrüstung a
   await foto(page, 'levels');
   assert.equal(await page.locator('.lv:not([disabled])').count(), 10);
   assert.equal(await page.locator('.lv.boss').count(), 6);
+  assert.equal(await page.locator('.lv .pk').nth(1).textContent(), '3.400');
   await page.locator('.lv', { hasText: '8' }).first().click();
   const s = await S(page);
   assert.equal(s.phase, 'wahl');
@@ -202,6 +203,7 @@ test('Boss erscheint mit Balken; Nova-Knopf lädt und löst aus', async () => {
 test('Herausforderungs-Link zeigt Ziel und startet das Level', async () => {
   const { ctx, page, errors } = await open({ query: '?schnell&l=3&p=9999' });
   assert.match(await page.textContent('#ziel'), /Level 3.*9\.999/);
+  assert.match(await page.textContent('#ziel'), /noch nicht geschafft/);
   await page.click('#btnZiel');
   assert.equal(await page.evaluate(() => window.__neon.st.lvl), 3);
   assert.deepEqual(errors, []);

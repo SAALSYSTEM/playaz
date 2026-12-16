@@ -32,6 +32,7 @@ Fächerschuss (bis 5 Schüsse; Seitenschüsse treffen nur halb so hart), Schnell
 ## Kampagne und Endlos
 
 - 30 Level in 3 Sektoren (Orion-Rand, Nebel von Vex, Schwarmkern), 2–4 Wellen plus Wächter/Boss. Upgrades gelten nur im laufenden Level. Ab Level 8 Startausrüstung: je 7 Level ein Upgrade vor der ersten Welle.
+- Levelauswahl zeigt je Level Sterne und Bestwert; Herausforderung und Endedialog nennen den eigenen Bestwert im Level.
 - Sterne: 3 ohne Treffer, 2 mit einem, sonst 1. Bonus am Ende: 500 je Schildpunkt, 2.000 ohne Treffer. Das nächste Level ist frei, sobald das vorige geschafft ist.
 - Endlos: Wellen werden stetig schwerer (ab Welle 26 noch schneller und dichter), Rekord und beste Welle werden gespeichert. Das Menü zeigt Sterne, „Punkte Level“ (Summe der Level-Bestwerte) und „Rekord Endlos“.
 - 12 Auszeichnungen (Menü).

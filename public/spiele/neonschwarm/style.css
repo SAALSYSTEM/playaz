@@ -60,6 +60,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset
 .lv b{font-size:20px;line-height:1}
 .lv .st{font-size:11px;letter-spacing:1px;color:#ffd21c;min-height:13px}
 .lv .st i{font-style:normal;color:rgba(255,255,255,.25)}
+.lv .pk{font-size:10px;font-weight:600;color:#cfe8ff;line-height:1.1;min-height:11px;white-space:nowrap}
+.ziel .dein{display:block;font-size:13px;font-weight:600;color:#cfd6ff;margin-top:2px}
 .lv.boss{border-color:var(--sf);box-shadow:inset 0 0 12px color-mix(in srgb,var(--sf) 45%,transparent)}
 .lv .bt{position:absolute;top:2px;right:4px;font-size:11px}
 .lv:disabled{opacity:.38;cursor:default}
