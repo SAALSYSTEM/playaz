@@ -116,3 +116,18 @@ test('Spielstand: kaputte oder fremde Daten werden bereinigt', () => {
   assert.equal(E.freigeschaltet({ sterne: { 1: 1, 2: 2, 3: 1 } }), 4);
   assert.equal(E.freigeschaltet({ sterne: {} }), 1);
 });
+
+test('Der Schwarm wächst mit: mehr Upgrades = mehr Druck, spätere Wellen = mehr Panzerung, Seitenschüsse schwächer', () => {
+  const st = E.neu({ modus: 'endlos', seed: 5, gott: true });
+  assert.equal(st.druck, 1);
+  st.up.facher = 4; st.up.tempo = 3;
+  st.gegner = []; E.step(st, {}); E.waehle(st, 0);
+  assert.ok(st.druck > 1.6, 'Druck ' + st.druck);
+  assert.ok(st.panzer > 1);
+  st.p.feuer = 0; st.schuesse = []; st.up.facher = 4; st.up.plasma = 0;
+  E.step(st, {});
+  const dmg = st.schuesse.filter((s) => s.art !== 'd').map((s) => s.dmg).sort();
+  assert.deepEqual(dmg, [0.5, 0.5, 0.5, 0.5, 1]);
+  const l1 = E.neu({ lvl: 1, seed: 1 }), l25 = E.neu({ lvl: 26, seed: 1 });
+  assert.ok(Math.max(...l25.gegner.map((g) => g.maxHp)) > Math.max(...l1.gegner.map((g) => g.maxHp)));
+});

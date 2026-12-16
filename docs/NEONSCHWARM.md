@@ -25,7 +25,9 @@ Galaga-Prinzip mit modernem Aufbau: Alien-Formationen fliegen in Bögen ein, ein
 
 ## Upgrades
 
-Fächerschuss (bis 5 Schüsse), Schnellfeuer (5 Stufen, je −16 % Abstand), Plasma (+35 % Schaden je Stufe), Durchschlag (2), Drohne (2 Begleiter), Raketen (3, zielsuchend), Schild +1 (3), Reparatur (nur mit Schaden; bei 1 Schild immer im Angebot), Nova-Lader (2). Ist alles voll: Sternenstaub (+1.000).
+Fächerschuss (bis 5 Schüsse; Seitenschüsse treffen nur halb so hart), Schnellfeuer (5 Stufen, je −13 % Abstand), Plasma (+35 % Schaden je Stufe), Durchschlag (2), Drohne (2 Begleiter), Raketen (3, zielsuchend), Schild +1 (3), Reparatur (nur mit Schaden; bei 1 Schild immer im Angebot), Nova-Lader (2). Ist alles voll: Sternenstaub (+1.000).
+
+**Der Schwarm wächst mit (seit 16.12.2026):** Jedes Upgrade (außer Reparatur/Sternenstaub) macht Sturzflüge, Schüsse und Bossfeuer 9 % häufiger, Bosse bekommen 6 % mehr Energie. Gegner sind gepanzert: Kampagne × (1 + Level-Stufe + 0,15 je Welle im Level), Endlos × (1 + 0,09 je Welle). Ab mittlerer Stufe schießen gelegentlich auch Libellen und Stachler. Vorher wurde das Spiel mit vielen Upgrades zu leicht (Feedback: „nur noch Feuerschüsse, keine Herausforderung“).
 
 ## Kampagne und Endlos
 
@@ -44,6 +46,8 @@ Fächerschuss (bis 5 Schüsse), Schnellfeuer (5 Stufen, je −16 % Abstand), Pla
 | `public/spiele/neonschwarm/game.js` | Leinwand (Neon-Glow über vorgezeichnete Sprites, additive Funken, Ringe, Wackeln), Steuerung, Ton, Spielstand, Teilen |
 | `tools/neonschwarm-bot.mjs` | Prüf-Pilot (zielt und weicht aus), `node tools/neonschwarm-bot.mjs` zeigt alle 30 Level |
 | `tools/neonschwarm-assets.py` | ChatGPT-Originale aus `design/neonschwarm/` → WebP, Kachel, Teilen-Vorschau |
+
+Kein Zoomen auf dem iPhone: Nova löst schon beim Aufsetzen aus, Doppeltipp und Zwei-Finger-Gesten werden abgefangen.
 
 Die Regeln sind deterministisch (gleicher Startwert + gleiche Eingaben = gleiches Spiel). Eine geprüfte Tagesrangliste („Tagesschwarm“) ließe sich wie bei Plumpsglas später ergänzen, ohne die Regeln umzubauen.
 
