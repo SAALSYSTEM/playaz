@@ -64,14 +64,13 @@ Für den zweiten Befehl müssen Playwright und Chromium installiert sein. Playwr
 
 Der Simulationstest prüft alle 24 Lösungen einschließlich Wiederholung, ungültige Wege, Ringe, Blasen, Restzüge und abweichende Züge. Der Browsertest deckt neun Bildschirmgrößen von 320 × 568 bis 1920 × 1080 ab, simuliert Touch einschließlich Abbruch, prüft Tonumschaltung, Speicher und Tastatur und zieht alle 24 Lösungen über die sichtbaren Tipps mit der Maus. Die automatisierten Tests decken keine echten iOS-Geräte oder die produktive Cloudflare-Auslieferung ab.
 
-## Offene Integration ins Portal
+## Startseite seit 20.12.2026
 
-Das Spiel ist direkt über die Spieladresse erreichbar, sobald der Cloudflare-Build veröffentlicht wurde. Im Katalog fehlt die Kachel, weil die bisherigen Projektdateien unverändert bleiben sollten. Diese Schritte erst bei einem separaten Auftrag zur Portal-Integration umsetzen.
+In `public/index.html` steht die Kachel als erstes Listenelement unter `#neu`. Sie nutzt das Spielmotiv `public/bilder/riffbande.webp` (720 × 720, aus den SVG-Figuren und der Wortmarke des Spiels). Die Kategorien sind `raetsel` und `kinder`. Die vorhandene Suche und „Alle Spiele“ übernehmen das Element automatisch.
 
-1. Den aktuellen Katalog und die Startseite prüfen. Eine Kachel für `/spiele/riffbande` mit eigener Vorschaugrafik ergänzen. Kurztextvorschlag – „Verbinde Meerestiere, schließe Ringe und knacke die Blasen in 24 Riffen.“
-2. Die bestehende Behandlung von `playsaal.zuletzt`, Sitemap, Vorschaubild und Suchfiltern mit einem aktuellen Spiel abgleichen.
-3. Für den Spielstand-Umzug das Präfix `riffbande` in der Liste `SPIELE` in `public/assets/umzug.js` berücksichtigen. Für Konto-Synchronisierung die aktuelle Anleitung in `docs/KONTEN.md` prüfen.
-4. Den Weg von der Kachel zum Spiel, den Rückweg und einen echten Touch-Durchlauf in Safari testen.
+`data-neuab="2026-12-20"` sorgt für die Datumsreihenfolge, auch wenn der geladene Katalog noch keinen Eintrag für Riffbande enthält. Die 30-Tage-Regel in `public/assets/katalog.js` setzt einen Datenbankeintrag mit `games.added_on` voraus. Bei der nächsten Katalogpflege dieses Datum für den Slug `riffbande` verwenden. Der Kachel-Commit ändert weder Datenbank noch Katalogskript oder Spielstände.
+
+Für eine spätere Erweiterung um „Weiter spielen“, Umzug und Konto-Synchronisierung die bestehende Behandlung von `playsaal.zuletzt`, die Liste `SPIELE` in `public/assets/umzug.js` und `docs/KONTEN.md` prüfen.
 
 Tagesaufgaben, Ranglisten, Eisfelder, Bomben und Spezialtiere sind mögliche Erweiterungen und gehören nicht zu dieser Version.
 
