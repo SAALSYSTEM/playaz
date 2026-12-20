@@ -24,6 +24,7 @@
     meld('');
     if (name === 'spieltests') startTests(); else stopTests();
     if (name === 'uebersicht' || name === 'spiele') statistik();
+    if (name === 'spiele') blitzStatistik();
     if (name === 'katalog') katalogLaden();
     if (name === 'fehler') fehlerLaden();
   }
@@ -140,6 +141,29 @@
   $('st-refresh')?.addEventListener('click',loadTests);
   $('st-raw')?.addEventListener('change',()=>tests.forEach(renderTest));
   document.addEventListener('visibilitychange',startTests);
+
+  // Blitzduell hat keinen befristeten Test. Die Summen sind unabhängig vom Supabase-Zeitraum.
+  async function blitzStatistik() {
+    const box=$('duellZahlen'), button=$('duellNeu');
+    if (!box || button.disabled || $('inhalt').hidden) return;
+    button.disabled=true;
+    box.textContent='Wird geladen …';
+    try {
+      const r=await fetch('/api/blitzduell/stats',{cache:'no-store',signal:AbortSignal.timeout(9000)});
+      if(!r.ok)throw Error();
+      const d=await r.json();
+      if(![d.rooms,d.joined,d.started,d.completed,d.draws,d.rematches].every(gueltig))throw Error();
+      leeren(box);
+      for(const [label,value] of [['Räume',d.rooms],['Zu zweit besetzt',d.joined],['Gestartete Partien',d.started],
+        ['Abgeschlossen',d.completed],['Unentschieden',d.draws],['Revanchen',d.rematches],['Abschlussquote',quote(d.completed,d.started)]]){
+        const el=mk('div',null,'zahl');
+        el.append(mk('b',typeof value==='number'?zahl(value):value),mk('span',label));
+        box.append(el);
+      }
+    } catch {box.textContent='Blitzduell-Zahlen aktuell nicht verfügbar.'}
+    finally {button.disabled=false}
+  }
+  $('duellNeu')?.addEventListener('click',blitzStatistik);
 
   async function statistik() {
     const r = await rpc('admin_statistik', { p_tage: tage });

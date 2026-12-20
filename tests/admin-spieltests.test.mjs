@@ -27,6 +27,7 @@ test('Admin · Spieltests, Rollen, Ausfall und mobile Darstellung',async()=>{
       }
       if(path.startsWith('/api/')){
         count++;
+        if(path==='/api/blitzduell/stats')return route.fulfill({json:{rooms:10,joined:8,started:12,completed:9,rematches:4,draws:2}});
         if(broken&&path.includes('kritzel'))return route.fulfill({status:503,body:'offline'});
         return route.fulfill({json:path.includes('kritzel')?kritzel:kopf});
       }
@@ -57,7 +58,8 @@ test('Admin · Spieltests, Rollen, Ausfall und mobile Darstellung',async()=>{
     assert.equal(await p.isVisible('#st-kritzel .st-value'),false);
     broken=false;kritzel.views=5001;await p.click('#st-refresh');
     await p.getByText('Ziel erreicht').waitFor();
-    await p.click('[data-tab="spiele"]');await p.waitForSelector('#spieleTab th');
+    await p.click('[data-tab="spiele"]');await p.waitForSelector('#spieleTab th');await p.waitForSelector('#duellZahlen .zahl');
+    assert.match(await p.innerText('#duellZahlen'),/75 %/);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 });

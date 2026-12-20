@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blitzduell – Live zu zweit im Browser spielen | PlaySaal</title>
+<meta name="description" content="Fordere einen Freund zum Blitzduell heraus. Fünf kurze Minispiele in Echtzeit auf zwei Geräten. Per Link oder Raumcode, kostenlos und ohne Anmeldung.">
+<link rel="canonical" href="https://playsaal.com/spiele/blitzduell">
+<meta name="theme-color" content="#090d1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blitzduell – Wer von euch ist schneller?">
+<meta property="og:description" content="Du gegen mich. Fünf Minispiele. Öffne den Link und wir spielen live.">
+<meta property="og:url" content="https://playsaal.com/spiele/blitzduell">
+<meta property="og:image" content="https://playsaal.com/bilder/blitzduell-share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/blitzduell/spiel.css">
+<link rel="icon" href="/favicon.ico">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Blitzduell","url":"https://playsaal.com/spiele/blitzduell","image":"https://playsaal.com/bilder/blitzduell-share.jpg","gamePlatform":"Webbrowser","isAccessibleForFree":true,"playMode":"MultiPlayer","numberOfPlayers":{"@type":"QuantitativeValue","value":2},"inLanguage":"de","description":"Zwei Spieler treten live in fünf Minispielen zu Reaktion, Gedächtnis, Geschwindigkeit, Konzentration und Zeitgefühl gegeneinander an.","publisher":{"@type":"Organization","name":"PlaySaal","url":"https://playsaal.com/"}}
+</script>
+</head><body>
+<header><a href="/">‹ Play<span>Saal</span></a><div><button id="sound" aria-pressed="false">Ton aus</button><button id="exit" hidden>Verlassen</button></div></header>
+<main>
+<section id="game">
+<div id="home">
+<div class="hero"><img src="/bilder/blitzduell.webp" alt="Zwei Rivalen in Türkis und Rot" width="720" height="720" fetchpriority="high"><h1>Blitz<span>duell</span></h1></div>
+<p class="label">1 gegen 1 &nbsp; / &nbsp; Live</p>
+<h2 id="title">Fünf Runden. Wer gewinnt?</h2>
+<p id="lead">Spielt gleichzeitig auf zwei Geräten.</p>
+<form id="form">
+<label for="nick">Dein Spitzname <small>freiwillig</small></label>
+<input id="nick" autocomplete="off" placeholder="z. B. Turbo" maxlength="14">
+<div id="codeBox" hidden><label for="code">Raumcode</label><input id="code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 Ziffern" autocomplete="off"></div>
+<button class="primary" type="submit" id="start" disabled>Duell erstellen →</button>
+<button type="button" id="switch">Mit Code beitreten</button>
+</form>
+<small>Gratis · Ohne Konto · Ca. 2 Minuten</small>
+</div>
+<div id="room" hidden>
+<div class="topline"><span id="status" role="status">Verbinde …</span><span id="roomcode"></span></div>
+<div id="score"></div>
+<div id="arena"></div>
+</div>
+</section>
+<article id="rules"><h2>So spielt ihr Blitzduell</h2>
+<p>Eine Person erstellt einen Raum und verschickt den Link oder den sechsstelligen Raumcode. Öffnet die Einladung auf einem zweiten Gerät. Sobald ihr beide bereit seid, startet der gemeinsame Countdown.</p>
+<ol><li><b>Reaktion</b> – Erst bei Grün tippen. Ein Fehlstart verliert gegen jeden gültigen Treffer.</li>
+<li><b>Gedächtnis</b> – Merke dir sechs Felder. Wer die längere Folge richtig wiederholt, gewinnt. Bei zwei vollständigen Folgen zählt die Zeit.</li>
+<li><b>Tempo</b> – Triff in zehn Sekunden möglichst viele leuchtende Ziele.</li>
+<li><b>Adlerauge</b> – Finde das abweichende Zeichen. Du hast einen Versuch.</li>
+<li><b>Zeitgefühl</b> – Stoppe möglichst genau nach fünf Sekunden.</li></ol>
+<p>Ein Rundensieg gibt einen Punkt. Bei Gleichstand bekommt niemand einen Punkt. Bei Zeitvergleichen gelten bis zu 20 Millisekunden Unterschied als Gleichstand. Die Partie kann unentschieden enden. Für eine Revanche müssen beide zustimmen.</p>
+<details><summary>Was passiert bei Verbindungsproblemen?</summary><p>Bleibt im gleichen Tab und haltet ihn während der Partie offen. Der Browser versucht automatisch, euren Platz wieder zu verbinden. Die Runden laufen weiter. Nach rund 45 Sekunden ohne Verbindung oder nach 20 Minuten endet der Raum. Verzögerungen im Netz können das Ergebnis beeinflussen.</p></details>
+<p>Lieber zeitversetzt spielen? Probiere <a href="/spiele/kopfgleich">KOPFGLEICH</a> oder <a href="/spiele/blindgekritzelt">Blind gekritzelt</a>.</p></article>
+</main><footer><a href="/">Alle Spiele</a> · <a href="/datenschutz#blitzduell">Datenschutz</a> · <a href="/impressum">Impressum</a></footer>
+<div id="notice" role="alert" hidden></div>
+<script type="module" src="/assets/blitzduell/spiel.mjs"></script>
+</body></html>

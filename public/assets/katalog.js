@@ -83,6 +83,7 @@
     const liste = document.createElement('div'); liste.className = 'kat-chips'; liste.setAttribute('role', 'group');
     const eintraege = [['alle', 'Alle']];
     if (window.PlaySaal && window.PlaySaal.user()) eintraege.push(['fav', '♥ Favoriten']);
+    if (registry.has('blitzduell') && !kats.some(k => k.slug === 'live-duelle')) eintraege.push(['live-duelle', 'Live-Duelle']);
     kats.forEach((k) => eintraege.push([k.slug, k.name]));
     eintraege.forEach(([slug, name]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.kat = slug; b.setAttribute('aria-pressed', String(auswahl === slug));
