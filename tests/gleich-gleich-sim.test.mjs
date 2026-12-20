@@ -6,8 +6,8 @@ import * as E from '../public/spiele/gleich-gleich/engine.js';
 
 const IMG = new URL('../public/spiele/gleich-gleich/img/', import.meta.url).pathname;
 
-test('21 Level in 7 Welten, jedes Motiv hat ein Bild, Namen eindeutig je Welt', () => {
-  assert.equal(E.WELTEN.length, 7); assert.equal(E.LEVELS.length, 21);
+test('60 Level in 20 Welten, jedes Motiv hat ein Bild, Namen eindeutig je Welt', () => {
+  assert.equal(E.WELTEN.length, 20); assert.equal(E.LEVELS.length, 60);
   for (const w of E.WELTEN) {
     assert.equal(new Set(w.motive.map((m) => m[0])).size, w.motive.length);
     assert.equal(new Set(w.motive.map((m) => m[1])).size, w.motive.length, w.name + ': gleiche Namen');
@@ -72,7 +72,7 @@ test('Allein: jede Partie endet, gutes Gedächtnis bekommt 3 Sterne, Sterne nie 
 
 test('Fiete nutzt nur, was er gesehen hat (verdeckte Motive tauschen ändert seinen Zug nicht)', () => {
   for (let k = 0; k < 300; k++) {
-    const nr = 1 + (k % 21), s = E.neu(nr, 'fiete', 500 + k), r = E.rng(k);
+    const nr = 1 + (k % E.LEVELS.length), s = E.neu(nr, 'fiete', 500 + k), r = E.rng(k);
     // ein paar zufällige Züge, damit Fiete etwas gesehen hat
     for (let z = 0; z < 4 && !s.ende; z++) {
       const zu = E.verdeckt(s); E.aufdecken(s, zu[Math.floor(r() * zu.length)], r);
@@ -113,7 +113,7 @@ function partieFiete(nr, seed, kindMerk) {
 }
 
 test('Gegen Fiete: Partien enden, ein Kind mit mittlerem Gedächtnis gewinnt meistens, Fiete aber auch mal', () => {
-  for (const welt of [0, 3, 6]) {
+  for (const welt of [0, 3, 6, 7, 11, 19]) {
     const lv = E.LEVELS.filter((l) => l.welt === welt).at(-1);
     let kindGewinnt = 0, fieteGewinnt = 0;
     for (let k = 0; k < 400; k++) {
@@ -138,8 +138,58 @@ test('Raster: Karten passen ins Brett, keine leere Reihe', () => {
 
 test('Spielstand: Unsinn wird verworfen, Freischalten der Reihe nach', () => {
   assert.deepEqual(E.ladeStand('kaputt{'), { v: 1, best: {}, modus: 'allein', voice: true });
-  const d = E.ladeStand(JSON.stringify({ best: { 1: 3, 2: 9, 3: 2, x: 1, 40: 2 }, modus: 'hack', voice: false }));
+  const d = E.ladeStand(JSON.stringify({ best: { 1: 3, 2: 9, 3: 2, x: 1, 61: 2 }, modus: 'hack', voice: false }));
   assert.deepEqual(d.best, { 1: 3, 3: 2 }); assert.equal(d.modus, 'allein'); assert.equal(d.voice, false);
   assert.equal(E.offenBis({}), 1); assert.equal(E.offenBis({ 1: 1, 2: 3 }), 3);
-  const alle = Object.fromEntries(E.LEVELS.map((l) => [l.nr, 1])); assert.equal(E.offenBis(alle), 21);
+  const alle = Object.fromEntries(E.LEVELS.map((l) => [l.nr, 1])); assert.equal(E.offenBis(alle), 60);
+});
+
+test('Neue Welten haben drei unterscheidbare Runden und zeigen zusammen alle zwölf Motive', () => {
+  for (const w of E.WELTEN.slice(7)) {
+    assert.equal(w.motive.length, 12);
+    const lv = E.LEVELS.filter(l => E.WELTEN[l.welt] === w);
+    assert.deepEqual(lv.map(l => l.paare), [6, 8, 8]);
+    assert.ok(lv.every(l => l.merken > 0 && l.merken <= .5));
+    for (let seed = 1; seed <= 30; seed++) {
+      const sets = lv.map(l => new Set(E.neu(l.nr, 'allein', seed + l.nr).karten.map(k => k.m)));
+      assert.equal(new Set(sets.flatMap(s => [...s])).size, 12);
+      assert.ok([...sets[2]].filter(m => !sets[1].has(m)).length >= 3);
+    }
+  }
+});
+
+test('Altstand mit 21 Leveln öffnet Level 22, neue Sticker erst mit kompletter Welt', () => {
+  const alt = { v: 1, best: Object.fromEntries(E.LEVELS.slice(0, 21).map(l => [l.nr, 2])), modus: 'fiete', voice: false };
+  const save = E.ladeStand(JSON.stringify(alt));
+  assert.deepEqual(save, alt);
+  assert.equal(E.offenBis(save.best), 22);
+  assert.equal(E.WELTEN.filter((_, i) => E.sticker(save.best, i)).length, 7);
+  save.best[22] = save.best[23] = 3;
+  assert.equal(E.sticker(save.best, 7), false);
+  save.best[24] = 1;
+  assert.equal(E.sticker(save.best, 7), true);
+  assert.equal(E.sticker(save.best, 8), false);
+});
+
+test('Alle sieben Lernspiele sind vollständig, lösbar und ohne Sterne', async () => {
+  const { LERNEN } = await import('../public/spiele/gleich-gleich/lernen.js');
+  assert.equal(Object.keys(LERNEN).length, 7);
+  for (const [id, u] of Object.entries(LERNEN)) {
+    assert.ok(existsSync(IMG + u.icon + '.webp'));
+    const s = E.uebung(id, u.paare, 17);
+    assert.ok(s.karten.length <= 16);
+    for (const { front } of s.karten) {
+      assert.ok(front.name);
+      if (front.bild) assert.ok(existsSync(IMG + front.bild + '.webp'));
+    }
+    E.aufdecken(s, 0);
+    assert.equal(E.aufdecken(s, s.karten.findIndex(k => k.m !== s.karten[0].m)), 'daneben');
+    E.zudecken(s);
+    for (const [m] of u.paare.entries()) {
+      const [a, b] = s.karten.flatMap((k, i) => k.m === m ? [i] : []);
+      assert.equal(E.aufdecken(s, a), 'erste');
+      assert.equal(E.aufdecken(s, b), 'paar');
+    }
+    assert.equal(s.ende, true); assert.equal(E.sterne(s), 0);
+  }
 });

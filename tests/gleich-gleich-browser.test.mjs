@@ -141,7 +141,7 @@ test('Levelauswahl: gesperrt bis zum vorherigen Level, kaputter Spielstand stör
   await page.click('#btnLevels');
   assert.equal(await page.locator('.lvbtn[data-level="3"]').isDisabled(), false);
   assert.equal(await page.locator('.lvbtn[data-level="4"]').isDisabled(), true);
-  assert.match(await page.textContent('#sternSumme'), /^5 von 63/);
+  assert.match(await page.textContent('#sternSumme'), /^5 von 180/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -162,4 +162,46 @@ test('16 Karten passen ohne Scrollen auf kleine und große Geräte, Karten groß
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+test('Alter Spielstand, Album, Weltabschluss und Level 60', async () => {
+  const best = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [i + 1, 2]));
+  const { ctx, page, errors } = await open({ save: { v: 1, best } });
+  assert.equal(await page.textContent('#anzahl'), '7/20');
+  await page.click('#btnAlbum');
+  assert.equal(await page.locator('#auswahl .gewonnen').count(), 7);
+  await page.click('#extrasBack');
+  await page.click('#btnPlay');
+  for (let i = 22; i <= 24; i++) {
+    assert.equal((await S(page)).level, i);
+    await spieleRunde(page);
+    if (i < 24) await page.click('#btnWeiter');
+  }
+  assert.match(await page.textContent('#endeText'), /Sticker für Winterzauber/);
+  await page.click('#btnZumMenu');
+  assert.equal(await page.textContent('#anzahl'), '8/20');
+  await page.evaluate(() => window.__gleich.start(60));
+  await spieleRunde(page);
+  await page.click('#btnWeiter');
+  assert.equal(await page.locator('.lvbtn').count(), 60);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Lernspiele im Menü funktionieren ohne Fortschrittsänderung', async () => {
+  const { ctx, page, errors } = await open({ save: { modus: 'fiete', best: { 1: 2 } } });
+  await page.click('#btnLernen');
+  const spiele = page.locator('[data-lernen]');
+  assert.equal(await spiele.count(), 7);
+  for (let i = 0; i < 7; i++) {
+    await spiele.nth(i).click();
+    await spieleRunde(page);
+    assert.ok(await page.locator('#endeSterne').isHidden());
+    await page.click('#btnWeiter');
+  }
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('gleichgleich.v1')));
+  assert.deepEqual(save.best, { 1: 2 });
+  assert.equal(save.modus, 'fiete');
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

@@ -20,6 +20,32 @@ BILDER = ROOT / 'public' / 'bilder'
 
 # id -> (Quelle relativ zu public/spiele, Ausschnitt (x, y, w, h) oder None)
 MOTIVE = {
+    # Welten 8–20. Die übrigen gg-*.webp sind fertige, separat gezeichnete Karten.
+    'gg-bommelmuetze_rot': ('schneemann-werkstatt/img/bommelmuetze_rot.webp', None),
+    'gg-ringelschal_rot': ('schneemann-werkstatt/img/ringelschal_rot.webp', None),
+    'gg-eisbaer_bommelmuetze': ('schneemann-werkstatt/img/eisbaer_bommelmuetze.webp', None),
+    'gg-schneeschaufel_rot': ('schneemann-werkstatt/img/schneeschaufel_rot.webp', None),
+    'gg-eule_schal': ('schneemann-werkstatt/img/eule_schal.webp', None),
+    'gg-zylinder': ('schneemann-werkstatt/img/zylinder.webp', None),
+    'gg-ohrenschuetzer_rosa': ('schneemann-werkstatt/img/ohrenschuetzer_rosa.webp', None),
+    'gg-reisigbesen': ('schneemann-werkstatt/img/reisigbesen.webp', None),
+    'gg-kakao': ('kruemel/img/kakao.webp', None),
+    'gg-faeustling': ('kruemel/img/faeustling.webp', None),
+    'gg-eiszapfen': ('kruemel/img/eiszapfen.webp', None),
+    'gg-igel-0': ('kruemel/img/igel-0.webp', None),
+    'gg-kaefer-0': ('kruemel/img/kaefer-0.webp', None),
+    'gg-glibber': ('glibber/img/glibber.webp', None),
+    'gg-blume': ('glibber/img/blume.webp', None),
+    'gg-pilz': ('glibber/img/pilz.webp', None),
+    'gg-stein': ('glibber/img/stein.webp', None),
+    'gg-busch': ('glibber/img/busch.webp', None),
+    'gg-baum': ('glibber/img/baum.webp', None),
+    'gg-haus': ('glibber/img/haus.webp', None),
+    'gg-wolke': ('glibber/img/wolke.webp', None),
+    'gg-kristall': ('glibber/img/kristall.webp', None),
+    'gg-pinguin': ('fischhafen/img/pinguin.webp', None),
+    'gg-fisch': ('fischhafen/img/fisch.webp', None),
+    'gg-muenze': ('fischhafen/img/muenze.webp', None),
     # Bauernhof
     'kueken': ('ab-in-den-stall/img/tier-kueken.webp', None),
     'ferkel': ('ab-in-den-stall/img/tier-ferkel.webp', None),

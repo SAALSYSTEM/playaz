@@ -1,5 +1,6 @@
 // Gleich, gleich! – Oberfläche: Menü, Levelauswahl, Kartenbrett, Fiete-Züge, Vorlesen, Ton, Speichern.
-import * as E from './engine.js';
+import * as E from './engine.js?v=2';
+import { LERNEN } from './lernen.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'gleichgleich.v1', MUTE = 'gleichgleich.muted';
@@ -71,7 +72,7 @@ async function setVoice(on, ansage = true) {
 let toastTimer = 0;
 function toast(t, ms = 2600) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms); }
 function info(t) { $('info').textContent = t; }
-function zeige(id) { for (const s of ['menu', 'levels', 'spiel']) $(s).hidden = s !== id; $('btnMenu').hidden = id !== 'spiel'; }
+function zeige(id) { for (const s of ['menu', 'levels', 'spiel', 'extras']) $(s).hidden = s !== id; $('btnMenu').hidden = id !== 'spiel'; }
 function weltFarbe(wi) { const f = E.WELTEN[wi].farbe; document.documentElement.style.setProperty('--bg1', f[0]); document.documentElement.style.setProperty('--bg2', f[1]); }
 const sternText = (n) => '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>';
 const summeSterne = () => Object.values(save.best).reduce((a, b) => a + b, 0);
@@ -87,6 +88,7 @@ function openMenu() {
   stopp(); zeige('menu'); weltFarbe(E.LEVELS[naechstesLevel() - 1].welt);
   const n = naechstesLevel(), fertig = Object.keys(save.best).length === E.LEVELS.length;
   $('btnPlay').textContent = fertig ? 'Nochmal spielen' : n === 1 ? "Los geht's!" : 'Weiter mit Level ' + n;
+  $('anzahl').textContent = E.WELTEN.filter((_, i) => E.sticker(save.best, i)).length + '/' + E.WELTEN.length;
   kontoHinweis('kontoBoxMenu');
 }
 function openLevels() {
@@ -120,19 +122,83 @@ const nameDran = () => (s.modus === 'fiete' ? (s.dran === 0 ? 'Du bist' : 'Fiete
 
 function stopp() { runde++; busy = false; synth?.cancel(); }
 
-function start(nr) {
+// Album wird aus best abgeleitet, damit auch alte Spielstände sofort Sticker haben.
+function extras(album) {
+  stopp(); zeige('extras');
+  const box = $('auswahl');
+  box.replaceChildren(); box.classList.toggle('album', album);
+  $('extraTitel').textContent = album ? 'Album · ' + $('anzahl').textContent : 'Lernspiele';
+  $('hilfe').textContent = album ? 'Schaffe alle drei Level einer Welt für ihren Sticker.' : 'Übe allein, ohne Sterne und ohne Zeitdruck.';
+  function kachel(id, titel, aktion) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<img loading="lazy" src="${IMG}${id}.webp" alt=""><span>${titel}</span>`;
+    b.addEventListener('click', () => { audio(); SFX.klick(); aktion(); });
+    box.appendChild(b);
+    return b;
+  }
+  if (album) E.WELTEN.forEach((w, wi) => {
+    const frei = E.sticker(save.best, wi);
+    const lv = E.LEVELS.filter(l => l.welt === wi);
+    const ziel = lv.find(l => !save.best[l.nr]) || lv[0];
+    const b = kachel(w.motive[0][0], w.name, () => {
+      if (ziel.nr <= naechstesLevel()) start(ziel.nr);
+      else { const t = 'Spiele zuerst Level ' + naechstesLevel() + '.'; toast(t); speak(t); }
+    });
+    b.className = frei ? 'gewonnen' : 'gesperrt';
+    const label = frei ? 'Nochmal spielen' : 'Level ' + lv[0].nr + '–' + lv.at(-1).nr;
+    b.insertAdjacentHTML('beforeend', '<small>' + label + '</small>');
+    b.setAttribute('aria-label', w.name + (frei ? ', Sticker gewonnen. ' : ', Sticker fehlt. ') + label);
+  });
+  else for (const [id, u] of Object.entries(LERNEN)) {
+    const b = kachel(u.icon, u.titel, () => start(0, id));
+    b.dataset.lernen = id;
+  }
+  box.scrollTop = 0;
+}
+$('btnAlbum').onclick = () => extras(true);
+$('btnLernen').onclick = () => extras(false);
+$('extrasBack').onclick = openMenu;
+
+function vorderseite(k) {
+  const f = k.front || { bild: k.m };
+  if (f.zahl) return `<span class="ziffer">${f.zahl}</span>`;
+  if (f.menge) return '<span class="aepfel">' + `<img src="${IMG}gg-apfel.webp" alt="">`.repeat(f.menge) + '</span>';
+  if (f.laut) return `<span class="laut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>${f.laut}</span>`;
+  return `<img src="${IMG}${f.bild}.webp" class="${f.schatten ? 'schatten' : ''}" alt="" draggable="false">`;
+}
+const kartenName = k => k.front?.name ?? E.NAMEN[k.m];
+
+function vorschau() {
+  const meine = runde;
+  busy = true;
+  s.karten.forEach((k, i) => { k.offen = true; zeichne(i); });
+  leiste();
+  setTimeout(() => {
+    if (meine !== runde) return;
+    s.karten.forEach((k, i) => { k.offen = false; zeichne(i); });
+    busy = false; leiste(); info('Finde die gleichen Bilder!');
+  }, T(4500));
+}
+
+function start(nr, uebung = null) {
   stopp();
   const seed = Q.has('seed') ? Number(Q.get('seed')) + nr : (Math.random() * 2 ** 32) >>> 0;
   if (Q.has('seed')) { merkR = E.rng(seed ^ 0x5bd1e995); fieteR = E.rng(seed ^ 0x27d4eb2d); }
-  s = E.neu(nr, save.modus, seed);
-  const lv = E.LEVELS[nr - 1], w = E.WELTEN[lv.welt];
-  weltFarbe(lv.welt); zeige('spiel');
+  const u = LERNEN[uebung];
+  s = u ? E.uebung(uebung, u.paare, seed) : E.neu(nr, save.modus, seed);
+  const wi = u ? 1 : E.LEVELS[nr - 1].welt;
+  weltFarbe(wi); zeige('spiel');
   $('spiel').className = 'screen spiel ' + s.modus;
-  $('weltName').textContent = w.name; $('levelName').textContent = 'Level ' + nr;
+  $('weltName').textContent = u ? u.titel : E.WELTEN[wi].name; $('levelName').textContent = u ? 'Übung' : 'Level ' + nr;
   if (s.modus === 'fiete') { $('ava0').textContent = '🧒'; $('wer0').textContent = 'Du'; ava('ava1', 'fiete'); $('wer1').textContent = 'Fiete'; }
   else if (s.modus === 'zwei') { $('ava0').textContent = '🧒'; $('wer0').textContent = 'Spieler 1'; $('ava1').textContent = '🧒'; $('wer1').textContent = 'Spieler 2'; }
   else { $('ava0').textContent = '🧒'; $('wer0').textContent = 'Paare'; }
   baueKarten(); leiste();
+  if (u) {
+    info(u.ziel); speak(u.ziel);
+    if (uebung === 'merken') vorschau();
+    return;
+  }
   info(s.modus === 'allein' ? 'Dreh zwei Karten um!' : nameDran() + ' dran!');
   speak(s.modus === 'allein' ? 'Finde die gleichen Bilder!' : s.modus === 'fiete' ? 'Du fängst an. Finde die gleichen Bilder!' : 'Spieler 1 fängt an.');
 }
@@ -141,7 +207,7 @@ function baueKarten() {
   const box = $('karten'); box.innerHTML = '';
   s.karten.forEach((k, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'karte'; b.dataset.i = i;
-    b.innerHTML = `<span class="innen"><span class="rueck"></span><span class="vorn"><img src="${IMG}${k.m}.webp" alt="" draggable="false"></span></span>`;
+    b.innerHTML = `<span class="innen"><span class="rueck"></span><span class="vorn">${vorderseite(k)}</span></span>`;
     b.setAttribute('aria-label', 'Verdeckte Karte ' + (i + 1));
     b.addEventListener('click', () => tippe(i));
     box.appendChild(b);
@@ -163,7 +229,7 @@ function zeichne(i) {
   b.classList.toggle('offen', k.offen || k.weg >= 0);
   b.classList.toggle('weg', k.weg >= 0); b.classList.toggle('w1', k.weg === 1);
   b.disabled = k.weg >= 0;
-  b.setAttribute('aria-label', k.weg >= 0 ? E.NAMEN[k.m] + ', gefunden' : k.offen ? E.NAMEN[k.m] : 'Verdeckte Karte ' + (i + 1));
+  b.setAttribute('aria-label', k.weg >= 0 ? kartenName(k) + ', gefunden' : k.offen ? kartenName(k) : 'Verdeckte Karte ' + (i + 1));
 }
 function leiste() {
   const allein = s.modus === 'allein';
@@ -188,14 +254,14 @@ async function zug(i) {
   const meine = runde, wer = s.dran;
   const erg = E.aufdecken(s, i, merkR); if (!erg) return;
   SFX.flip(); zeichne(i);
-  const name = E.NAMEN[s.karten[i].m];
-  if (erg === 'erste') { speak(name); info(name + '! Und wo ist das zweite?'); leiste(); return; }
+  const name = kartenName(s.karten[i]);
+  if (erg === 'erste') { speak(name); info(s.uebung ? name + ' · Was passt?' : name + '! Und wo ist das zweite?'); leiste(); return; }
   busy = true; leiste();
   if (erg === 'paar') {
     const [a, b] = s.karten.map((k, j) => (k.m === s.karten[i].m ? j : -1)).filter((j) => j >= 0);
     for (const j of [a, b]) { zeichne(j); const el = $('karten').children[j]; el.classList.remove('paar'); void el.offsetWidth; el.classList.add('paar'); }
-    SFX.paar(); speak(name + '. Gleich, gleich!');
-    info(s.modus === 'fiete' && wer === 1 ? 'Fiete hat ein Paar: ' + name + '!' : s.modus === 'zwei' ? `Paar für Spieler ${wer + 1}: ${name}!` : 'Gleich, gleich! ' + name + '!');
+    SFX.paar(); speak(name + (s.uebung ? '. Das passt!' : '. Gleich, gleich!'));
+    info(s.uebung ? 'Das passt!' : s.modus === 'fiete' && wer === 1 ? 'Fiete hat ein Paar: ' + name + '!' : s.modus === 'zwei' ? `Paar für Spieler ${wer + 1}: ${name}!` : 'Gleich, gleich! ' + name + '!');
     leiste();
     await wait(T(900)); if (meine !== runde) return;
     busy = false;
@@ -207,12 +273,12 @@ async function zug(i) {
   }
   // daneben
   speak(name, true); SFX.daneben();
-  info('Oh, nicht gleich. ' + (s.modus === 'allein' ? 'Merk sie dir!' : ''));
+  info(s.uebung ? 'Probier es noch einmal!' : 'Oh, nicht gleich. ' + (s.modus === 'allein' ? 'Merk sie dir!' : ''));
   await wait(T(1400)); if (meine !== runde) return;
   const offen = s.auf.slice(); E.zudecken(s); offen.forEach(zeichne);
   busy = false; leiste();
   if (s.modus !== 'allein') { info(nameDran() + ' dran!'); speak(nameDran() + ' dran.'); }
-  else info('Dreh zwei Karten um!');
+  else info(s.uebung ? LERNEN[s.uebung].ziel : 'Dreh zwei Karten um!');
   if (fieteModus() && s.dran === 1) fieteZug();
 }
 
@@ -230,11 +296,13 @@ async function fieteZug() {
 
 // ---------------------------------------------------------------- Ende
 async function fertig() {
+  const meine = runde;
   const st = E.sterne(s), nr = s.level, lv = E.LEVELS[nr - 1];
+  const hatteSticker = lv && E.sticker(save.best, lv.welt);
   if (st > (save.best[nr] || 0)) { save.best[nr] = st; persist(); }
   let titel = 'Geschafft!', text = '', bild = 'fiete-jubel', sag = '';
   if (s.modus === 'allein') {
-    text = `Alle ${lv.paare} Paare in ${s.zuege} Versuchen gefunden.`;
+    text = `Alle ${s.karten.length / 2} Paare in ${s.zuege} Versuchen gefunden.`;
     sag = st === 3 ? 'Super! Drei Sterne!' : 'Geschafft! Alle Paare gefunden.';
   } else if (s.modus === 'fiete') {
     if (s.paare[0] > s.paare[1]) { titel = 'Du gewinnst!'; sag = 'Juhu, du hast gewonnen!'; bild = 'fiete'; }
@@ -245,20 +313,29 @@ async function fertig() {
     titel = s.paare[0] > s.paare[1] ? 'Spieler 1 gewinnt!' : s.paare[1] > s.paare[0] ? 'Spieler 2 gewinnt!' : 'Unentschieden!';
     text = `Spieler 1: ${s.paare[0]} · Spieler 2: ${s.paare[1]} Paare`; sag = titel;
   }
+  const gewonnen = lv && !hatteSticker && E.sticker(save.best, lv.welt);
+  $('endeBild').classList.toggle('sticker', !!gewonnen);
+  if (gewonnen) {
+    const welt = E.WELTEN[lv.welt];
+    bild = welt.motive[0][0];
+    text += ' Neuer Sticker für ' + welt.name + '!';
+    sag += ' Du hast einen neuen Sticker!';
+  }
+  if (s.uebung) sag = 'Prima! Alle Paare gefunden!';
   $('endeTitel').textContent = titel; $('endeText').textContent = text;
   $('endeBild').src = IMG + bild + '.webp';
-  $('endeSterne').hidden = s.modus === 'zwei';
+  $('endeSterne').hidden = !!s.uebung || s.modus === 'zwei';
   $('endeSterne').innerHTML = [0, 1, 2].map((k) => (k < st ? '<span>★</span>' : '<span><i>★</i></span>')).join('');
   const letztes = nr >= E.LEVELS.length;
-  $('btnWeiter').textContent = letztes ? 'Zur Levelauswahl' : 'Weiter zu Level ' + (nr + 1);
-  kontoHinweis('kontoBox');
+  $('btnWeiter').textContent = s.uebung ? 'Zu den Lernspielen' : letztes ? 'Zur Levelauswahl' : 'Weiter zu Level ' + (nr + 1);
+  if (s.uebung) $('kontoBox').hidden = true; else kontoHinweis('kontoBox');
   SFX.sieg(); speak(sag);
   info(titel); leiste();
-  await wait(T(500));
+  await wait(T(500)); if (meine !== runde) return;
   const d = $('ende'); if (!d.open) d.showModal();
 }
-$('btnWeiter').addEventListener('click', () => { SFX.klick(); $('ende').close(); if (s.level >= E.LEVELS.length) openLevels(); else start(s.level + 1); });
-$('btnNochmal').addEventListener('click', () => { SFX.klick(); $('ende').close(); start(s.level); });
+$('btnWeiter').addEventListener('click', () => { SFX.klick(); $('ende').close(); if (s.uebung) extras(false); else if (s.level >= E.LEVELS.length) openLevels(); else start(s.level + 1); });
+$('btnNochmal').addEventListener('click', () => { SFX.klick(); $('ende').close(); start(s.level, s.uebung); });
 $('btnZumMenu').addEventListener('click', () => { SFX.klick(); $('ende').close(); openMenu(); });
 $('ende').addEventListener('cancel', (e) => { e.preventDefault(); $('ende').close(); openMenu(); });
 
@@ -266,7 +343,7 @@ $('ende').addEventListener('cancel', (e) => { e.preventDefault(); $('ende').clos
 function kontoHinweis(id) {
   const P = window.PlaySaal, n = Object.keys(save.best).length;
   let zeigen = false;
-  try { zeigen = !!(P && P.hostOk && !P.user() && n >= 2 && (id === 'kontoBoxMenu' || [2, 5, 10, 15, 21].includes(n))); } catch { zeigen = false; }
+  try { zeigen = !!(P && P.hostOk && !P.user() && n >= 2 && (id === 'kontoBoxMenu' || [2, 5, 10, 15, 21, 30, 45, 60].includes(n))); } catch { zeigen = false; }
   $(id).hidden = !zeigen;
 }
 function kontoAnlegen() { try { window.PlaySaal && window.PlaySaal.anmelden({}); } catch { /* Konten nicht verfügbar */ } }

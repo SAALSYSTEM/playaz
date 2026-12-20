@@ -121,3 +121,34 @@ dialog .konto{margin:0 auto 10px;text-align:left}
   .karte .innen{transition:none}.karte.paar .innen,.karte.wackel .innen,.hero img,.sterne span{animation:none}
 }
 @media (min-width:700px) and (min-height:700px){.logo{font-size:28px}.info{font-size:19px}}
+
+/* Album und freie Lernspiele */
+.menu{justify-content:safe center}
+.menu>*{flex-shrink:0}
+.wege{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
+.wege button,#btnLernen{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;font-size:clamp(16px,4.6vw,19px)}
+.wege img,#btnLernen img{width:29px;height:29px;object-fit:contain}
+#btnLernen small,#anzahl{font-weight:500;font-size:14px;color:#51483b}
+#hilfe{margin:5px 0 14px;text-align:center;font-size:17px}
+#auswahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;overflow-y:auto;gap:12px;padding:5px 4px 16px}
+#auswahl.album{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#auswahl button{border:3px solid white;padding:9px 2px;border-radius:20px;box-shadow:0 3px 0 #11121a22;font-weight:600;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:6px;font-size:17px;background:#fffaf0;overflow-wrap:anywhere}
+#auswahl img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 3px 1px #11121a26)}
+#auswahl.album button{font-size:clamp(12px,3.3vw,16px);background:#ffffffa8;justify-content:flex-start}
+#auswahl.album img{width:85%;max-width:94px;aspect-ratio:1;height:auto}
+#auswahl.album .gewonnen{background:linear-gradient(145deg,#fff8c9,#ffce54);border-color:#fff;position:relative}
+.gewonnen::after{content:"★";position:absolute;right:4px;top:3px;color:#fff;text-shadow:0 1px 3px #8f5100;font-size:22px}
+#auswahl .gesperrt img{opacity:.22;filter:brightness(.15)}
+#auswahl button span{max-width:100%}
+#auswahl button small{font-weight:500;font-size:12px}
+#endeBild.sticker{background:linear-gradient(145deg,#fff5bc,#ffcb37);border:4px solid white;border-radius:50%;box-shadow:0 0 0 3px #edac1c;padding:9px}
+.karte .schatten{filter:brightness(0)}
+.vorn .ziffer{font-size:calc(var(--w)*.7);font-weight:700;color:#304e9e}
+.vorn .aepfel{width:90%;display:grid;grid-template-columns:repeat(2,1fr);justify-items:center;align-content:center}
+.vorn .aepfel img{height:calc(var(--w)*.34);width:100%;object-fit:contain}
+.vorn .aepfel img:last-child:nth-child(odd){grid-column:1/-1}
+.laut{display:grid;gap:4px;font-size:calc(var(--w)*.18);font-weight:600}
+.laut svg{width:55%;margin:auto}
+@media(max-height:700px){.hero img{width:min(135px,21vh)}.menu{gap:9px}.gross{min-height:51px}.mittel{min-height:46px}}
+@media(max-width:385px){.logo{font-size:19px}.tool{width:38px;height:40px}.head{padding-left:46px;gap:3px}.tools{gap:4px}.seite{padding:4px;gap:2px}.ava{height:30px;width:30px}.mitte small{font-size:11px}.info{font-size:15px}.modus b{font-size:15px}.levelkopf b{font-size:17px}}
+@media(max-width:350px){.logo{font-size:17px}.seite .wer{display:none}.wege img{width:22px}.wege button{gap:3px}.modi{gap:4px}.modus{padding:5px 1px}.modus b{font-size:14px}.modus small{font-size:11px}#auswahl.album{grid-template-columns:repeat(2,minmax(0,1fr))}}

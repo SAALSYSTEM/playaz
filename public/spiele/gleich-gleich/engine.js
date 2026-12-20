@@ -23,6 +23,60 @@ export const WELTEN = [
   { id: 'feen', name: 'Feenwelt', farbe: ['#ffe4f3', '#d9b8f0'], motive: [
     ['einhorn', 'Einhorn'], ['fee', 'Fee'], ['elf', 'Elf'], ['schmetterling', 'Schmetterling'],
     ['regenbogen', 'Regenbogen'], ['stern', 'Stern'], ['zauberstab', 'Zauberstab'], ['schloss', 'Wolkenschloss']] },
+  // Reihenfolge je Welt: sechs Einstiegsmotive, drei Ergänzungen, drei Motive fürs Finale.
+  { id: 'winter', name: 'Winterzauber', farbe: ['#e1faff', '#97c6f7'], motive: [
+    ['gg-schneemann', 'Schneemann'], ['gg-bommelmuetze_rot', 'Bommelmütze'], ['gg-ringelschal_rot', 'Schal'],
+    ['gg-eisbaer_bommelmuetze', 'Eisbär'], ['gg-schneeschaufel_rot', 'Schneeschaufel'], ['gg-kakao', 'Kakao'],
+    ['gg-eule_schal', 'Eule'], ['gg-eiszapfen', 'Eiszapfen'], ['gg-reisigbesen', 'Besen'],
+    ['gg-zylinder', 'Zylinder'], ['gg-ohrenschuetzer_rosa', 'Ohrenschützer'], ['gg-faeustling', 'Fausthandschuh']] },
+  { id: 'hafen', name: 'Fischhafen', farbe: ['#d3faff', '#70c8e9'], motive: [
+    ['gg-pinguin', 'Pinguin'], ['gg-fisch', 'Fisch'], ['gg-muenze', 'Münze'], ['gg-kescher', 'Kescher'],
+    ['gg-kutter', 'Fischkutter'], ['gg-leuchtturm', 'Leuchtturm'], ['gg-moewe', 'Möwe'], ['gg-hummer', 'Hummer'],
+    ['gg-poller', 'Poller'], ['gg-pose', 'Angelschwimmer'], ['gg-ring', 'Rettungsring'], ['gg-anker', 'Anker']] },
+  { id: 'garten', name: 'Krümels Garten', farbe: ['#f5ffbd', '#8fdb90'], motive: [
+    ['gg-schnecke', 'Schnecke'], ['gg-igel-0', 'Igel'], ['gg-kaefer-0', 'Käfer'], ['gg-kanne', 'Gießkanne'],
+    ['gg-sonnenblume', 'Sonnenblume'], ['gg-stiefel', 'Gummistiefel'], ['gg-maulwurf', 'Maulwurf'], ['gg-harke', 'Harke'],
+    ['gg-moehre', 'Möhre'], ['gg-kaninchen', 'Kaninchen'], ['gg-karre', 'Schubkarre'], ['gg-blume', 'Blume']] },
+  { id: 'bahn', name: 'Eisenbahn', farbe: ['#d7f0ff', '#97c1e9'], motive: [
+    ['gg-lok', 'Dampflok'], ['gg-bahnhof', 'Bahnhof'], ['gg-signal', 'Signal'], ['gg-koffer', 'Koffer'],
+    ['gg-pfeife', 'Pfeife'], ['gg-tunnel', 'Tunnel'], ['gg-muetze', 'Schaffnermütze'], ['gg-ticket', 'Fahrkarte'],
+    ['gg-glocke', 'Glocke'], ['gg-wagen', 'Waggon'], ['gg-gleis', 'Gleis'], ['gg-schranke', 'Schranke']] },
+  { id: 'bau', name: 'Baustelle', farbe: ['#fff2bb', '#ffbc68'], motive: [
+    ['gg-bagger', 'Bagger'], ['gg-turmkran', 'Turmkran'], ['gg-helm', 'Bauhelm'], ['gg-hammer', 'Hammer'],
+    ['gg-karre', 'Schubkarre'], ['gg-kegel', 'Verkehrskegel'], ['gg-mischer', 'Betonmischer'], ['gg-kipplaster', 'Kipplaster'],
+    ['gg-autokran', 'Autokran'], ['gg-lader', 'Radlader'], ['gg-raupe', 'Planierraupe'], ['gg-walze', 'Straßenwalze']] },
+  { id: 'meer', name: 'Unterwasserwelt', farbe: ['#b2ffef', '#78b6ff'], motive: [
+    ['gg-hai', 'Hai'], ['gg-krake', 'Krake'], ['gg-seepferd', 'Seepferdchen'], ['gg-qualle', 'Qualle'],
+    ['gg-schildkroete', 'Schildkröte'], ['gg-seestern', 'Seestern'], ['gg-krabbe', 'Krabbe'], ['gg-clownfisch', 'Clownfisch'],
+    ['gg-muschel', 'Muschel'], ['gg-wal', 'Wal'], ['gg-delfin', 'Delfin'], ['gg-rochen', 'Rochen']] },
+  { id: 'all', name: 'Weltraum', farbe: ['#e0e0ff', '#9386ed'], motive: [
+    ['gg-rakete', 'Rakete'], ['gg-astronaut', 'Astronaut'], ['gg-saturn', 'Saturn'], ['gg-ufo', 'Ufo'],
+    ['gg-alien', 'Außerirdischer'], ['gg-sonne', 'Sonne'], ['gg-satellit', 'Satellit'], ['gg-teleskop', 'Teleskop'],
+    ['gg-schnuppe', 'Sternschnuppe'], ['gg-sichel', 'Mond'], ['gg-erde', 'Erde'], ['gg-asteroid', 'Asteroid']] },
+  { id: 'piraten', name: 'Pirateninsel', farbe: ['#fff2be', '#60d4cc'], motive: [
+    ['gg-schatz', 'Schatztruhe'], ['gg-papagei', 'Papagei'], ['gg-schiff', 'Piratenschiff'], ['gg-anker', 'Anker'],
+    ['gg-pirat', 'Pirat'], ['gg-karte', 'Schatzkarte'], ['gg-fernrohr', 'Fernrohr'], ['gg-insel', 'Insel'],
+    ['gg-hut', 'Piratenhut'], ['gg-steuerrad', 'Steuerrad'], ['gg-kompass', 'Kompass'], ['gg-fass', 'Fass']] },
+  { id: 'einsatz', name: 'Einsatzfahrzeuge', farbe: ['#e7f6ff', '#91bffa'], motive: [
+    ['gg-polizei', 'Polizeiauto'], ['gg-heli', 'Hubschrauber'], ['gg-rettungshund', 'Rettungshund'], ['gg-loescher', 'Feuerlöscher'],
+    ['gg-ring', 'Rettungsring'], ['gg-funk', 'Funkgerät'], ['gg-blaulicht', 'Blaulicht'], ['gg-motorrad', 'Polizeimotorrad'],
+    ['gg-rettungsboot', 'Rettungsboot'], ['gg-krankenwagen', 'Krankenwagen'], ['gg-loeschwagen', 'Feuerwehrauto'], ['gg-abschlepper', 'Abschleppwagen']] },
+  { id: 'obst', name: 'Obstgarten', farbe: ['#fff8b6', '#ffac99'], motive: [
+    ['gg-erdbeere', 'Erdbeere'], ['gg-banane', 'Banane'], ['gg-kirschen', 'Kirschen'], ['gg-birne', 'Birne'],
+    ['gg-trauben', 'Weintrauben'], ['gg-ananas', 'Ananas'], ['gg-kiwi', 'Kiwi'], ['gg-melone', 'Wassermelone'],
+    ['gg-pflaume', 'Pflaume'], ['gg-apfel', 'Apfel'], ['gg-orange', 'Orange'], ['gg-pfirsich', 'Pfirsich']] },
+  { id: 'ritter', name: 'Ritterburg', farbe: ['#f1e7ff', '#b69fe6'], motive: [
+    ['gg-ritter', 'Ritter'], ['gg-drache', 'Drache'], ['gg-schild', 'Schild'], ['gg-krone', 'Krone'],
+    ['gg-burg', 'Burg'], ['gg-ross', 'Pferd'], ['gg-fahne', 'Fahne'], ['gg-turm', 'Turm'],
+    ['gg-kelch', 'Kelch'], ['gg-prinzessin', 'Prinzessin'], ['gg-koenig', 'König'], ['gg-visier', 'Ritterhelm']] },
+  { id: 'glibber', name: 'Glibberland', farbe: ['#eaffba', '#7fe1ae'], motive: [
+    ['gg-glibber', 'Glibber'], ['gg-kristall', 'Kristall'], ['gg-wolke', 'Wolke'], ['gg-pilz', 'Pilz'],
+    ['gg-blume', 'Blume'], ['gg-haus', 'Haus'], ['gg-stein', 'Stein'], ['gg-sonne', 'Sonne'],
+    ['gg-ziegel', 'Ziegelstein'], ['gg-busch', 'Busch'], ['gg-baum', 'Apfelbaum'], ['blatt', 'Blatt']] },
+  { id: 'party', name: 'PlaySaal-Party', farbe: ['#fff5b9', '#ff9fc6'], motive: [
+    ['fuchs', 'Fuchs'], ['maus', 'Maus'], ['hexe', 'Hexe'], ['dino', 'Dino'], ['gg-pinguin', 'Pinguin'], ['einhorn', 'Einhorn'],
+    ['gg-glibber', 'Glibber'], ['gg-schneemann', 'Schneemann'], ['feuerwehrmann', 'Feuerwehrmann'],
+    ['fee', 'Fee'], ['gg-ritter', 'Ritter'], ['gg-pirat', 'Pirat']] },
 ];
 
 // Paare je Level (3 Level pro Welt). Fietes Gedächtnis: Wahrscheinlichkeit, sich eine aufgedeckte Karte zu merken.
@@ -30,7 +84,7 @@ const PAARE = [[3, 4, 6], [4, 6, 6], [4, 6, 8], [6, 6, 8], [6, 8, 8], [6, 8, 8],
 const MERKEN = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5];
 
 export const LEVELS = [];
-WELTEN.forEach((w, wi) => PAARE[wi].forEach((p, k) => LEVELS.push({ nr: LEVELS.length + 1, welt: wi, stufe: k + 1, paare: Math.min(p, w.motive.length), merken: MERKEN[wi] })));
+WELTEN.forEach((w, wi) => (PAARE[wi] ?? [6, 8, 8]).forEach((p, k) => LEVELS.push({ nr: LEVELS.length + 1, welt: wi, stufe: k + 1, paare: Math.min(p, w.motive.length), merken: MERKEN[wi] ?? 0.45 })));
 
 export const MODI = ['allein', 'fiete', 'zwei'];
 export const NAMEN = Object.fromEntries(WELTEN.flatMap((w) => w.motive));
@@ -47,8 +101,30 @@ export function neu(levelNr, modus = 'allein', seed = Date.now()) {
   const lv = LEVELS[levelNr - 1]; if (!lv) throw new Error('Level fehlt: ' + levelNr);
   if (!MODI.includes(modus)) modus = 'allein';
   const r = rng(seed);
-  const motive = mischen(WELTEN[lv.welt].motive.map((m) => m[0]), r).slice(0, lv.paare);
+  const ids = WELTEN[lv.welt].motive.map(([id]) => id);
+  let motive;
+  // Die ursprünglichen Level behalten auch die Reihenfolge der Zufallsaufrufe.
+  if (lv.nr <= 21) motive = mischen(ids, r).slice(0, lv.paare);
+  else if (lv.stufe === 1) motive = ids.slice(0, 6);
+  else if (lv.stufe === 2) motive = [...mischen(ids.slice(0, 6), r).slice(0, 5), ...ids.slice(6, 9)];
+  else if (WELTEN[lv.welt].id === 'bau') motive = [ids[0], ids[1], ...ids.slice(6)];
+  else motive = [ids[0], ...mischen(ids.slice(1, 9), r).slice(0, 4), ...ids.slice(9)];
   const karten = mischen(motive.flatMap((m) => [m, m]), r).map((m) => ({ m, offen: false, weg: -1 }));
+  return rundenStart(levelNr, modus, karten, seed);
+}
+
+// Übungskarten teilen die Paar-ID m, können aber unterschiedliche Vorderseiten haben.
+export function uebung(id, paare, seed = Date.now()) {
+  const karten = mischen(paare.flatMap((paar, m) => paar.map(front => ({ m, front, offen: false, weg: -1 }))), rng(seed));
+  return { ...rundenStart(0, 'allein', karten, seed), uebung: id };
+}
+
+export function sticker(best, wi) {
+  const level = LEVELS.filter(l => l.welt === wi);
+  return level.length > 0 && level.every(l => best[l.nr] >= 1);
+}
+
+function rundenStart(levelNr, modus, karten, seed) {
   return { level: levelNr, modus, karten, dran: 0, auf: [], paare: [0, 0], fehl: [0, 0], zuege: 0, gedaechtnis: {}, ende: false, seed: seed >>> 0 };
 }
 
@@ -102,7 +178,7 @@ export function fieteWahl(s, r = Math.random) {
 
 // Sterne: allein nach Fehlversuchen, gegen Fiete nach Ergebnis. Zu zweit gibt es keine Sterne.
 export function sterne(s) {
-  if (!s.ende) return 0;
+  if (!s.ende || s.uebung) return 0;
   if (s.modus === 'allein') { const p = LEVELS[s.level - 1].paare, f = s.fehl[0]; return f <= p ? 3 : f <= 2 * p ? 2 : 1; }
   if (s.modus === 'fiete') return s.paare[0] > s.paare[1] ? 3 : s.paare[0] === s.paare[1] ? 2 : 1;
   return 0;
