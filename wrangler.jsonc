@@ -4,13 +4,13 @@
   "name": "playaz",
   "main": "./src/worker.js",
   "compatibility_date": "2026-10-09",
-  "durable_objects": { "bindings": [{ "name": "KOPF", "class_name": "KopfSpiel" }] },
-  "migrations": [{ "tag": "kopf-v1", "new_sqlite_classes": ["KopfSpiel"] }],
+  "durable_objects": { "bindings": [{ "name": "KOPF", "class_name": "KopfSpiel" }, { "name": "KRITZEL", "class_name": "KritzelSpiel" }] },
+  "migrations": [{ "tag": "kopf-v1", "new_sqlite_classes": ["KopfSpiel"] }, { "tag": "kritzel-v1", "new_sqlite_classes": ["KritzelSpiel"] }],
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    "run_worker_first": ["/spiele/kopfgleich", "/api/kopfgleich/*", "/spiele/blocksaal", "/og/blocksaal/*", "/spiele/sprungsebi", "/spiele/geisterschloss", "/spiele/dino-leiterhelden", "/spiele/turmschicht", "/og/sprungsebi/*", "/og/kristallrausch/*"]
+    "run_worker_first": ["/spiele/blindgekritzelt", "/api/kritzel/*", "/spiele/kopfgleich", "/api/kopfgleich/*", "/spiele/blocksaal", "/og/blocksaal/*", "/spiele/sprungsebi", "/spiele/geisterschloss", "/spiele/dino-leiterhelden", "/spiele/turmschicht", "/og/sprungsebi/*", "/og/kristallrausch/*"]
   },
   // Ausdrücklich an: Sobald "routes" (z. B. Custom Domain playsaal.com) eingetragen werden,
   // würde Wrangler workers.dev sonst automatisch abschalten – und damit den Spielstand-Umzug unmöglich machen.
