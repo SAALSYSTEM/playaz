@@ -1,5 +1,8 @@
 import {renderPreview,renderSebiPreview,renderKristallPreview} from './vorschau.js';
 
+import {kopfgleich} from './kopfgleich.js';
+export {KopfSpiel} from './kopfgleich.js';
+
 const BASE='/spiele/blocksaal';
 const SEBI='/spiele/sprungsebi';
 function lines(raw){return raw!==null&&/^(0|[1-9]\d{0,3})$/.test(raw)?Number(raw):null;}
@@ -10,6 +13,7 @@ function replaceMeta(html,key,value){
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==='/spiele/kopfgleich'||url.pathname.startsWith('/api/kopfgleich/'))return kopfgleich(request,env,url,replaceMeta);
     if(url.pathname==='/og/kristallrausch/start.png'){
       const image=renderKristallPreview();
       return new Response(image,{headers:{
