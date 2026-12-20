@@ -22,10 +22,124 @@
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
     document.querySelectorAll('[data-bereich]').forEach((s) => { s.hidden = s.dataset.bereich !== name; });
     meld('');
+    if (name === 'spieltests') startTests(); else stopTests();
     if (name === 'uebersicht' || name === 'spiele') statistik();
     if (name === 'katalog') katalogLaden();
     if (name === 'fehler') fehlerLaden();
   }
+
+  // Getrennte Laufzeiten und Maßeinheiten. Die Admin-Zeitraumfilter gelten nur für Supabase.
+  const tests = !$('st-grid') ? [] : [
+    { el:'st-kopf', slug:'kopfgleich', api:'kopfgleich', name:'KOPFGLEICH', unit:'Bestätigte Erstbesuche', key:'newcomers', start:1797785712576, goal:1000, days:30 },
+    { el:'st-kritzel', slug:'blindgekritzelt', api:'kritzel', name:'Blind gekritzelt', unit:'Aktive Aufrufe', key:'views', start:1797787722648, goal:5000, days:60 }
+  ];
+  const tagMs = 86400000;
+  const berlin = new Intl.DateTimeFormat('de-DE', { timeZone:'Europe/Berlin', dateStyle:'short', timeStyle:'short' });
+  const dez = n => n.toLocaleString('de-DE',{maximumFractionDigits:2});
+  const quote = (n,total) => total ? dez(100*n/total)+' %' : '–';
+  const gueltig = n => Number.isSafeInteger(n) && n>=0;
+  let lauf=0, timer;
+  function aktiv(){
+    return tests.length>0 && !$('inhalt').hidden && !$('st-grid').parentElement.hidden && !document.hidden;
+  }
+  function stopTests(){
+    ++lauf;
+    clearInterval(timer);
+    if(tests.length)$('st-refresh').disabled=false;
+  }
+  function renderTest(t){
+    const box=$(t.el), d=t.data, kopf=t.key==='newcomers';
+    const expanded=Array.from(box.querySelectorAll('details')).map(x=>x.open);
+    leeren(box);
+    const top=mk('div',null,'st-title'), img=mk('img'), head=mk('div');
+    img.alt='';img.onerror=()=>{img.hidden=true};img.src='/bilder/'+t.slug+'.webp';
+    head.append(mk('h2',t.name),mk('div',t.unit+' · '+t.days+' Tage','klein'));
+    top.append(img,head);box.append(top);
+    if(!d){
+      box.append(mk('p',t.error?'Keine aktuellen Daten verfügbar. Bitte erneut laden.':'Wird geladen …',t.error?'f e':'klein'));
+      return;
+    }
+    const now=Date.now(), age=Math.min(t.days,Math.max(0,(now-d.launch)/tagMs));
+    const remaining=Math.max(0,(d.end-now)/tagMs), value=d[t.key], gap=Math.max(0,d.goal-value);
+    const target=d.goal*age/t.days, reached=value>=d.goal, ended=now>=d.end;
+    const state=reached?'Ziel erreicht':ended?'Ziel verfehlt':age<1?'Erster Testtag':value>=target?'Im Plan':'Unter Plan';
+    const badge=mk('span',state,'st-state '+(reached||age>=1&&value>=target?'good':age>=1?'warn':''));
+    const line=mk('div',null,'st-line'), total=mk('div',zahl(value),'st-value');
+    total.append(mk('span',' / '+zahl(d.goal)));line.append(total,badge);box.append(line);
+    const bar=mk('div',null,'st-bar'), fill=mk('i'), marker=mk('s');
+    fill.style.width=Math.min(100,value*100/d.goal)+'%';
+    marker.style.left='clamp(0px, '+(age*100/t.days)+'%, calc(100% - 2px))';
+    bar.setAttribute('aria-hidden','true');bar.append(fill,marker);
+    box.append(bar,mk('div',quote(value,d.goal)+' erreicht · Weißer Strich = zeitanteiliges Ziel','klein'));
+    const tiles=mk('div',null,'zahlen');
+    for(const [label,n] of [['Fehlen zum Ziel',zahl(gap)],['Pro Resttag nötig',ended?'–':zahl(Math.ceil(gap/remaining))]]){
+      const tile=mk('div',null,'zahl');tile.append(mk('b',n),mk('span',label));tiles.append(tile);
+    }
+    box.append(tiles);
+    function rows(el,arr){
+      arr.forEach(([label,n])=>{
+        const row=mk('div',null,'st-metric');
+        row.append(mk('span',label),mk('b',typeof n==='number'?zahl(n):n));el.append(row);
+      });
+    }
+    let i=0;
+    function detail(title,arr){
+      const el=mk('details');el.open=!!expanded[i++];el.append(mk('summary',title));rows(el,arr);box.append(el);
+    }
+    const probe=!$('st-raw').checked&&d.launch===t.start;
+    const adjusted=(num,offset)=>Math.max(0,num-(probe?offset:0));
+    const starts=adjusted(d.starts,kopf?2:0), done=adjusted(d.done,kopf?2:0);
+    rows(box,[
+      ['Testende',berlin.format(d.end)],
+      ['Tage übrig',dez(remaining)],
+      ['Zeitanteiliges Ziel',Math.round(target)],
+      ['Runden gestartet',starts],['Abgeschlossen',done],['Abschlussquote',quote(done,starts)],
+      ...(kopf?[['Einladungslinks',adjusted(d.links,1)],['Runden mit Teilen / Kopieren',d.shares]]:
+        [['Aufrufe mit Zeichnung',d.playingViews],['Galerien erstellt',adjusted(d.rooms,1)],
+         ['Gastbilder',adjusted(d.joins,1)],['Teilaktionen',d.shares],['Replays',d.replays??0]])
+    ]);
+    const source=k=>kopf?d.sources[k]??0:d['from_'+k]??0;
+    detail('Herkunft der '+(kopf?'Erstbesuche':'Aufrufe'),[
+      ['Einladungslink',source('invite')],['Suche',source('search')],
+      [kopf?'KI-Verweis':'Intern',source(kopf?'ai':'internal')],['Direkt / unbekannt',source('direct')],['Sonstige',source('other')]
+    ]);
+    if(!kopf)detail('Starts je Spielmodus',['Blindzeichnen','Andere Hand','Spiegelverkehrt','Ein Strich','Tageschallenge'].map((label,k)=>[label,d['mode_'+k]??0]));
+    box.append(mk('p',kopf?'Freiwillig bestätigte externe Erstbesuche. Mehrere Browser und fehlende Antworten beeinflussen die Zahl.':'Einmal je aktiv genutztem Seitenaufruf. Wiederholte Besuche sind möglich. Eine Teilaktion belegt keinen Versand.','klein'));
+    box.append(mk('p','Start '+berlin.format(d.launch)+' · Stand '+berlin.format(t.updated),'st-footer'));
+  }
+  async function loadTests(){
+    if(!aktiv()||$('st-refresh').disabled)return;
+    const current=++lauf;
+    $('st-refresh').disabled=true;
+    await Promise.all(tests.map(async t=>{
+      if(!t.data)renderTest(t);
+      const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),9000);
+      try{
+        const r=await fetch('/api/'+t.api+'/stats',{cache:'no-store',signal:controller.signal});
+        if(!r.ok)throw Error();
+        const d=await r.json();
+        if(!d||d.goal!==t.goal||!gueltig(d.launch)||d.end-d.launch!==t.days*tagMs||
+          !gueltig(d.end)||d.end>8640000000000000||![d[t.key],d.starts,d.done,d.shares].every(gueltig))throw Error();
+        if(t.key==='newcomers'){
+          if(!gueltig(d.links)||!d.sources||!Object.values(d.sources).every(gueltig))throw Error();
+        }else if(![d.rooms,d.joins,d.playingViews].every(gueltig))throw Error();
+        if(current!==lauf)return;
+        t.data=d;t.updated=Date.now();t.error=false;
+      }catch{
+        if(current!==lauf)return;
+        t.error=true;t.data=null;
+      }finally{clearTimeout(limit)}
+      renderTest(t);
+    }));
+    if(current===lauf)$('st-refresh').disabled=false;
+  }
+  function startTests(){
+    stopTests();
+    if(aktiv()){loadTests();timer=setInterval(loadTests,60000)}
+  }
+  $('st-refresh')?.addEventListener('click',loadTests);
+  $('st-raw')?.addEventListener('change',()=>tests.forEach(renderTest));
+  document.addEventListener('visibilitychange',startTests);
 
   async function statistik() {
     const r = await rpc('admin_statistik', { p_tage: tage });
@@ -115,10 +229,15 @@
   $('anmelden').addEventListener('click', () => PS.anmelden());
   $('abmelden').addEventListener('click', async () => { await PS.abmelden({ erzwingen: true }); location.reload(); });
 
+  let pruefstand=0;
   async function pruefen() {
+    const stand=++pruefstand;
+    stopTests();
+    tests.forEach(t=>{ t.data=null; t.error=false; leeren($(t.el)); });
     $('laden').hidden = true; ['login', 'keinZugriff', 'inhalt'].forEach((id) => { $(id).hidden = true; });
     if (!PS.user()) { $('login').hidden = false; PS.anbieter().then((a) => { $('anmelden').hidden = !(a.email || a.google || a.apple); }); return; }
     const r = await rpc('ist_admin', {});
+    if (stand!==pruefstand) return;
     if (r.daten === true) { $('inhalt').hidden = false; tab('uebersicht'); } else $('keinZugriff').hidden = false;
   }
   PS.on('auth', pruefen);
