@@ -1,6 +1,6 @@
 # Blitzduell · Live zu zweit
 
-Erste Live-Partie für PlaySaal. Einstieg unter /spiele/blitzduell, auf der Startseite unter Neu und im Filter Live-Duelle. Die Kachel wird aus dem bestehenden HTML-Register übernommen. Das Spiel benötigt kein Konto und keine neue Supabase-Tabelle.
+Erste Live-Partie für PlaySaal. Einstieg unter /spiele/blitzduell, auf der Startseite unter Freunde, Neu und im Filter Live-Duelle. Die Kachel wird aus dem bestehenden HTML-Register übernommen. Das Spiel benötigt kein Konto und keine neue Supabase-Tabelle.
 
 ## Mitspielen
 
@@ -31,3 +31,14 @@ Es ist ein Freizeitspiel. Übertragungszeiten, Bildwiederholrate, Touch-Latenz u
 ## Prüfen
 
 Node 24, Wrangler 4, Playwright und Chromium. Mit npx wrangler dev --local --port 8787 starten. In einem zweiten Terminal BLITZ_LOCAL=http://127.0.0.1:8787 node --test tests/blitzduell.test.mjs tests/admin-spieltests.test.mjs ausführen. Optional CHROMIUM auf eine vorhandene Browserdatei setzen. Ohne BLITZ_LOCAL laufen nur Regeltests für das Duell. Die Integration umfasst zwei separate Browserkontexte, einen abgewiesenen dritten Spieler, Neuladen, alle Runden, gleiche Endstände, Revanche und einen Beitritt über Code mit deaktivierten WebSockets. Tests verwenden ausschließlich localhost.
+
+## Menü Freunde (2026-12-21)
+
+- Nur `public/index.html`: Der bisher deaktivierte Menüpunkt „Freunde“ öffnet jetzt ein responsives Menü mit Blitzduell (Vorschaubild, Hinweis auf zwei Live-Spieler, direkter Link zu `/spiele/blitzduell`). Auch der Footer verlinkt auf Blitzduell statt „Bald“.
+- Die Menükarte ist absichtlich keine `.kachel`: Sie wird nicht als zusätzliches Spiel in Suche, Favoriten, Hot/Neu oder Kategorie-Filtern registriert und bleibt auch unabhängig vom Neu-Zeitraum erreichbar. Weitere Freundespiele können später als zusätzliche Links im selben Menü ergänzt werden.
+- Ein erneuter Klick, Escape, Klick außerhalb oder die Wahl von Hot/Neu/Suche schließt das Menü; beim Öffnen erhält der Spiellink den Fokus, Escape gibt den Fokus an „Freunde“ zurück. ARIA-Status und Sichtbarkeit werden gemeinsam aktualisiert.
+- Keine Änderung an der Spielseite, Spielregeln, Räumen, WebSockets, API, Statistiken, Datenbank oder anderen Spielen.
+
+### Abnahme des Menüs
+
+Chromium/Playwright: Desktop 1440 × 900, Mobil 390 × 844 und schmales Mobilformat 320 × 640 (beide mit Touch-Emulation). Geänderte Startseite vor dem Push mit bestehenden Live-Assets geprüft. In allen drei Formaten: Menü öffnet/schließt, Karte und Bild sichtbar, kein horizontaler Überlauf, Escape mit Fokusrückgabe, Wechsel zwischen Suche/Neu und Freunde, vorhandene Neu-Kachel weiterhin vorhanden und Klick auf Blitzduell führt zur vorhandenen Spiellobby. Screenshots aller drei Ansichten visuell kontrolliert. Keine physischen Geräte oder erneute Mehrspieler-Partie für diese reine Navigationsänderung getestet.

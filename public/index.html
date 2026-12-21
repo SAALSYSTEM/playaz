@@ -21,7 +21,9 @@
 .p-tabs svg{color:var(--c)}
 .p-tabs .t-hot{--c:var(--marke)}
 .p-tabs .t-neu{--c:var(--aktion)}
-.p-tabs .t-freunde{--c:var(--leise)}
+.p-tabs .t-freunde{--c:var(--aktion)}
+.p-tabs .t-freunde[aria-expanded="true"]{background:var(--aktion);color:var(--basis)}
+.p-tabs .t-freunde[aria-expanded="true"] svg{color:var(--basis)}
 .p-tabs a:hover,.p-tabs button:hover{background:color-mix(in srgb,var(--c) 16%,var(--flaeche-hell))}
 .p-tabs .aktiv{background:var(--c);color:var(--basis)}
 .p-tabs .aktiv svg{color:var(--basis)}
@@ -47,6 +49,18 @@
 
 /* Toast "Bald verfügbar" */
 .toast{position:absolute;right:12px;top:calc(100% + 2px);margin:0;padding:10px 14px;border-radius:12px;background:var(--flaeche-hell);border:1px solid color-mix(in srgb,var(--marke) 55%,transparent);color:var(--text);font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* Freunde: eigenes Menü, bewusst außerhalb des Kachelregisters. */
+.freunde-panel{position:absolute;top:calc(100% - 2px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));max-height:calc(100dvh - var(--kopf) - 16px - env(safe-area-inset-top,0px));overflow:auto;padding:14px;border:1px solid var(--linie);border-radius:22px;background:var(--flaeche);box-shadow:0 16px 32px rgba(0,0,0,.55)}
+.freunde-panel h2{margin:0 0 10px 4px;font:700 19px/1.2 var(--f-text)}
+.freunde-spiel{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:var(--flaeche-hell);color:var(--text);text-decoration:none}
+.freunde-spiel img{width:clamp(64px,23vw,96px);height:auto;aspect-ratio:1;border-radius:10px;display:block;flex:none;object-fit:cover}
+.freunde-spiel span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.freunde-spiel b{font:700 20px/1.15 var(--f-text)}
+.freunde-spiel small{color:var(--leise);font-size:14px;line-height:1.3}
+.freunde-spiel strong{color:var(--aktion);font-size:15px}
+.freunde-spiel:hover,.freunde-spiel:focus-visible{background:color-mix(in srgb,var(--aktion) 10%,var(--flaeche-hell))}
+@media (min-width:900px){.freunde-panel{left:auto;right:max(20px,calc((100% - 1240px) / 2));width:380px}}
 
 /* Suche */
 .suche{position:absolute;left:10px;right:10px;top:calc(100% - 2px);max-height:calc(100dvh - var(--kopf) - 16px - env(safe-area-inset-top,0px));overflow:auto;background:var(--flaeche);border:1px solid var(--linie);border-radius:22px;box-shadow:0 16px 32px rgba(0,0,0,.55)}
@@ -225,7 +239,7 @@
     <nav class="p-tabs" aria-label="Bereiche">
       <a class="t-hot aktiv" href="#hot" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hot</span></a>
       <a class="t-neu" href="#neu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Neu</span></a>
-      <button type="button" class="t-freunde bald" data-bald="Freunde" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Freunde</span></button>
+      <button type="button" class="t-freunde" id="freundeBtn" aria-expanded="false" aria-controls="freunde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Freunde</span></button>
     </nav>
     <div class="p-tools">
       <button type="button" id="sucheBtn" aria-expanded="false" aria-controls="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Suche</span></button>
@@ -240,6 +254,13 @@
       <p class="suche-leer" id="sucheLeer" role="status" hidden></p>
     </div>
   </div>
+  <nav class="freunde-panel" id="freunde" aria-labelledby="freundeTitel" hidden>
+    <h2 id="freundeTitel">Mit Freunden spielen</h2>
+    <a class="freunde-spiel" href="/spiele/blitzduell">
+      <img src="/bilder/blitzduell.webp" width="720" height="720" alt="">
+      <span><b>Blitzduell</b><small>Live für 2 Spieler · 5 Runden</small><strong>Jetzt spielen →</strong></span>
+    </a>
+  </nav>
   <p class="toast" id="toast" role="status" hidden></p>
 </header>
 
@@ -361,7 +382,7 @@
   <div class="pf-marke"><img src="/brand/playsaal-logo-horizontal-dark.svg" width="830" height="244" alt="PlaySaal"><p>Browserspiele ohne Anmeldung.</p></div>
   <nav aria-label="Spiele"><h3>Spiele</h3><a href="#hot">Hot</a><a href="#neu">Neu</a><a href="/umzug" data-umzug hidden>Spielstände umziehen</a></nav>
   <nav aria-label="Rechtliches"><h3>Rechtliches</h3><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
-  <div class="pf-bald"><h3>Bald</h3><span>Freunde</span></div>
+  <nav aria-label="Freunde"><h3>Freunde</h3><a href="/spiele/blitzduell">Blitzduell</a></nav>
 </div></footer>
 
 <script src="/assets/umzug-config.js"></script>
@@ -382,7 +403,7 @@
     if (!s.kat.includes(li.dataset.kat)) s.kat.push(li.dataset.kat);
   });
 
-  // "Bald verfügbar" (Freunde) und Profil/Konto
+  // "Bald verfügbar" und Profil/Konto
   const toast = $('#toast'); let tt;
   const hinweis = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tt); tt = setTimeout(() => { toast.hidden = true; }, 2600); };
   document.querySelectorAll('[data-bald]').forEach((b) => b.addEventListener('click', () => {
@@ -421,6 +442,24 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) zu(true); });
   document.addEventListener('click', (e) => { if (!panel.hidden && !kopf.contains(e.target)) zu(false); });
   liste.addEventListener('click', () => zu(false));
+
+  // Freunde: aufklappbares Menü, unabhängig von Neu und Kategorie-Filtern.
+  const freundeBtn = $('#freundeBtn'), freunde = $('#freunde');
+  function freundeZu(fokus) {
+    freunde.hidden = true; freundeBtn.setAttribute('aria-expanded', 'false');
+    if (fokus) freundeBtn.focus();
+  }
+  freundeBtn.addEventListener('click', () => {
+    if (!freunde.hidden) { freundeZu(true); return; }
+    zu(false);
+    toast.hidden = true;
+    freunde.hidden = false; freundeBtn.setAttribute('aria-expanded', 'true');
+    freunde.querySelector('a').focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (!freunde.hidden && !freunde.contains(e.target) && !freundeBtn.contains(e.target)) freundeZu(false);
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !freunde.hidden) freundeZu(true); });
 
   // Aktiver Bereich: der letzte Block, dessen Oberkante unter der festen Kopfzeile angekommen ist (am Seitenanfang: Hot)
   const tabs = { hot: $('.p-tabs a[href="#hot"]'), neu: $('.p-tabs a[href="#neu"]') };
