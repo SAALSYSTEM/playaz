@@ -8,7 +8,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const SLUG = /^[a-z0-9-]{2,40}$/;
-  const hotUl = $('#hot .kacheln'), neuUl = $('#neu .kacheln'), casinoUl = $('#casino .kacheln');
+  const hotUl = $('#hot .kacheln'), neuUl = $('#neu .kacheln'), freundeUl = $('#freunde .kacheln'), casinoUl = $('#casino .kacheln');
   // Casino-Spiele erscheinen ausschließlich in der Kategorie Casino, auch wenn die Datenbank sie als Hot, Neu oder Favorit meldet.
   const istCasino = (li) => (li.dataset.kategorien || '').split(',').includes('casino');
   if (!hotUl || !neuUl) return;
@@ -24,7 +24,7 @@
   alleKopf.append(alleH, alleP);
   const alleUl = document.createElement('ul'); alleUl.className = 'kacheln'; alleUl.dataset.lay = 'filter';
   alleSec.append(alleKopf, alleUl);
-  $('#neu').after(alleSec);
+  ($('#freunde') || $('#neu')).after(alleSec);
   const ueber = new Map();   // Stand aus der Datenbank je Spiel (Kategorien, gelistet)
   function alleBauen() {
     const li = Array.from(registry.values()).sort((a, b) => (a.dataset.name || a.dataset.slug).localeCompare(b.dataset.name || b.dataset.slug, 'de')).map((q) => {
@@ -99,7 +99,7 @@
     const gesehen = new Set(); let sichtbar = 0;
     const filtert = auswahl !== 'alle';
     const tipp = document.getElementById('mmTipp'); if (tipp) tipp.hidden = filtert; // MonkeyMatch-Tipp nur ohne Filter
-    [hotUl, neuUl, casinoUl, alleUl].filter(Boolean).forEach((ul) => {
+    [hotUl, neuUl, freundeUl, casinoUl, alleUl].filter(Boolean).forEach((ul) => {
       let n = 0;
       $$('.kachel', ul).forEach((li) => {
         const ok = li.dataset.gelistet !== '0' && (istCasino(li) ? auswahl === 'casino' : !filtert || (auswahl === 'fav' ? favs.has(li.dataset.slug) : (li.dataset.kategorien || '').split(',').includes(auswahl)));
@@ -108,7 +108,7 @@
         if (!li.hidden) { n++; gesehen.add(li.dataset.slug); }
       });
       ul.closest('.block').hidden = n === 0;
-      ul.dataset.lay = filtert || ul === alleUl || ul === casinoUl ? 'filter' : (ul === hotUl ? (hotUl.children.length === BASIS_HOT ? 'hot' : 'filter') : 'neu');
+      ul.dataset.lay = filtert || ul === alleUl || ul === casinoUl ? 'filter' : (ul === hotUl ? (hotUl.children.length === BASIS_HOT ? 'hot' : 'filter') : ul === freundeUl ? 'freunde' : 'neu');
       sichtbar += n;
     });
     leer.hidden = sichtbar > 0;

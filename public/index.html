@@ -22,9 +22,7 @@
 .p-tabs .t-hot{--c:var(--marke)}
 .p-tabs .t-neu{--c:var(--aktion)}
 .p-tabs .t-freunde{--c:var(--aktion)}
-.p-tabs .t-freunde[aria-expanded="true"]{background:var(--aktion);color:var(--basis)}
-.p-tabs .t-freunde[aria-expanded="true"] svg{color:var(--basis)}
-.p-tabs a:hover,.p-tabs button:hover{background:color-mix(in srgb,var(--c) 16%,var(--flaeche-hell))}
+.p-tabs a:hover:not(.aktiv){background:color-mix(in srgb,var(--c) 16%,var(--flaeche-hell))}
 .p-tabs .aktiv{background:var(--c);color:var(--basis)}
 .p-tabs .aktiv svg{color:var(--basis)}
 .p-tabs .bald{opacity:.65}
@@ -49,20 +47,6 @@
 
 /* Toast "Bald verfügbar" */
 .toast{position:absolute;right:12px;top:calc(100% + 2px);margin:0;padding:10px 14px;border-radius:12px;background:var(--flaeche-hell);border:1px solid color-mix(in srgb,var(--marke) 55%,transparent);color:var(--text);font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-
-/* Freunde: eigenes Menü, bewusst außerhalb des Kachelregisters. */
-.freunde-panel{position:absolute;top:calc(100% - 2px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));max-height:calc(100dvh - var(--kopf) - 16px - env(safe-area-inset-top,0px));overflow:auto;padding:14px;border:1px solid var(--linie);border-radius:22px;background:var(--flaeche);box-shadow:0 16px 32px rgba(0,0,0,.55)}
-.freunde-panel h2{margin:0 0 10px 4px;font:700 19px/1.2 var(--f-text)}
-.freunde-spiel{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:var(--flaeche-hell);color:var(--text);text-decoration:none}
-.freunde-spiel+.freunde-spiel{margin-top:8px}
-.freunde-mehr{display:block;margin-top:6px;padding:12px 8px 6px;color:var(--aktion);font-weight:700;text-decoration:none}
-.freunde-spiel img{width:clamp(64px,19vw,80px);height:auto;aspect-ratio:1;border-radius:10px;display:block;flex:none;object-fit:cover}
-.freunde-spiel span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.freunde-spiel b{font:700 20px/1.15 var(--f-text)}
-.freunde-spiel small{color:var(--leise);font-size:14px;line-height:1.3}
-.freunde-spiel strong{color:var(--aktion);font-size:15px}
-.freunde-spiel:hover,.freunde-spiel:focus-visible{background:color-mix(in srgb,var(--aktion) 10%,var(--flaeche-hell))}
-@media (min-width:900px){.freunde-panel{left:auto;right:max(20px,calc((100% - 1240px) / 2));width:380px}}
 
 /* Suche */
 .suche{position:absolute;left:10px;right:10px;top:calc(100% - 2px);max-height:calc(100dvh - var(--kopf) - 16px - env(safe-area-inset-top,0px));overflow:auto;background:var(--flaeche);border:1px solid var(--linie);border-radius:22px;box-shadow:0 16px 32px rgba(0,0,0,.55)}
@@ -112,7 +96,8 @@
 .block-kopf h2{display:flex;align-items:center;gap:10px;margin:0;font:400 32px/1.05 var(--f-display);letter-spacing:-.015em}
 .block-kopf h2 svg{width:34px;height:34px;flex:none}
 .block-hot .block-kopf h2 svg{color:var(--marke)}
-.block-neu .block-kopf h2 svg{color:var(--aktion)}
+.block-neu .block-kopf h2 svg,.block-freunde .block-kopf h2 svg{color:var(--aktion)}
+.block-kopf p a{color:var(--aktion)}
 .block-kopf p{margin:6px 0 0 44px;font-size:15px;font-weight:600;color:var(--leise)}
 @media (min-width:640px){.block{margin-top:36px}.block-kopf h2{font-size:40px}.block-kopf h2 svg{width:40px;height:40px}.block-kopf p{margin-left:50px;font-size:16px}}
 
@@ -134,6 +119,9 @@
 .kachel:first-child{grid-column:span 2;grid-row:span 2}
 [data-lay="hot"] .kachel:nth-child(4),[data-lay="hot"] .kachel:nth-child(7),[data-lay="neu"] .kachel:nth-child(7){grid-column:span 2}
 [data-lay="neu"] .kachel:nth-child(13),[data-lay="neu"] .kachel:nth-child(19){grid-column:span 2}
+/* Freunde (3): 1 groß + 2 klein, ab 640 px groß + 2 breit, ab 1024 px drei große – immer lückenlos */
+@media (min-width:640px){[data-lay="freunde"] .kachel{grid-column:span 2}}
+@media (min-width:1024px){[data-lay="freunde"] .kachel{grid-row:span 2}}
 /* sehr schmale Handys: 2 Spalten */
 @media (max-width:339px){
   .kacheln{--cols:2}
@@ -241,7 +229,7 @@
     <nav class="p-tabs" aria-label="Bereiche">
       <a class="t-hot aktiv" href="#hot" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hot</span></a>
       <a class="t-neu" href="#neu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Neu</span></a>
-      <button type="button" class="t-freunde" id="freundeBtn" aria-expanded="false" aria-controls="freunde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Freunde</span></button>
+      <a class="t-freunde" href="#freunde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Freunde</span></a>
     </nav>
     <div class="p-tools">
       <button type="button" id="sucheBtn" aria-expanded="false" aria-controls="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Suche</span></button>
@@ -256,22 +244,6 @@
       <p class="suche-leer" id="sucheLeer" role="status" hidden></p>
     </div>
   </div>
-  <nav class="freunde-panel" id="freunde" aria-labelledby="freundeTitel" hidden>
-    <h2 id="freundeTitel">Mit Freunden spielen</h2>
-    <a class="freunde-spiel" href="/spiele/blitzduell">
-      <img src="/bilder/blitzduell.webp" width="720" height="720" alt="" loading="lazy">
-      <span><b>Blitzduell</b><small>Live für 2 Spieler · 5 Runden</small><strong>Jetzt spielen →</strong></span>
-    </a>
-    <a class="freunde-spiel" href="/spiele/blindgekritzelt">
-      <img src="/bilder/blindgekritzelt.webp" width="720" height="720" alt="" loading="lazy">
-      <span><b>Blind gekritzelt</b><small>15 Sekunden zeichnen · Galerie für eure Gruppe</small><strong>Jetzt spielen →</strong></span>
-    </a>
-    <a class="freunde-spiel" href="/spiele/kopfgleich">
-      <img src="/bilder/kopfgleich.webp" width="720" height="720" alt="" loading="lazy">
-      <span><b>KOPFGLEICH</b><small>7 Fragen · Wer tickt wie du?</small><strong>Jetzt spielen →</strong></span>
-    </a>
-    <a class="freunde-mehr" href="/spiele-zu-zweit">Alle Spiele zu zweit</a>
-  </nav>
   <p class="toast" id="toast" role="status" hidden></p>
 </header>
 
@@ -371,6 +343,15 @@
     </ul>
     </section>
 
+    <section class="block block-freunde" id="freunde" aria-labelledby="freunde-titel">
+      <div class="block-kopf"><h2 id="freunde-titel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Freunde</h2><p>Zusammen spielen per Link · <a href="/spiele-zu-zweit">Spiele zu zweit</a></p></div>
+      <ul class="kacheln" data-lay="freunde">
+      <li class="kachel" data-slug="blitzduell" data-kategorien="live-duelle,geschick,action" data-rec="blitzduell" data-name="Blitzduell" data-arten="Live-Duelle,Multiplayer,Zwei Spieler,Reaktion,Freunde" data-kat="freunde" data-neuab="2026-12-20"><a href="/spiele/blitzduell"><img src="/bilder/blitzduell.webp" width="720" height="720" alt="Blitzduell – zwei Rivalen im roten und blauen Helm" decoding="async" loading="lazy"><span class="name">Blitzduell</span></a></li>
+      <li class="kachel" data-slug="blindgekritzelt" data-kategorien="geschick" data-rec="blindgekritzelt" data-name="Blind gekritzelt" data-arten="Zeichnen,Malen,Partyspiel,Freunde,WhatsApp,Challenge" data-kat="freunde" data-neuab="2026-12-20"><a href="/spiele/blindgekritzelt"><img src="/bilder/blindgekritzelt.webp" width="720" height="720" alt="Blind gekritzelt – ein Stift mit Augenbinde zeichnet einen Elefanten" decoding="async" loading="lazy"><span class="name">Blind gekritzelt</span></a></li>
+      <li class="kachel" data-slug="kopfgleich" data-kategorien="raetsel" data-rec="kopfgleich" data-name="KOPFGLEICH" data-arten="Freundschaftstest,Entscheidungen,WhatsApp,Paare,Freunde" data-kat="freunde" data-neuab="2026-12-20"><a href="/spiele/kopfgleich"><img src="/bilder/kopfgleich.webp" width="720" height="720" alt="KOPFGLEICH – zwei Gehirne beim High Five" decoding="async" loading="lazy"><span class="name">KOPFGLEICH</span></a></li>
+      </ul>
+    </section>
+
     <!-- Casino: nur sichtbar, wenn die Kategorie Casino gewählt ist (assets/katalog.js). Nie in Hot, Neu, Alle Spiele, Suche oder „Weiter spielen“. -->
     <section class="block block-casino" id="casino" aria-labelledby="casino-titel" hidden>
       <div class="block-kopf"><h2 id="casino-titel">Casino</h2><p style="margin-left:0">Nur Spielgeld ohne Geldwert. Empfohlen ab 18.</p></div>
@@ -400,7 +381,7 @@
   <div class="pf-marke"><img src="/brand/playsaal-logo-horizontal-dark.svg" width="830" height="244" alt="PlaySaal"><p>Browserspiele ohne Anmeldung.</p></div>
   <nav aria-label="Spiele"><h3>Spiele</h3><a href="#hot">Hot</a><a href="#neu">Neu</a><a href="/kinderspiele">Kinderspiele</a><a href="/umzug" data-umzug hidden>Spielstände umziehen</a></nav>
   <nav aria-label="Rechtliches"><h3>Rechtliches</h3><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
-  <nav aria-label="Freunde"><h3>Freunde</h3><a href="/spiele-zu-zweit">Spiele zu zweit</a><a href="/whatsapp-spiele">WhatsApp-Spiele</a></nav>
+  <nav aria-label="Freunde"><h3>Freunde</h3><a href="#freunde">Mit Freunden spielen</a><a href="/spiele-zu-zweit">Spiele zu zweit</a><a href="/whatsapp-spiele">WhatsApp-Spiele</a></nav>
 </div></footer>
 
 <script src="/assets/umzug-config.js"></script>
@@ -465,41 +446,26 @@
   document.addEventListener('click', (e) => { if (!panel.hidden && !kopf.contains(e.target)) zu(false); });
   liste.addEventListener('click', () => zu(false));
 
-  // Freunde: aufklappbares Menü, unabhängig von Neu und Kategorie-Filtern.
-  const freundeBtn = $('#freundeBtn'), freunde = $('#freunde');
-  function freundeZu(fokus) {
-    freunde.hidden = true; freundeBtn.setAttribute('aria-expanded', 'false');
-    if (fokus) freundeBtn.focus();
-  }
-  freundeBtn.addEventListener('click', () => {
-    if (!freunde.hidden) { freundeZu(true); return; }
-    zu(false);
-    toast.hidden = true;
-    freunde.hidden = false; freundeBtn.setAttribute('aria-expanded', 'true');
-    freunde.querySelector('a').focus();
-  });
-  document.addEventListener('click', (e) => {
-    if (!freunde.hidden && !freunde.contains(e.target) && !freundeBtn.contains(e.target)) freundeZu(false);
-  });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !freunde.hidden) freundeZu(true); });
-
   // Aktiver Bereich: der letzte Block, dessen Oberkante unter der festen Kopfzeile angekommen ist (am Seitenanfang: Hot)
-  const tabs = { hot: $('.p-tabs a[href="#hot"]'), neu: $('.p-tabs a[href="#neu"]') };
-  const bloecke = ['hot', 'neu'].map((id) => document.getElementById(id));
-  let aktiv = '', rahmen = 0;
+  const tabs = { hot: $('.p-tabs a[href="#hot"]'), neu: $('.p-tabs a[href="#neu"]'), freunde: $('.p-tabs a[href="#freunde"]') };
+  const bloecke = ['hot', 'neu', 'freunde'].map((id) => document.getElementById(id));
+  let aktiv = null, rahmen = 0;
   function markiere() {
     rahmen = 0;
     const grenze = kopf.getBoundingClientRect().bottom + 60;
     let id = 'hot';
-    bloecke.forEach((b) => { if (b.getBoundingClientRect().top <= grenze) id = b.id; });
+    bloecke.forEach((b) => { if (!b.hidden && b.getBoundingClientRect().top <= grenze) id = b.id; });
+    const alle = document.getElementById('alle'); if (alle && !alle.hidden && alle.getBoundingClientRect().top <= grenze) id = ''; // „Alle Spiele“ gehört zu keinem der drei Bereiche
     if (id === aktiv) return;
     aktiv = id;
     for (const k in tabs) { tabs[k].classList.toggle('aktiv', k === id); if (k === id) tabs[k].setAttribute('aria-current', 'true'); else tabs[k].removeAttribute('aria-current'); }
   }
   addEventListener('scroll', () => { if (!rahmen) rahmen = requestAnimationFrame(markiere); }, { passive: true });
   addEventListener('resize', markiere); markiere();
+  // Ist gerade eine Kategorie gewählt und der Bereich dadurch ausgeblendet, erst wieder alles zeigen
+  Object.keys(tabs).forEach((k) => tabs[k].addEventListener('click', () => { const alle = $('.kat-chips [data-kat="alle"]'); if (document.getElementById(k).hidden && alle) alle.click(); }));
   // Antippen markiert sofort, auch wenn die Seite nicht weiter scrollen kann
-  Object.keys(tabs).forEach((k) => tabs[k].addEventListener('click', () => { aktiv = ''; setTimeout(() => { if (aktiv === '') { aktiv = k; for (const j in tabs) tabs[j].classList.toggle('aktiv', j === k); } }, 400); }));
+  Object.keys(tabs).forEach((k) => tabs[k].addEventListener('click', () => { aktiv = null; setTimeout(() => { if (aktiv === null) { aktiv = k; for (const j in tabs) tabs[j].classList.toggle('aktiv', j === k); } }, 400); }));
   // Antippen von Hot/Neu schließt die Suche
   document.querySelectorAll('.p-tabs a').forEach((a) => a.addEventListener('click', () => zu(false)));
 
