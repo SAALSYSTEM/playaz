@@ -464,6 +464,7 @@ dialog::backdrop{background:rgba(5,6,10,.72)}
 h2{margin:0;font:700 22px/1.2 "Barlow","Segoe UI",system-ui,sans-serif}
 p{margin:0;color:#b6b9c8}
 p.klein{font-size:14px}
+.info h2{padding-right:36px}.info h3{margin:6px 0 0;font-size:17px}.info ul{margin:0;padding:0;list-style:none;color:#b6b9c8;font-size:15px}.info h3+ul{display:flex;flex-wrap:wrap;gap:8px}.info a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#232534;color:#f6f7f9;font-weight:600;text-decoration:none}
 .btn{min-height:46px;border-radius:999px;border:1px solid rgba(246,247,249,.18);background:#232534;font-weight:700;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px}
 .btn.ja{background:#FFD21C;color:#11121A;border-color:#FFD21C}
 .btn.ja:hover{background:#FFDD4D}
@@ -497,7 +498,7 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
     const montieren = () => { if (!host.isConnected) (document.body || document.documentElement).appendChild(host); };
     const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); }); kids.flat().forEach((c) => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
     const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; };
-    const ICON = { flagge: 'M5 21V4M5 4h11l-2 4 2 4H5', google: 'M21 12.2c0-.6 0-1.1-.1-1.6H12v3.1h5a4.3 4.3 0 0 1-1.9 2.8v2.3h3A9 9 0 0 0 21 12.2zM12 21c2.4 0 4.5-.8 6-2.2l-3-2.3a5.6 5.6 0 0 1-8.3-2.9H3.6v2.4A9 9 0 0 0 12 21zM6.7 13.6a5.4 5.4 0 0 1 0-3.2V8H3.6a9 9 0 0 0 0 8.1zM12 6.6c1.3 0 2.5.5 3.5 1.4l2.6-2.6A9 9 0 0 0 3.6 8l3.1 2.4A5.4 5.4 0 0 1 12 6.6z', apple: 'M12 7.5c-3 0-5 2.4-5 5.800 0 3.400 2 6.700 4 6.700.8 0 1-.4 1-.4s.2.4 1 .4c2 0 4-3.300 4-6.700 0-3.400-2-5.800-5-5.800zM12 7.500c0-2 1-3.500 3-4.500', mail: 'M3 6h18v12H3zM3 7l9 6 9-6' };
+    const ICON = { info: 'M12 11v6M12 7.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', flagge: 'M5 21V4M5 4h11l-2 4 2 4H5', google: 'M21 12.2c0-.6 0-1.1-.1-1.6H12v3.1h5a4.3 4.3 0 0 1-1.9 2.8v2.3h3A9 9 0 0 0 21 12.2zM12 21c2.4 0 4.5-.8 6-2.2l-3-2.3a5.6 5.6 0 0 1-8.3-2.9H3.6v2.4A9 9 0 0 0 12 21zM6.7 13.6a5.4 5.4 0 0 1 0-3.2V8H3.6a9 9 0 0 0 0 8.1zM12 6.6c1.3 0 2.5.5 3.5 1.4l2.6-2.6A9 9 0 0 0 3.6 8l3.1 2.4A5.4 5.4 0 0 1 12 6.6z', apple: 'M12 7.5c-3 0-5 2.4-5 5.800 0 3.400 2 6.700 4 6.700.8 0 1-.4 1-.4s.2.4 1 .4c2 0 4-3.300 4-6.700 0-3.400-2-5.800-5-5.800zM12 7.500c0-2 1-3.500 3-4.500', mail: 'M3 6h18v12H3zM3 7l9 6 9-6' };
 
     let aktiv = null;
     // Dialoge laufen nacheinander: ein neuer wartet, bis der offene geschlossen ist (nichts wird weggedrückt, z. B. die Übernahme-Frage).
@@ -686,6 +687,12 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
       }, { label: 'Fehler melden' });
     }
 
+    // ---- Über das Spiel: Text und ähnliche Spiele stehen im HTML der Spielseite (#ps-info, erzeugt von tools/seo.mjs)
+    function ueberSpiel() {
+      const q = document.getElementById('ps-info'); if (!q) return null;
+      return dialog((box) => { box.classList.add('info'); box.append(...Array.from(q.cloneNode(true).childNodes)); }, { label: 'Über das Spiel' });
+    }
+
     // ---- Knopf und Speicherstatus auf Spielseiten
     function leiste() {
       montieren();
@@ -693,6 +700,7 @@ label.ck input{width:20px;height:20px;margin-top:2px;accent-color:#FFD21C}
       const tab = el('button', { type: 'button', class: 'tab', 'aria-label': 'PlaySaal-Menü', 'aria-expanded': 'false', title: 'Menü' }, el('i'));
       const menue = el('div', { class: 'menue', hidden: true });
       if (C.fehlermelden !== false && SLUG) menue.append(el('button', { type: 'button', 'aria-label': 'Fehler melden', title: 'Fehler melden', onclick: () => { zu(); melden(); } }, svg(ICON.flagge), el('span', { text: 'Fehler melden' })));
+      if (document.getElementById('ps-info')) menue.append(el('button', { type: 'button', onclick: () => { zu(); ueberSpiel(); } }, svg(ICON.info), el('span', { text: 'Über das Spiel' })));
       const pill = el('button', { type: 'button', class: 'pill' });
       const zeigePill = () => {
         const st = S.sync;

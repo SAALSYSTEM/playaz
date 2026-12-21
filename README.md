@@ -100,6 +100,7 @@ Früher PlayAZ; Umstellung siehe [`docs/PLAYSAAL_UMSTELLUNG.md`](docs/PLAYSAAL_U
 - `public/umzug.html` + `public/assets/umzug*.js` – Spielstände von der alten auf die neue Adresse übertragen
 - `public/assets/` – selbst gehostete Schriften und three.js (keine externen CDNs, keine Google Fonts)
 - `design/` – Bildvorlagen in Originalgröße, `design/playsaal/` das Branding-Paket (wird nicht ausgeliefert)
+- `tools/seo.mjs` + `tools/seo-daten.mjs` – SEO aus einer Quelle: Startseiten-Metadaten, strukturierte Daten, „Über das Spiel“ mit ähnlichen Spielen je Spielseite, Themenseiten (`/kinderspiele`, `/spiele-zu-zweit`, `/whatsapp-spiele`) und Sitemap. **Neues Spiel:** Kachel in `index.html`, eine Zeile in `seo-daten.mjs`, dann `node tools/seo.mjs`. Prüfen: `node --test tests/seo.test.mjs`
 - `tools/domain.mjs` – kanonische Adresse prüfen bzw. beim Domainwechsel in einem Schritt umstellen
 - `tools/schraeglage-bot.mjs` – Lösungs-Bot für die 60 SCHRÄGLAGE-Level (Lösbarkeit, Timing-Toleranz, Goldzeiten), `tools/planck-vendor.mjs` – Physik-Engine neu einbinden
 - `tools/jungle-pruefer.mjs` – Streckenprüfer für die 30 JUNGLE-RUNNER-Level und den Endlosmodus (kollisionsfreie Route, Reaktionszeiten, Checkpoints, Sterne); schreibt `tests/jungle-loesungen.json`

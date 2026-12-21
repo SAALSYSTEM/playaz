@@ -9,16 +9,19 @@
 // Share-Links in den Spielen lesen den canonical-Link, müssen also nicht angefasst werden.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { THEMEN } from './seo-daten.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');
 const SPIELDATEIEN = readdirSync(join(PUB, 'spiele')).filter((f) => f.endsWith('.html')).sort();
-const html = ['index.html', 'impressum.html', 'datenschutz.html', '404.html', 'umzug.html',
+const TIPPS = readdirSync(join(PUB, 'tipps')).filter((f) => f.endsWith('.html')).sort().map((f) => 'tipps/' + f);
+const EIGENE_ANDERE = ['https://monkeymatch.lol']; // eigenes Spiel auf eigener Domain, Link von der Startseite
+const html = ['index.html', 'impressum.html', 'datenschutz.html', '404.html', 'umzug.html', ...THEMEN.map((t) => t.pfad + '.html'), ...TIPPS,
   ...SPIELDATEIEN.map((f) => 'spiele/' + f)];
 // Seiten, die in die Sitemap gehören. Private/noindex-Prototypen bleiben direkt erreichbar, aber unsichtbar.
-const SITEMAP = ['/', ...SPIELDATEIEN.filter((f) => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(join(PUB, 'spiele', f), 'utf8')))
-  .map((f) => '/spiele/' + f.replace(/\.html$/, '')), '/impressum', '/datenschutz'];
+const SITEMAP = ['/', ...THEMEN.map((t) => '/' + t.pfad), ...SPIELDATEIEN.filter((f) => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(join(PUB, 'spiele', f), 'utf8')))
+  .map((f) => '/spiele/' + f.replace(/\.html$/, '')), ...TIPPS.map((f) => '/' + f.replace(/\.html$/, '')), '/impressum', '/datenschutz'];
 
 const read = (f) => readFileSync(join(PUB, f), 'utf8');
 const canonicalOf = (s) => (s.match(/<link rel="canonical" href="(https:\/\/[^/"]+)/) || [])[1];
@@ -39,7 +42,7 @@ function pruefen() {
   for (const f of html) {
     const s = read(f);
     const fremd = [...s.matchAll(/(?:href|content)="(https:\/\/[^/"]+)\/[^"]*"/g)].map((m) => m[1])
-      .filter((h) => h !== o && !/schema\.org|w3\.org/.test(h));
+      .filter((h) => h !== o && !EIGENE_ANDERE.includes(h) && !/schema\.org|w3\.org/.test(h));
     if (fremd.length) fehler.push(`${f}: andere Adresse ${[...new Set(fremd)].join(', ')}`);
     const c = canonicalOf(s);
     if (c && c !== o) fehler.push(`${f}: canonical ${c}`);

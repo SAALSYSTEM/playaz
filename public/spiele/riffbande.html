@@ -4,13 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#062842">
-<title>Riffbande · PlaySaal</title>
+<title>Riffbande · Meerestiere verbinden, Rätselspiel für Kinder | PlaySaal</title>
 <link rel="canonical" href="https://playsaal.com/spiele/riffbande">
-<meta property="og:title" content="Riffbande · PlaySaal">
+<!--seo-ld--><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Riffbande","url":"https://playsaal.com/spiele/riffbande","description":"Ziehe Ketten aus gleichen Meerestieren. Schließe Ringe, knacke Blasen und meistere 24 Riffe mit möglichst wenigen Zügen. Kostenlos im Browser, ohne Anmeldung.","image":"https://playsaal.com/bilder/riffbande-og.jpg","inLanguage":"de","genre":["Meerestiere","Ketten","Verbinden","Ringe","Blasen","Ein Finger","Level"],"gamePlatform":"Webbrowser","applicationCategory":"Game","operatingSystem":"Webbrowser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"PlaySaal","url":"https://playsaal.com/"}}</script><!--/seo-ld-->
+<meta property="og:site_name" content="PlaySaal">
+<meta property="og:title" content="Riffbande · Verbinde die Meerestiere">
+<meta property="og:image" content="https://playsaal.com/bilder/riffbande-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Verbinde die Meerestiere in 24 Riffen. Wie viele der 72 Sterne schaffst du?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://playsaal.com/spiele/riffbande">
-<meta name="description" content="Ziehe Ketten aus gleichen Meerestieren. Schließe Ringe, knacke Blasen und meistere 24 Riffe mit möglichst wenigen Zügen.">
+<meta name="description" content="Ziehe Ketten aus gleichen Meerestieren. Schließe Ringe, knacke Blasen und meistere 24 Riffe mit möglichst wenigen Zügen. Kostenlos im Browser, ohne Anmeldung.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--yellow:#ffd21c;--orange:#ff9200;--ink:#11121a;--navy:#052941;--ice:#9cebf3}
@@ -72,6 +78,9 @@ dialog::backdrop{background:#021126c4;backdrop-filter:blur(4px)}
 .levels button{margin:0;flex-direction:column;gap:2px}
 .levels small{font-size:11px;color:#ffb741;line-height:1}
 .levels button.current{outline:2px solid var(--yellow)}
+.panel h3{margin:18px 0 0;font-size:18px}
+.panel ul{margin:8px 0;padding:0;list-style:none;font-size:15px;line-height:1.4}
+.panel li a{display:inline-block;padding:9px;color:var(--yellow)}
 .hero{width:90px;height:86px;margin:0 auto 10px}
 .stars{font-size:36px;line-height:1.1;color:#ffad32;letter-spacing:4px}
 @media (orientation:landscape) and (max-height:540px) and (min-aspect-ratio:3/2){
@@ -640,7 +649,7 @@ function help(){
     '<p>Die Glühbirne zeigt einen möglichen Zug. Mit der Tastatur wählst du per Pfeiltasten und Leertaste. Eingabe sammelt, Esc bricht die Kette ab.</p>',[['Verstanden',back]]);
 }
 function menu(){
-  const actions=[['Weiterspielen',closePanel],['Level neu starten',()=>start(s.level)],['Level auswählen',map],['Spielregeln',help]];
+  const actions=[['Weiterspielen',closePanel],['Level neu starten',()=>start(s.level)],['Level auswählen',map],['Spielregeln',help],['Über das Spiel',()=>panel('Über das Spiel',$('ps-info').innerHTML.replace(/<h2>.*?<\/h2>/,''),[['Zurück',menu]])]];
   if(location.protocol==='https:'||location.protocol==='http:') actions.push(['Zur PlaySaal-Startseite',()=>location.assign('/')]);
   panel('Spielmenü','<div class="hero">'+art(0)+'</div><p>'+(persistent?'Deine Fortschritte bleiben in diesem Browser gespeichert.':'Speichern ist hier gesperrt. Dein Fortschritt gilt nur für diese Sitzung.')+'</p>',actions);
 }
@@ -664,6 +673,5 @@ modal.oncancel=e=>{e.preventDefault();back()};
 load();render();tip();soundIcon();
 if(Reef.state(s)!=='playing') resultDialog();
 })();
-</script>
-</body>
+</script><!--seo-info--><section id="ps-info" hidden style="display:none"><h2>Über Riffbande</h2><p>Verbinde mindestens drei gleiche Meerestiere mit dem Finger. Schließt du die Kette zum Ring, sammelst du alle Tiere dieser Art auf einmal. 24 Riffe mit begrenzten Zügen, aber ohne Zeitdruck.</p><ul><li>Spieler: 1 Spieler</li><li>Geräte: Handy, Tablet und Computer</li><li>Kosten: kostenlos, ohne Anmeldung und ohne Werbung</li></ul><h3>Ähnliche Spiele</h3><ul><li><a href="/spiele/plumpsglas">Plumpsglas</a></li><li><a href="/spiele/ab-in-den-stall">Ab in den Stall!</a></li><li><a href="/spiele/dino-leiterhelden">Dino-Leiterhelden</a></li><li><a href="/spiele/gleich-gleich">Gleich, gleich!</a></li><li><a href="/kinderspiele">Alle Kinderspiele</a></li></ul></section><!--/seo-info--></body>
 </html>
