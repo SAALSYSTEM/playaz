@@ -76,11 +76,6 @@ export class KopfSpiel {
     return {launch,end:launch+30*day,starts,done,links,shares,sources,newcomers,goal:1000,closed:!!closed};
   }
   clean(now){
-    const s=this.summary();
-    if(now>=s.end && !s.closed && s.newcomers<s.goal){
-      this.sql('DELETE FROM rooms; DELETE FROM runs; DELETE FROM ranks; UPDATE stats SET closed=1;');
-      return;
-    }
     this.sql('DELETE FROM runs WHERE start<?',now-3600000);
     this.sql('DELETE FROM ranks WHERE room IN (SELECT id FROM rooms WHERE expires<=?)',now);
     this.sql('DELETE FROM rooms WHERE expires<=?',now);
@@ -102,8 +97,6 @@ export class KopfSpiel {
     if(!b || typeof b!=='object')return bad();
     await this.schedule();
     const now=Date.now();
-    const test=this.summary();
-    if(now>=test.end&&!test.closed&&test.newcomers<test.goal)this.clean(now);
     return this.storage.transactionSync(()=>this.handle(op,b,now));
   }
   handle(op,b,now){

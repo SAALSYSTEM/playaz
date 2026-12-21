@@ -26,7 +26,7 @@ function simulation(){
     return {toArray:()=>db.prepare(sql).all(...args)};
   }}}});
 }
-test('Testende: Grenze, Statistiksperre und automatische Löschung',async()=>{
+test('Testende: Statistiksperre, keine automatische Löschung',async()=>{
   for(const n of [999,1000]){
     const app=simulation(),now=app.summary().end;
     app.sql("INSERT INTO sources VALUES('invite',?)",n);
@@ -35,8 +35,9 @@ test('Testende: Grenze, Statistiksperre und automatische Löschung',async()=>{
     const invite=await app.handle('invite',{id,name:'Tester',answers:'0000111'},now-4000).json();
     assert.equal(app.handle('board',{...invite,owner:'x'},now-3000).status,404);
     app.clean(now);
-    assert.equal(app.summary().closed,n<1000);
-    assert.equal(app.sql('SELECT * FROM rooms').length,n<1000?0:1);
+    assert.equal(app.summary().closed,false);
+    assert.equal(app.sql('SELECT * FROM rooms').length,1);
+    assert.notEqual(app.handle('start',{ids:draw(7)},now+1).status,410);
     app.handle('count',{id},now+1);
     assert.equal(app.summary().newcomers,n);
     app.clean(now+31*86400000);
