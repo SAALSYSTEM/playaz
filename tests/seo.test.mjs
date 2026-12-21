@@ -30,3 +30,10 @@ test('Kinderspiele verlinken nur Kinderspiele, Casino wird außerhalb des Casino
   assert.deepEqual([...new Set(ziele(lies('kinderspiele.html')))].sort(), kinder.sort());
   for (const f of ['spiele-zu-zweit.html', 'whatsapp-spiele.html']) for (const z of ziele(lies(f))) assert.ok(!casino.includes(z), f + ' -> ' + z);
 });
+test('Startseite: Casino-Kacheln nur im eigenen, versteckten Abschnitt', () => {
+  const teil = start.match(/<section class="block block-casino"[^>]* hidden>.*?<\/section>/s)[0];
+  const rest = start.replace(teil, '');
+  const casino = mit('casino'); assert.ok(casino.length >= 3);
+  for (const s of casino) { assert.ok(teil.includes(`data-slug="${s}"`)); assert.ok(!rest.includes(`href="/spiele/${s}"`), s); }
+  for (const s of mit('kinder')) assert.ok(!teil.includes(`data-slug="${s}"`), s);
+});

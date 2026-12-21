@@ -40,6 +40,10 @@ for (const k of Object.keys(SPIELE)) if (!spiele.has(k)) halt(`tools/seo-daten.m
 const alle = [...spiele.values()], N = alle.length;
 const gruppe = (s) => (s.kat.includes('casino') ? 'casino' : s.kat.includes('kinder') ? 'kinder' : 'rest');
 
+// Casino-Kacheln stehen nur im eigenen, zugeklappten Abschnitt
+const casinoTeil = (start.match(/<section class="block block-casino".*?<\/section>/s) || [''])[0];
+for (const s of alle) if ((gruppe(s) === 'casino') !== casinoTeil.includes(`data-slug="${s.slug}"`)) halt(`index.html: ${s.slug} – Casino-Spiele gehören nur in <section id="casino">`);
+
 // ---- Verwandte Spiele: Kinderspiele verlinken nur Kinderspiele, Casino wird nur von Casino verlinkt
 const eingehend = new Map(alle.map((s) => [s.slug, 0]));
 const verwandt = new Map();
@@ -72,7 +76,7 @@ start = meta(start, 'property', 'og:title', TITEL);
 start = meta(start, 'property', 'og:description', TEXT);
 start = start.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de' },
-  { '@type': 'ItemList', name: 'Browserspiele auf PlaySaal', numberOfItems: N, itemListElement: alle.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }] })}</script>`);
+  ...[['Browserspiele auf PlaySaal', alle.filter((x) => gruppe(x) !== 'casino')], ['Casino-Spiele mit Spielgeld', alle.filter((x) => gruppe(x) === 'casino')]].map(([name, l]) => ({ '@type': 'ItemList', name, numberOfItems: l.length, itemListElement: l.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }))] })}</script>`);
 schreib('index.html', start);
 
 // ---- Spielseiten: strukturierte Daten (nur wo noch keine von Hand stehen) und „Über das Spiel“
