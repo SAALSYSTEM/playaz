@@ -37,3 +37,8 @@ test('Startseite: Casino-Kacheln nur im eigenen, versteckten Abschnitt', () => {
   for (const s of casino) { assert.ok(teil.includes(`data-slug="${s}"`)); assert.ok(!rest.includes(`href="/spiele/${s}"`), s); }
   for (const s of mit('kinder')) assert.ok(!teil.includes(`data-slug="${s}"`), s);
 });
+test('Strukturierte Daten der Startseite enthalten keine Casino-Spiele', () => {
+  const ld = start.match(/ld\+json">(.*?)<\/script>/s)[1]; JSON.parse(ld);
+  for (const s of mit('casino')) assert.ok(!ld.includes('/spiele/' + s), s);
+  assert.equal(ld.split('"ListItem"').length - 1, kacheln.length - mit('casino').length);
+});

@@ -5,7 +5,7 @@
 //   node tools/seo.mjs --pruefen  schreibt nichts, meldet veraltete Dateien (Exit 1)
 //
 // Neues Spiel: Kachel in index.html, Zeile in seo-daten.mjs, dann dieses Skript. Mehr ist für SEO nicht nötig.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,14 @@ const roh = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 const halt = (t) => { console.error(t); process.exit(2); };
+
+// Besuchermessung (assets/besuche.js) immer als Letztes vor </body>; Konfiguration nur, wo sie noch fehlt
+function mitMessung(seite) {
+  const h = seite.replace(/<!--besuche-->.*?<!--\/besuche-->/s, ''), i = h.lastIndexOf('</body>');
+  if (i < 0) halt('</body> fehlt: ' + h.slice(0, 200));
+  const cfg = h.includes('/assets/playsaal-config.js') ? '' : '<script src="/assets/playsaal-config.js" defer></script>';
+  return h.slice(0, i) + `<!--besuche-->${cfg}<script src="/assets/besuche.js" defer></script><!--/besuche-->` + h.slice(i);
+}
 
 // ---- Quelle: Kacheln
 let start = lies('index.html');
@@ -74,9 +82,11 @@ start = start.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(TITEL)}</titl
 start = meta(start, 'name', 'description', TEXT);
 start = meta(start, 'property', 'og:title', TITEL);
 start = meta(start, 'property', 'og:description', TEXT);
+const offen = alle.filter((s) => gruppe(s) !== 'casino');
 start = start.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de' },
-  ...[['Browserspiele auf PlaySaal', alle.filter((x) => gruppe(x) !== 'casino')], ['Casino-Spiele mit Spielgeld', alle.filter((x) => gruppe(x) === 'casino')]].map(([name, l]) => ({ '@type': 'ItemList', name, numberOfItems: l.length, itemListElement: l.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }))] })}</script>`);
+  // Casino bewusst nicht: die Liste beschreibt, was die Startseite ohne Auswahl zeigt
+  { '@type': 'ItemList', name: 'Browserspiele auf PlaySaal', numberOfItems: offen.length, itemListElement: offen.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }] })}</script>`);
 schreib('index.html', start);
 
 // ---- Spielseiten: strukturierte Daten (nur wo noch keine von Hand stehen) und „Über das Spiel“
@@ -108,7 +118,7 @@ for (const s of alle) {
     const i = h.lastIndexOf('</body>'); if (i < 0) halt(f + ': </body> fehlt');
     h = h.slice(0, i) + `<!--seo-info-->${block}<!--/seo-info-->` + h.slice(i);
   }
-  schreib(f, h);
+  schreib(f, mitMessung(h));
 }
 
 // ---- Themenseiten im Portal-Rahmen (Kopf, Menü und Fuß aus dem Impressum)
@@ -126,7 +136,7 @@ for (const t of THEMEN) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'PlaySaal', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name: t.h1, item: url }] }] };
   const bild = ORIGIN + '/og-playsaal-1200x630.jpg';
   const mehr = [...THEMEN.filter((x) => x !== t).map((x) => ['/' + x.pfad, x.h1]), ...(t.mehr || [])];
-  schreib(`${t.pfad}.html`, `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t.titel)}</title><meta name="description" content="${esc(t.beschreibung)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="${esc(t.titel)}"><meta property="og:description" content="${esc(t.beschreibung)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${bild}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">${icons}<link rel="stylesheet" href="/assets/themen.css"><script type="application/ld+json">${json(ld)}</script></head><body><!-- erzeugt von tools/seo.mjs, Texte in tools/seo-daten.mjs -->${kopf}
+  schreib(`${t.pfad}.html`, mitMessung(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t.titel)}</title><meta name="description" content="${esc(t.beschreibung)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="${esc(t.titel)}"><meta property="og:description" content="${esc(t.beschreibung)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${bild}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">${icons}<link rel="stylesheet" href="/assets/themen.css"><script type="application/ld+json">${json(ld)}</script></head><body><!-- erzeugt von tools/seo.mjs, Texte in tools/seo-daten.mjs -->${kopf}
 <main class="thema">
 <h1>${esc(t.h1)}</h1>
 <p class="intro">${esc(t.intro)}</p>
@@ -135,7 +145,13 @@ ${t.gruppen.map((g) => `<section><h2>${esc(g.titel)}</h2><p>${esc(g.text)}</p>\n
 ${t.fragen.map(([f, a]) => `<h3>${esc(f)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
 <nav class="weiter-themen" aria-label="Weitere Themen"><h2>Weiter stöbern</h2><ul>${mehr.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ul></nav>
 </main>
-${fuss}`);
+${fuss}`));
+}
+
+// ---- Besuchermessung auf Startseite, Ratgebern und allen Spielseiten (Themenseiten bekommen sie oben)
+const gezaehlt = ['index.html', ...readdirSync(join(PUB, 'tipps')).filter((f) => f.endsWith('.html')).map((f) => 'tipps/' + f), ...readdirSync(join(PUB, 'spiele')).filter((f) => f.endsWith('.html')).map((f) => 'spiele/' + f)];
+for (const f of gezaehlt) {
+  schreib(f, mitMessung(lies(f)));
 }
 
 // ---- Sitemap und Adressprüfung

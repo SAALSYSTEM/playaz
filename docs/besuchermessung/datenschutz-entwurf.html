@@ -1,0 +1,13 @@
+<!-- ENTWURF, nicht veröffentlicht. Vor dem Einschalten prüfen lassen und in public/datenschutz.html hinter „Nutzungsstatistik der weiteren Spiele“ einfügen.
+     Dort gleichzeitig ersetzen:
+       alt: Wiederkehrende oder eindeutige Besucher erfassen wir nicht.
+       neu: In dieser Spielstatistik erfassen wir weder wiederkehrende noch eindeutige Besucher. Die getrennte Tageszählung ist unten beschrieben.
+     Rechtsgrundlage und Fristen stehen unter Vorbehalt der Prüfung. -->
+<h2 id="besucherzaehlung">Zählung der Tagesbesucher</h2>
+<p>Wir zählen, wie viele Besucher PlaySaal an einem Tag hat, über welche Art von Seite sie kommen und ob sie mindestens 10 oder 60 Sekunden aktiv spielen. So erkennen wir, welche Spiele gefallen und wo Besucher abbrechen.</p>
+<p>Dein Browser meldet dafür an unseren Dienstleister Supabase (Rechenzentrum in der EU, Irland): dass eine Seite geöffnet, ein Spiel begonnen oder eine der beiden Zeiten erreicht wurde, welches Spiel es war und eine grobe Herkunftsgruppe wie „Google“, „Social Media“ oder „direkt“. Die genaue Adresse der vorherigen Seite senden wir nicht mit.</p>
+<p>Damit du an einem Tag nicht mehrfach gezählt wirst, bildet der Server aus deiner IP-Adresse, der Browserkennung und einem täglich neuen Zufallswert einen Prüfwert. IP-Adresse und Browserkennung speichern wir dabei nicht. Zum Prüfwert merken wir uns bis zum Tagesende nur die Herkunftsgruppe und ob 10 oder 60 Sekunden erreicht wurden. Für jedes Spiel entsteht ein eigener Prüfwert, damit sich deine Spiele nicht miteinander verbinden lassen. Zufallswert und Prüfwerte löschen wir kurz nach Mitternacht. Am nächsten Tag erkennen wir dich nicht wieder. Zum Schutz vor Missbrauch bleibt ein weiterer Tages-Prüfwert der IP-Adresse rund einen Tag gespeichert.</p>
+<p>Danach bleiben nur Summen, die wir nach 400 Tagen löschen. Es gibt keine Verbindung zu deinem Konto oder deinen Spielständen, keine Werbung und keine Weitergabe zu Werbezwecken. Wir setzen keine Cookies.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, die Reichweite zu verstehen und die Spiele zu verbessern. Sendet dein Browser „Do Not Track“ oder „Global Privacy Control“, zählen wir dich nicht. Du kannst der Zählung auch hier für dieses Gerät widersprechen. Dafür speichert dein Browser nur einen Vermerk, dass du nicht gezählt werden möchtest:</p>
+<p><button type="button" data-besuche-knopf>Auf diesem Gerät nicht mitzählen</button></p>
+<script src="/assets/besuche.js" defer></script>

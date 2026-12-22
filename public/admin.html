@@ -75,6 +75,7 @@ select{min-height:40px;border-radius:10px;border:1px solid rgba(246,247,249,.2);
 <section id="inhalt" hidden>
   <div class="tabs" role="group" aria-label="Bereiche">
     <button class="btn klein" type="button" data-tab="uebersicht" aria-pressed="true">Übersicht</button>
+    <button class="btn klein" type="button" data-tab="besucher" aria-pressed="false">Besucher</button>
     <button class="btn klein" type="button" data-tab="spiele" aria-pressed="false">Spiele</button>
     <button class="btn klein" type="button" data-tab="spieltests" aria-pressed="false">Spieltests</button>
     <button class="btn klein" type="button" data-tab="katalog" aria-pressed="false">Kategorien &amp; Startseite</button>
@@ -96,10 +97,34 @@ select{min-height:40px;border-radius:10px;border:1px solid rgba(246,247,249,.2);
         <li><b>Aktive Spielzeit:</b> nur Zeit mit sichtbarem Tab und Eingaben in den letzten 15 Sekunden. Hintergrundtabs, Pausen und Menüs ohne Eingabe zählen nicht.</li>
         <li><b>Fortschritte:</b> Spielstand-Wert gestiegen (neues Level oder neuer Rekord). Keine genaue Rundenzahl, weil nicht jedes Spiel Runden meldet.</li>
         <li><b>Tage:</b> Kalendertage in Europe/Berlin.</li>
-        <li><b>Nicht gemessen:</b> eindeutige Besucher und wiederkehrende Nutzer. Es gibt bewusst keine Kennung, keinen Cookie und keinen Fingerabdruck, daher wäre jede solche Zahl erfunden.</li>
+        <li><b>Nicht in dieser Statistik:</b> eindeutige Besucher und wiederkehrende Nutzer. Tagesbesucher stehen, sobald eingeschaltet, getrennt im Reiter „Besucher“.</li>
         <li><b>Konten:</b> Profile mit gewähltem Spielernamen (nicht zu verwechseln mit Besuchern).</li>
       </ul></div>
     <div class="karte"><h2>Verlauf</h2><div class="scroll"><table id="tage"></table></div></div>
+  </div>
+
+  <div data-bereich="besucher" hidden>
+    <div class="tabs" role="group" aria-label="Zeitraum Besucher">
+      <button class="btn klein" type="button" data-btage="1" aria-pressed="false">Tag</button>
+      <button class="btn klein" type="button" data-btage="7" aria-pressed="true">7 Tage</button>
+      <button class="btn klein" type="button" data-btage="30" aria-pressed="false">30 Tage</button>
+      <label class="klein">bis <input type="date" id="besBis" style="min-height:36px;border-radius:10px;border:1px solid rgba(246,247,249,.2);background:#11121A;color:#f6f7f9;font:inherit;padding:0 8px;color-scheme:dark"></label>
+    </div>
+    <p class="klein" id="besZeit" role="status"></p>
+    <div class="zahlen" id="besZahlen"></div>
+    <div class="karte"><h2>Eigene Geräte</h2><p class="klein" id="besGeraet"></p><button class="btn klein" type="button" id="besFlag"></button></div>
+    <div class="karte"><h2>Nach Herkunft</h2><div class="scroll"><table id="besQuellen"></table></div></div>
+    <div class="karte"><h2>Nach Spiel</h2><div class="scroll"><table id="besSpiele"></table></div></div>
+    <div class="karte"><h2>Verlauf</h2><div class="scroll"><table id="besTage"></table></div></div>
+    <div class="karte"><h2>Was die Zahlen bedeuten</h2>
+      <ul class="klein">
+        <li><b>Tagesbesucher:</b> verschiedene Browser an einem Tag, keine Personen. Über mehrere Tage sind es <b>summierte Tagesbesucher</b>: Wer an drei Tagen kommt, zählt dreimal.</li>
+        <li><b>Aktiv ab 10 / 60 Sek.:</b> Tagesbesucher, die in einem Spielaufruf so lange aktiv gespielt haben. Es zählt nur Zeit mit sichtbarer Seite und Eingaben in den letzten 15 Sekunden.</li>
+        <li><b>Conversion:</b> aktive Tagesbesucher geteilt durch Tagesbesucher. Je Spiel bezogen auf die Besucher dieser Spielseite.</li>
+        <li><b>Abbruchquote:</b> Anteil der Spielstarts, die keine 10 aktiven Sekunden erreichen.</li>
+        <li><b>Herkunft:</b> erster gezählter Aufruf des Tages. WhatsApp und andere Apps geben sie oft nicht weiter und landen dann unter „Direkt / unbekannt“.</li>
+        <li><b>Nicht vergleichbar</b> mit Spielstatistik und Spieltests: Dort gelten andere Zählregeln, die unverändert weiterlaufen.</li>
+      </ul></div>
   </div>
 
   <div data-bereich="spiele" hidden>
@@ -140,5 +165,5 @@ select{min-height:40px;border-radius:10px;border:1px solid rgba(246,247,249,.2);
   <span>PlaySaal · Browserspiele ohne Anmeldung</span>
   <nav aria-label="Rechtliches"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
 </div></footer>
-<script src="/assets/umzug-config.js"></script><script src="/assets/site.js"></script><script src="/assets/playsaal-config.js"></script><script src="/assets/playsaal.js"></script><script src="/assets/admin.js"></script>
+<script src="/assets/umzug-config.js"></script><script src="/assets/site.js"></script><script src="/assets/playsaal-config.js"></script><script src="/assets/playsaal.js"></script><script src="/assets/besuche.js"></script><script src="/assets/admin.js"></script>
 </body></html>

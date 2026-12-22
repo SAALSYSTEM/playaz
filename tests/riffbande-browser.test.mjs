@@ -25,6 +25,11 @@ async function open(t,options={}){
   page.setDefaultTimeout(4000);
   await page.route('**/*',route=>{
     if(route.request().url()===url) return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+    // Gemeinsame PlaySaal-Skripte kommen aus dem Repo, Supabase ist nicht erreichbar: Das Spiel muss auch dann laufen.
+    const u=new URL(route.request().url());
+    if(u.host==='riffbande.test'&&/^\/assets\/(playsaal-config|playsaal|besuche|umzug)\.js$/.test(u.pathname))
+      return route.fulfill({body:readFileSync(new URL('../public'+u.pathname,import.meta.url)),contentType:'text/javascript'});
+    if(u.hostname.endsWith('.supabase.co')) return route.abort();
     errors.push(route.request().url());
     return route.abort();
   });
@@ -54,6 +59,11 @@ test('Handy, Querformat und Desktop zeigen alle Bedienelemente',async t=>{
       return r.x>=0&&r.y>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1;
     }));
     assert.ok(visible,width+' × '+height);
+    const frei=await page.evaluate(()=>{
+      const t=document.querySelector('#playsaal-ui').shadowRoot.querySelector('.tab').getBoundingClientRect();
+      return [...document.querySelectorAll('.cell,button')].every(el=>{const r=el.getBoundingClientRect();return r.left+r.width/4>=t.right||r.right<=t.left||r.bottom<=t.top||r.top>=t.bottom});
+    });
+    assert.ok(frei,'PlaySaal-Menü verdeckt ein Bedienelement bei '+width+' × '+height);
   }
 });
 test('Touch mit Animation, Abbruch, Speicherstand und Ton',async t=>{

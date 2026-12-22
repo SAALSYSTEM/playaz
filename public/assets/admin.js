@@ -25,6 +25,7 @@
     if (name === 'spieltests') startTests(); else stopTests();
     if (name === 'uebersicht' || name === 'spiele') statistik();
     if (name === 'spiele') blitzStatistik();
+    if (name === 'besucher') besucher();
     if (name === 'katalog') katalogLaden();
     if (name === 'fehler') fehlerLaden();
   }
@@ -180,6 +181,62 @@
     const k2 = mk('tr'); ['Spiel', 'Spielstarts', 'Aktive Spielzeit', 'Ø je Start', 'Fortschritte', 'Fehler'].forEach((h, i) => { const th = mk('th', h); if (i) th.className = 'z'; k2.append(th); }); sp.append(k2);
     (d.spiele || []).forEach((x) => { const tr = mk('tr'); const avg = x.starts ? min(x.spielzeit_s / x.starts) : '–'; tr.append(mk('td', x.name)); [zahl(x.starts), min(x.spielzeit_s), avg, zahl(x.abschluesse), zahl(x.fehler)].forEach((v) => tr.append(Object.assign(mk('td', v), { className: 'z' }))); sp.append(tr); });
   }
+
+  // Besuchermessung: eigene Tabellen, unabhängig von Spielstatistik und Spieltests (docs/BESUCHERMESSUNG.md)
+  let bTage = 7, bLauf = 0;
+  const QUELLEN = { google: 'Google', bing: 'Bing', suche: 'Andere Suche', ki: 'KI-Suche', social: 'Social Media', einladung: 'Einladung', andere: 'Andere Website', direkt: 'Direkt / unbekannt' };
+  const DREI = { blitzduell: 'Blitzduell', blindgekritzelt: 'Blind gekritzelt', kopfgleich: 'KOPFGLEICH' };
+  const datum = (x) => x.split('-').reverse().join('.');
+  const minusTag = (x, n) => { const d = new Date(x + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  function tabelle(id, kopf, zeilen) {
+    const t = $(id); leeren(t);
+    const reihe = (tag, werte) => { const tr = mk('tr'); werte.forEach((w, i) => tr.append(mk(tag, w, i ? 'z' : ''))); t.append(tr); };
+    if (!zeilen.length) { reihe('td', ['Keine Daten im Zeitraum.']); return; }
+    reihe('th', kopf); zeilen.forEach((z) => reihe('td', z));
+  }
+  function geraet() {
+    const B = window.PlaySaalBesuche, aus = B.ausgeschlossen();
+    $('besGeraet').textContent = aus ? 'Dieser Browser wird nicht mitgezählt.' : 'Dieser Browser wird mitgezählt. Schließe ihn auf jedem eigenen Gerät einmal aus.';
+    $('besFlag').textContent = aus ? 'Wieder mitzählen' : 'Dieses Gerät nicht mitzählen';
+  }
+  async function besucher() {
+    const lauf = ++bLauf; geraet();
+    const heute = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+    const feld = $('besBis'); feld.max = heute; if (!feld.value || feld.value > heute) feld.value = minusTag(heute, 1);
+    const r = await rpc('admin_besuche', { p_tage: bTage, p_bis: feld.value });
+    if (lauf !== bLauf) return;
+    const zeit = $('besZeit'), box = $('besZahlen'); leeren(box);
+    if (r.fehler) { ['besQuellen', 'besSpiele', 'besTage'].forEach((id) => leeren($(id))); zeit.textContent = 'Noch keine Besucherzahlen verfügbar. Die Messung ist nicht eingerichtet oder die Verbindung fehlt.'; return; }
+    const d = r.daten, s = d.summe, v = d.vorher, mehr = bTage > 1;
+    // Der erste Messtag ist angebrochen; eine Vorperiode zählt nur, wenn sie ganz dahinter liegt. Heute ist nie vollständig.
+    const vergleichbar = !!d.beginn && d.vor_von > d.beginn && d.bis < d.heute;
+    zeit.textContent = datum(d.von) + (mehr ? ' bis ' + datum(d.bis) : '') + (!d.beginn ? ' · Es liegen noch keine Messwerte vor.'
+      : vergleichbar ? ' · Vergleich mit ' + datum(d.vor_von) + (mehr ? ' bis ' + datum(d.vor_bis) : '')
+        : d.bis >= d.heute ? ' · Der laufende Tag ist unvollständig, deshalb ohne Vergleich.' : ' · Kein vollständiger Vergleichszeitraum (Messung seit ' + datum(d.beginn) + ').')
+      + (window.PlaySaalBesuche.an ? '' : ' · Die Messung ist ausgeschaltet.');
+    const prozent = (a, b) => b ? 100 * a / b : null, pz = (x) => x === null ? '–' : dez(Math.round(x * 10) / 10) + ' %';
+    const diff = (a, b, basis) => { if (!vergleichbar) return ''; const n = a - b; return (n > 0 ? '+' : n < 0 ? '−' : '±') + zahl(Math.abs(n)) + (basis >= 30 && b ? ' (' + (n < 0 ? '−' : '+') + dez(Math.round(1000 * Math.abs(n) / b) / 10) + ' %)' : '') + ' zur Vorperiode'; };
+    const punkte = (a, b) => { if (!vergleichbar || a === null || b === null) return ''; const n = Math.round((a - b) * 10) / 10; return (n > 0 ? '+' : n < 0 ? '−' : '±') + dez(Math.abs(n)) + ' Punkte zur Vorperiode'; };
+    const kachel = (wert, name, zusatz) => { const e = mk('div', null, 'zahl'); e.append(mk('b', wert), mk('span', name)); if (zusatz) e.append(document.createElement('br'), mk('span', zusatz)); box.append(e); };
+    const summ = mehr ? 'Summierte Tagesbesucher' : 'Tagesbesucher';
+    kachel(zahl(s.besucher), summ, diff(s.besucher, v.besucher, v.besucher));
+    if (mehr) kachel(dez(Math.round(10 * s.besucher / bTage) / 10), 'Ø Tagesbesucher', '');
+    kachel(zahl(s.aktiv10), 'Aktiv ab 10 Sek.' + (mehr ? ' (summiert)' : ''), diff(s.aktiv10, v.aktiv10, v.besucher));
+    kachel(zahl(s.aktiv60), 'Aktiv ab 60 Sek.' + (mehr ? ' (summiert)' : ''), diff(s.aktiv60, v.aktiv60, v.besucher));
+    kachel(pz(prozent(s.aktiv10, s.besucher)), 'Conversion ab 10 Sek.', punkte(prozent(s.aktiv10, s.besucher), prozent(v.aktiv10, v.besucher)));
+    kachel(pz(prozent(s.aktiv60, s.besucher)), 'Conversion ab 60 Sek.', punkte(prozent(s.aktiv60, s.besucher), prozent(v.aktiv60, v.besucher)));
+    kachel(zahl(s.aufrufe), 'Seitenaufrufe', diff(s.aufrufe, v.aufrufe, v.besucher));
+    kachel(zahl(s.starts), 'Spielstarts', diff(s.starts, v.starts, v.besucher));
+    const abbruch = (x) => x.starts ? Math.max(0, 100 - 100 * x.laeufe10 / x.starts) : null;
+    kachel(pz(abbruch(s)), 'Abbruchquote', punkte(abbruch(s), abbruch(v)));
+    const vk = vergleichbar ? ['Vorperiode'] : [], vw = (x) => vergleichbar ? [zahl(x.vorher)] : [];
+    tabelle('besQuellen', ['Herkunft', summ, ...vk, 'Ab 10 Sek.', 'Ab 60 Sek.', 'Conv. 10', 'Conv. 60'], d.quellen.map((x) => [QUELLEN[x.quelle] || x.quelle, zahl(x.besucher), ...vw(x), zahl(x.aktiv10), zahl(x.aktiv60), pz(prozent(x.aktiv10, x.besucher)), pz(prozent(x.aktiv60, x.besucher))]));
+    tabelle('besSpiele', ['Spiel', summ, 'Aufrufe', 'Starts', 'Ab 10 Sek.', ...vk, 'Ab 60 Sek.', 'Conv. 10', 'Conv. 60', 'Abbruch'], d.spiele.map((x) => [DREI[x.spiel] || C.namen[x.spiel] || x.spiel, zahl(x.besucher), zahl(x.aufrufe), zahl(x.starts), zahl(x.aktiv10), ...vw(x), zahl(x.aktiv60), pz(prozent(x.aktiv10, x.besucher)), pz(prozent(x.aktiv60, x.besucher)), pz(abbruch(x))]));
+    tabelle('besTage', ['Tag', 'Tagesbesucher', 'Ab 10 Sek.', 'Ab 60 Sek.', 'Seitenaufrufe'], d.tage.map((x) => [datum(x.day), zahl(x.besucher), zahl(x.aktiv10), zahl(x.aktiv60), zahl(x.aufrufe)]));
+  }
+  $('besFlag').addEventListener('click', () => { const B = window.PlaySaalBesuche; B.ausschliessen(!B.ausgeschlossen()); geraet(); });
+  $('besBis').addEventListener('change', besucher);
+  document.querySelectorAll('[data-btage]').forEach((b) => b.addEventListener('click', () => { bTage = Number(b.dataset.btage); document.querySelectorAll('[data-btage]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); besucher(); }));
 
   async function katalogLaden() {
     try {

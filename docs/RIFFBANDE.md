@@ -74,3 +74,7 @@ Für eine spätere Erweiterung um „Weiter spielen“, Umzug und Konto-Synchron
 
 Tagesaufgaben, Ranglisten, Eisfelder, Bomben und Spezialtiere sind mögliche Erweiterungen und gehören nicht zu dieser Version.
 
+
+## Spielstatistik und PlaySaal-Menü (Branch besuchermessung, 22.12.2026)
+
+`20261222080000_riffbande.sql` trägt das Spiel in `public.games` ein (`added_on` 2026-12-20). Damit gelten Spielstatistik, Favoriten und Konto-Spielstände wie bei den anderen Spielen. Die Seite lädt `playsaal-config.js` und `playsaal.js`; Regeln, Level und `riffbande.v1` bleiben unverändert. Zuerst das SQL ausführen, dann die Seite veröffentlichen.
