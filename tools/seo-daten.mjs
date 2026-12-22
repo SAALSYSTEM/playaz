@@ -165,7 +165,7 @@ export const THEMEN = [
       ['Gibt es bei Dame Schlagpflicht?', 'Ja. Hast du mehrere Schläge zur Wahl, darfst du frei entscheiden, musst einen Mehrfachsprung aber zu Ende führen. Die Dame zieht und schlägt beliebig weit.'],
       ['Kann ich online gegen andere spielen?', 'Bei den Brettspielen nicht. Zu zweit spielt ihr an einem Gerät. Live auf zwei Handys geht Blitzduell.']
     ],
-    mehr: [['/spiele/blitzduell', 'Blitzduell: live auf zwei Handys']]
+    mehr: [['/regeln', 'Spielregeln einfach erklärt'], ['/spiele/blitzduell', 'Blitzduell: live auf zwei Handys']]
   },
   {
     pfad: 'raetselspiele', kurz: 'Rätselspiele',
@@ -182,7 +182,8 @@ export const THEMEN = [
       ['Sind die Sudokus ohne Raten lösbar?', 'Ja. Jedes Sudoku in Neunmalklug hat genau eine Lösung und lässt sich allein mit Logik lösen. Es gibt vier Stufen von Leicht bis Experte.'],
       ['Welches Rätsel hat keinen Zeitdruck?', 'Schattenschritt läuft Zug um Zug, dort wartet alles auf dich. Auch in den Leveln von Ausfahrt frei und Leitungschaos zählen für die Sterne die Züge, nicht die Zeit. In den Tagesranglisten spielt die Zeit eine Rolle.'],
       ['Gibt es Rätsel für Kinder?', 'Ja, zum Beispiel Gleich, gleich! und Leuchtpfad ab 4 Jahren. Du findest sie auf der Seite mit den Kinderspielen.']
-    ]
+    ],
+    mehr: [['/regeln/sudoku', 'Sudoku: Regeln und Lösungstipps']]
   },
   {
     pfad: 'autospiele', kurz: 'Autospiele',

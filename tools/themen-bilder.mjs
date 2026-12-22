@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THEMEN, UEBER } from './seo-daten.mjs';
+import { REGELN_START } from './regeln-daten.mjs';
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', 'public'), require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require(join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'playwright')); }
@@ -23,12 +24,13 @@ const BILD = {
   'autospiele': ['Autospiele für Handy und PC', ['neon-coast', 'schraeglage', 'linke-spur', 'sternenfahrt']],
   'taegliche-spiele': ['Jeden Tag ein neues Rätsel', ['neunmalklug', 'putt-profi', 'papierpilot', 'kaperkurs']],
   'alle-spiele': ['Alle Spiele auf einen Blick', ['neonschwarm', 'plumpsglas', 'putt-profi', 'kruemel']],
+  'regeln': ['Spielregeln einfach erklärt', ['muehle', 'schach', 'backgammon', 'halma']],
   'ueber': ['Kostenlose Browserspiele', ['putt-profi', 'wasser-marsch', 'schach', 'neonschwarm']]
 };
 mkdirSync(join(PUB, 'bilder/themen'), { recursive: true });
 const browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-for (const t of [...THEMEN, UEBER]) {
+for (const t of [...THEMEN, REGELN_START, UEBER]) {
   const [titel, spiele] = BILD[t.pfad];
   await page.setContent(`<style>@font-face{font-family:D;src:url(${daten('assets/fonts/dela-gothic-one-latin-400-normal.woff2', 'font/woff2')})}
 @font-face{font-family:B;src:url(${daten('assets/fonts/barlow-latin-600-normal.woff2', 'font/woff2')})}
@@ -40,4 +42,4 @@ img.l{height:64px;display:block;margin-bottom:44px}h1{font:400 58px/1.12 D;margi
   await page.screenshot({ path: join(PUB, `bilder/themen/${t.pfad}-og.jpg`), type: 'jpeg', quality: 86 });
 }
 await browser.close();
-console.log('Vorschaubilder für', THEMEN.length + 1, 'Seiten geschrieben.');
+console.log('Vorschaubilder für', THEMEN.length + 2, 'Seiten geschrieben.');

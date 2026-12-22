@@ -20,7 +20,17 @@
 - [Autospiele für Handy und PC](https://playsaal.com/autospiele): Kostenlose Autospiele im Browser: Autobahnrennen, Verfolgungsjagd, Physik-Fahrspiel und ein Autospiel für Kinder ab 5. Ohne App, ohne Anmeldung.
 - [Tägliche Rätsel und Spiele](https://playsaal.com/taegliche-spiele): Jeden Tag ein neues Sudoku, neue Rätsel und neue Strecken, für alle gleich. Kostenlos im Browser und ohne Anmeldung spielbar.
 - [Alle Spiele in der Übersicht](https://playsaal.com/alle-spiele): Alle kostenlosen Browserspiele auf PlaySaal in einer Übersicht, mit kurzer Erklärung, Spielerzahl und Altersangabe. Ohne App, Werbung und Anmeldung.
+- [Spielregeln einfach erklärt](https://playsaal.com/regeln): Spielregeln kurz und mit Bildern erklärt: Mühle, Dame, Schach, Backgammon, Halma und Sudoku. Mit Antworten auf die typischen Streitfragen.
 - [Über PlaySaal](https://playsaal.com/ueber): Was ist PlaySaal? Kosten, Anmeldung, Geräte, Altersangaben, Spielstände und Datenschutz der deutschen Browserspiele-Seite kurz erklärt.
+
+## Spielregeln
+
+- [Mühle: Spielregeln einfach erklärt](https://playsaal.com/regeln/muehle): Mühle spielt man zu zweit mit je neun Steinen. Erst setzt ihr eure Steine abwechselnd auf das Brett, dann zieht ihr sie entlang der Linien. Drei eigene Steine in einer Reihe sind eine Mühle. Dafür nimmst du dem Gegner einen Stein weg. Wer nur noch zwei Steine hat oder nicht mehr ziehen kann, hat verloren.
+- [Dame: Spielregeln einfach erklärt](https://playsaal.com/regeln/dame): Dame spielt man zu zweit auf einem Brett mit 8 mal 8 Feldern und je zwölf Steinen. Die Steine ziehen schräg vorwärts auf den dunklen Feldern. Gegnerische Steine schlägst du, indem du sie überspringst. Schlagen ist Pflicht. Wer die letzte Reihe erreicht, bekommt eine Dame. Verloren hat, wer nicht mehr ziehen kann.
+- [Schach: Spielregeln für Anfänger](https://playsaal.com/regeln/schach): Schach spielt man zu zweit mit je 16 Figuren auf 64 Feldern. Weiß beginnt, dann zieht ihr abwechselnd. Jede Figur zieht anders. Ziel ist das Schachmatt: Der gegnerische König wird angegriffen und kann dem Angriff nicht mehr entkommen. Der König selbst wird nie geschlagen.
+- [Backgammon: Spielregeln einfach erklärt](https://playsaal.com/regeln/backgammon): Backgammon spielt man zu zweit mit je 15 Steinen und zwei Würfeln. Ihr zieht eure Steine in entgegengesetzter Richtung über 24 Punkte ins eigene Heimfeld und würfelt sie dort hinaus. Einzelne Steine des Gegners kannst du schlagen, sie müssen dann von vorn beginnen. Wer zuerst alle Steine draußen hat, gewinnt.
+- [Halma: Spielregeln einfach erklärt](https://playsaal.com/regeln/halma): Bei Halma bringst du alle deine Steine aus deiner Ecke in die gegenüberliegende Ecke. Ein Stein zieht ein Feld weit in jede Richtung oder springt über andere Steine, auch mehrmals hintereinander. Geschlagen wird nicht. Wer zuerst alle Steine im Ziel hat, gewinnt.
+- [Sudoku: Regeln und Lösungstipps](https://playsaal.com/regeln/sudoku): Fülle das Raster so, dass in jeder Zeile, in jeder Spalte und in jedem der neun 3-mal-3-Blöcke die Ziffern 1 bis 9 je genau einmal stehen. Einige Ziffern sind vorgegeben und bleiben stehen. Rechnen musst du nicht, es zählt nur Logik.
 
 ## Für Kinder
 

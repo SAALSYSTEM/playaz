@@ -29,7 +29,7 @@ test('Kinderspiele verlinken nur Kinderspiele', () => {
 });
 test('Casino-Spiele: nirgends verlinkt oder gelistet, noindex, Seite bleibt erreichbar', () => {
   const CASINO = ['texas-holdem', 'roulette', 'rocket-reels'];
-  const seiten = ['index.html', 'sitemap.xml', 'llms.txt', ...THEMEN.map((t) => t.pfad + '.html'), UEBER.pfad + '.html', ...kacheln.map(([s]) => `spiele/${s}.html`)];
+  const seiten = ['index.html', 'sitemap.xml', 'llms.txt', 'regeln.html', ...THEMEN.map((t) => t.pfad + '.html'), UEBER.pfad + '.html', ...kacheln.map(([s]) => `spiele/${s}.html`)];
   for (const c of CASINO) {
     for (const f of seiten) assert.ok(!lies(f).includes(`/spiele/${c}`), `${f} nennt ${c}`);
     assert.match(lies(`spiele/${c}.html`), /<meta name="robots" content="noindex"/, c);
