@@ -8,9 +8,9 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const SLUG = /^[a-z0-9-]{2,40}$/;
-  const hotUl = $('#hot .kacheln'), neuUl = $('#neu .kacheln'), freundeUl = $('#freunde .kacheln'), casinoUl = $('#casino .kacheln');
-  // Casino-Spiele erscheinen ausschließlich in der Kategorie Casino, auch wenn die Datenbank sie als Hot, Neu oder Favorit meldet.
-  const istCasino = (li) => (li.dataset.kategorien || '').split(',').includes('casino');
+  const hotUl = $('#hot .kacheln'), neuUl = $('#neu .kacheln'), freundeUl = $('#freunde .kacheln');
+  // Casino-Spiele haben keine Kachel und sind nur per direktem Link erreichbar. In der Datenbank gibt es die Kategorie weiter (Admin), hier wird sie übergangen.
+  const VERSTECKT = 'casino';
   if (!hotUl || !neuUl) return;
   const BASIS_HOT = hotUl.children.length;
   const registry = new Map();
@@ -55,7 +55,7 @@
     if (d.categories.length) { kats = d.categories.filter((c) => c.active); window.__katNamen = Object.fromEntries(d.categories.map((k) => [k.slug, k.name])); }
     d.games.forEach((g) => $$('.kachel[data-slug="' + g.slug + '"]').forEach((li) => { li.dataset.kategorien = g.categories.join(','); li.dataset.gelistet = g.listed ? '1' : '0'; }));
     // Hot-Block: Mitglieder und Reihenfolge aus der Datenbank
-    const wunsch = d.games.filter((g) => g.hot && g.listed && registry.has(g.slug) && !g.categories.includes('casino') && !istCasino(registry.get(g.slug))).sort((a, b) => a.rank - b.rank).map((g) => g.slug);
+    const wunsch = d.games.filter((g) => g.hot && g.listed && registry.has(g.slug)).sort((a, b) => a.rank - b.rank).map((g) => g.slug);
     if (wunsch.length) {
       const vorhanden = new Map($$('.kachel', hotUl).map((li) => [li.dataset.slug, li]));
       const neu = wunsch.map((s) => { const li = vorhanden.get(s) || registry.get(s).cloneNode(true); li.dataset.gelistet = '1'; $$('.fav', li).forEach((b) => b.remove()); return li; });
@@ -86,7 +86,7 @@
     const eintraege = [['alle', 'Alle']];
     if (window.PlaySaal && window.PlaySaal.user()) eintraege.push(['fav', '♥ Favoriten']);
     if (registry.has('blitzduell') && !kats.some(k => k.slug === 'live-duelle')) eintraege.push(['live-duelle', 'Live-Duelle']);
-    kats.slice().sort((a, b) => (a.slug === 'casino') - (b.slug === 'casino')).forEach((k) => eintraege.push([k.slug, k.name]));
+    kats.filter((k) => k.slug !== VERSTECKT).forEach((k) => eintraege.push([k.slug, k.name]));
     eintraege.forEach(([slug, name]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.kat = slug; b.setAttribute('aria-pressed', String(auswahl === slug));
       b.addEventListener('click', () => { auswahl = auswahl === slug && slug !== 'alle' ? 'alle' : slug; chips(); filtern(); });
@@ -99,16 +99,16 @@
     const gesehen = new Set(); let sichtbar = 0;
     const filtert = auswahl !== 'alle';
     const tipp = document.getElementById('mmTipp'); if (tipp) tipp.hidden = filtert; // MonkeyMatch-Tipp nur ohne Filter
-    [hotUl, neuUl, freundeUl, casinoUl, alleUl].filter(Boolean).forEach((ul) => {
+    [hotUl, neuUl, freundeUl, alleUl].filter(Boolean).forEach((ul) => {
       let n = 0;
       $$('.kachel', ul).forEach((li) => {
-        const ok = li.dataset.gelistet !== '0' && (istCasino(li) ? auswahl === 'casino' : !filtert || (auswahl === 'fav' ? favs.has(li.dataset.slug) : (li.dataset.kategorien || '').split(',').includes(auswahl)));
+        const ok = li.dataset.gelistet !== '0' && (!filtert || (auswahl === 'fav' ? favs.has(li.dataset.slug) : (li.dataset.kategorien || '').split(',').includes(auswahl)));
         const doppelt = filtert && gesehen.has(li.dataset.slug);
         li.hidden = !ok || doppelt;
         if (!li.hidden) { n++; gesehen.add(li.dataset.slug); }
       });
       ul.closest('.block').hidden = n === 0;
-      ul.dataset.lay = filtert || ul === alleUl || ul === casinoUl ? 'filter' : (ul === hotUl ? (hotUl.children.length === BASIS_HOT ? 'hot' : 'filter') : ul === freundeUl ? 'freunde' : 'neu');
+      ul.dataset.lay = filtert || ul === alleUl ? 'filter' : (ul === hotUl ? (hotUl.children.length === BASIS_HOT ? 'hot' : 'filter') : ul === freundeUl ? 'freunde' : 'neu');
       sichtbar += n;
     });
     leer.hidden = sichtbar > 0;
@@ -126,7 +126,7 @@
   const HERZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.600-9 9-9 9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
   function herzen() {
     const PS = window.PlaySaal; if (!herzenAn || !PS) return;
-    $$('.kachel').filter((li) => !istCasino(li)).forEach((li) => {
+    $$('.kachel').forEach((li) => {
       let b = $('.fav', li);
       if (!b) {
         b = document.createElement('button'); b.type = 'button'; b.className = 'fav'; b.innerHTML = HERZ;

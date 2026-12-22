@@ -1,0 +1,105 @@
+# PlaySaal
+
+> PlaySaal ist eine deutschsprachige Website mit 58 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
+
+- Angebot: 58 Spiele, davon 18 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
+- Kosten: kostenlos, keine Käufe und keine Abos
+- Werbung: keine Werbeanzeigen
+- Anmeldung: nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich
+- Geräte: Handy, Tablet und Computer mit aktuellem Browser
+- Sprache: Deutsch
+- Daten: keine Cookies, keine Werbe- oder Analysedienste Dritter. Anonyme Nutzungszahlen
+
+## Übersichten
+
+- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 18 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe für Kinder ab 4 und ab 5 Jahren.
+- [Online-Spiele zu zweit](https://playsaal.com/spiele-zu-zweit): Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App und ohne Anmeldung.
+- [Spiele für die WhatsApp-Gruppe](https://playsaal.com/whatsapp-spiele): Lustige Spiele für die WhatsApp-Gruppe: Link verschicken, im Browser spielen, Ergebnisse vergleichen. Kostenlos, ohne App und ohne Anmeldung.
+- [Brettspiele online spielen](https://playsaal.com/brettspiele): Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.
+- [Rätsel und Denkspiele](https://playsaal.com/raetselspiele): Kostenlose Rätsel und Denkspiele im Browser: Sudoku, Schiebe- und Rohr-Rätsel, Weichen stellen und mehr. Ohne App, ohne Werbung, ohne Anmeldung.
+- [Autospiele für Handy und PC](https://playsaal.com/autospiele): Kostenlose Autospiele im Browser: Autobahnrennen, Verfolgungsjagd, Physik-Fahrspiel und ein Autospiel für Kinder ab 5. Ohne App, ohne Anmeldung.
+- [Tägliche Rätsel und Spiele](https://playsaal.com/taegliche-spiele): Jeden Tag ein neues Sudoku, neue Rätsel und neue Strecken, für alle gleich. Kostenlos im Browser und ohne Anmeldung spielbar.
+- [Alle Spiele in der Übersicht](https://playsaal.com/alle-spiele): Alle kostenlosen Browserspiele auf PlaySaal in einer Übersicht, mit kurzer Erklärung, Spielerzahl und Altersangabe. Ohne App, Werbung und Anmeldung.
+- [Über PlaySaal](https://playsaal.com/ueber): Was ist PlaySaal? Kosten, Anmeldung, Geräte, Altersangaben, Spielstände und Datenschutz der deutschen Browserspiele-Seite kurz erklärt.
+
+## Für Kinder
+
+- [Dino-Leiterhelden](https://playsaal.com/spiele/dino-leiterhelden): Lauf mit dem kleinen Dino über Leitern nach oben, sammle seine drei Freunde ein und bring sie ins Baumhaus. Nach und nach kommen Rutschen, Ballons und Zauberhöhlen dazu. 210 Level. (ab 4 Jahren, 1 Spieler)
+- [Gleich, gleich!](https://playsaal.com/spiele/gleich-gleich): Karten aufdecken und Paare finden, die Kartennamen werden vorgelesen. Dein Kind spielt allein, gegen Fuchs Fiete oder mit dir zusammen an einem Gerät. 60 Level mit drei bis acht Paaren. (ab 4 Jahren, 1 allein, gegen Fuchs Fiete oder 2 an einem Gerät)
+- [Schneemann-Werkstatt](https://playsaal.com/spiele/schneemann-werkstatt): Rolle Schneekugeln mit dem Finger groß, stapele sie und schmücke deinen Schneemann mit Mütze, Möhre, Schal oder Besen. Die Tierfreunde haben Bildwünsche, die vorgelesen werden. Kein Zeitlimit und kein Scheitern. (ab 4 Jahren, 1 Spieler)
+- [Wasser Marsch!](https://playsaal.com/spiele/wasser-marsch): Finger halten, und das Wasser spritzt genau dorthin. Sind alle Feuer gelöscht, holt die Drehleiter die Katzen vom Dach und aus den Fenstern. 25 Level ohne Zeitdruck und ohne Scheitern. (ab 4 Jahren, 1 Spieler)
+- [Tuff-Tuff-Land](https://playsaal.com/spiele/tuff-tuff-land): Male Gleise mit dem Finger, Kurven und Weichen entstehen von selbst. Dann setzt dein Kind Bahnhöfe, Bäume und Häuser, und der Zug bringt Fahrgäste von Bahnhof zu Bahnhof. (ab 4 Jahren, 1 Spieler)
+- [Ab in den Stall!](https://playsaal.com/spiele/ab-in-den-stall): Male mit dem Finger einen Weg vom Tier zu seinem Zuhause. Küken, Ferkel, Kälbchen und Fohlen laufen ihn dann entlang. Mit Bach, Brücken und Gattern, aber ohne Scheitern. (ab 4 Jahren, 1 Spieler)
+- [Sternenpups](https://playsaal.com/spiele/sternenpups): Tippe eine erreichbare Wolke an, und das kleine Einhorn pupst sich mit Sternenstaub hinüber. 50 Level mit Zauberstab, Regenbogen und Schmetterlings-Taxi. Es kann nicht abstürzen und hat alle Zeit der Welt. (ab 4 Jahren, 1 Spieler)
+- [Tiertrumpf](https://playsaal.com/spiele/tiertrumpf): Lege eine Karte mit gleicher Farbe oder gleichem Tier ab. Wer zuerst keine Karten mehr hat, gewinnt gegen Fuchs Fiete. Drei Regelstufen, kein Zeitdruck. (ab 4 Jahren, 1 gegen Fuchs Fiete)
+- [Leuchtpfad](https://playsaal.com/spiele/leuchtpfad): Glühwürmchen Lumi zeigt einen leuchtenden Weg über die Trittsteine, dann gehen die Lichter aus. Dein Kind läuft den Weg aus dem Gedächtnis nach. Bei einem falschen Stein wird er einfach noch einmal gezeigt. (ab 4 Jahren, 1 Spieler)
+- [Fischhafen](https://playsaal.com/spiele/fischhafen): Führe den Hafenpinguin mit dem Finger: Netz auswerfen, Fische holen, den wackelnden Stapel zum Tresen tragen. Mit den Münzen kommen ein größeres Netz, ein Förderband und weitere Tresen dazu. Kein Zeitdruck. (ab 4 Jahren, 1 Spieler)
+- [Glibber](https://playsaal.com/spiele/glibber): Zieh den Schleim-Glibber mit dem Finger durch eine offene Welt. Er frisst alles, was kleiner ist als er: erst Blumen, dann Pilze, Büsche, Bäume, Häuser und am Ende eine Wolke. Es gibt kein Game-over. (ab 4 Jahren, 1 Spieler)
+- [Neon Coast – Sternenfahrt](https://playsaal.com/spiele/sternenfahrt): Das Auto fährt von allein, dein Kind wechselt nur die Spur: mit zwei Tasten oder durch Wischen. Sterne sammeln, Hütchen ausweichen. Eine Berührung macht nur „Hoppla!“, ein Game-over gibt es nicht. 50 Level. (ab 5 Jahren, 1 Spieler)
+- [Hexis Zaubersuppe](https://playsaal.com/spiele/hexis-zaubersuppe): Hexe Hexi braucht Zutaten nach einem Bildrezept. Dein Kind zählt bis drei, zieht alles in den Kessel und verzaubert am Ende Kater Kasimir. Eine falsche Zutat macht nur „Puff!“. (ab 5 Jahren, 1 Spieler)
+- [Tier-Ski](https://playsaal.com/spiele/tier-ski): Hase, Fuchs, Pinguin oder Bär fahren von selbst bergab. Dein Kind lenkt, duckt sich unter Ästen und springt über Schanzen. Mit den Münzen kommen neue Tiere dazu. (ab 5 Jahren, 1 Spieler)
+- [Krümel](https://playsaal.com/spiele/kruemel): Ein Jump’n’Run mit der Maus Krümel: Kochlöffel-Leitern hochklettern, Krümel sammeln, Kätzchen ausweichen. Käse macht groß, Minze macht klein. 110 Level in 12 Welten, nach einem Sturz geht es am letzten Fähnchen weiter. (1 Spieler)
+- [Eiszeit](https://playsaal.com/spiele/eiszeit): Die Pinguine knacken das Eis, du machst daraus Erdbeereis und verkaufst es an Eisbärbabys, Robben und Babymammuts. Mit den Münzen baust du deine Eiswelt aus. Gelaufen wird einfach mit dem Finger. (1 Spieler)
+- [Plumpsglas](https://playsaal.com/spiele/plumpsglas): Lass Tiere ins Glas fallen. Berühren sich zwei gleiche, wird daraus das nächstgrößere, vom Küken bis zum Einhorn. Schluss ist, wenn das Glas überläuft. Im Tagesglas bekommen alle dieselben Tiere. (1 Spieler)
+- [Riffbande](https://playsaal.com/spiele/riffbande): Verbinde mindestens drei gleiche Meerestiere mit dem Finger. Schließt du die Kette zum Ring, sammelst du alle Tiere dieser Art auf einmal. 24 Riffe mit begrenzten Zügen, aber ohne Zeitdruck. (1 Spieler)
+
+## Mit Freunden per Link
+
+- [Blitzduell](https://playsaal.com/spiele/blitzduell): Zwei Leute, zwei Geräte, fünf kurze Runden in Echtzeit: Reaktion, Gedächtnis, Tempo, Adlerauge und Zeitgefühl. Du erstellst einen Raum und schickst den Link oder den sechsstelligen Code weiter. Eine Partie dauert etwa zwei Minuten. (2 Spieler live auf zwei Geräten)
+- [Blind gekritzelt](https://playsaal.com/spiele/blindgekritzelt): Du zeichnest 15 Sekunden lang, aber deine Linie verschwindet sofort. Danach siehst du dein Werk und kannst es in eine private Galerie stellen. Freunde bekommen per Link dasselbe Motiv und stimmen ab. (Allein oder bis zu 30 Bilder in einer Galerie)
+- [KOPFGLEICH](https://playsaal.com/spiele/kopfgleich): Beantworte sieben verrückte Fragen und schick den Link weiter. Wer mitmacht, sieht sofort, wie viele Antworten übereinstimmen. Ihr müsst nicht gleichzeitig online sein. (Paare, Freunde und Gruppen, zeitversetzt)
+
+## Rätsel und Denkspiele
+
+- [Neunmalklug](https://playsaal.com/spiele/neunmalklug): Sudoku mit Notizen, Tipps und vier Stufen von Leicht bis Experte. Jedes Rätsel ist eindeutig und ohne Raten lösbar. Jeden Tag gibt es außerdem ein Tages-Sudoku, das für alle gleich ist. (1 Spieler)
+- [Ausfahrt frei](https://playsaal.com/spiele/ausfahrt-frei): Schiebe die Fahrzeuge auf dem Bauhof hin und her, bis der Betonmischer zur Ausfahrt kommt. Jedes fährt nur in Längsrichtung. 30 Level und jeden Tag ein neues Rätsel für alle. (1 Spieler)
+- [Leitungschaos](https://playsaal.com/spiele/leitungschaos): Tippe Rohrstücke an und drehe sie, bis das Wasser vom Hydranten zu allen Häusern fließt. 30 Level und jeden Tag ein neues Rätsel für alle. (1 Spieler)
+- [Schattenschritt](https://playsaal.com/spiele/schattenschritt): Du ziehst Feld für Feld, danach ziehen die Skelett-Wachen. Rote Felder zeigen, was sie sehen. Schleich dich vorbei, nutze Schatten und hol den Schlüssel. 24 Rätsel-Level. (1 Spieler)
+- [Stellwerk](https://playsaal.com/spiele/stellwerk): Als Fahrdienstleiter stellst du Weichen und ziehst Signale, damit jeder Zug am passenden Ziel ankommt. Drei Störungen beenden die Schicht, ein Zusammenstoß sofort. 30 Stellwerke. (1 Spieler)
+- [Kristallrausch](https://playsaal.com/spiele/kristallrausch): Grabe dich durch 20 Höhlen, sammle genug Kristalle und erreiche rechtzeitig den Ausgang. Vorsicht: Untergrabene Felsbrocken fallen. (1 Spieler)
+- [Zahlensturm](https://playsaal.com/spiele/zahlensturm): Lenke deine Gruppe durch Rechentore: Plus, Mal, Minus und Geteilt ändern sofort ihre Größe. Wer im Kopf schneller rechnet, steht am Ende mit mehr Figuren vor dem Boss. 20 Level. (1 Spieler)
+
+## Brettspiele
+
+- [Mühle](https://playsaal.com/spiele/muehle): Setzen, ziehen, Mühle schließen, Stein wegnehmen. Du spielst gegen Opa Willi, Tante Gisela oder Professor Mühlberg oder zu zweit an einem Gerät. Züge lassen sich zurücknehmen. (1 gegen den Computer oder 2 an einem Gerät)
+- [Dame](https://playsaal.com/spiele/dame): Dame auf dem 8×8-Brett mit Schlagpflicht, Mehrfachsprung und fliegender Dame. Drei Computergegner von gemütlich bis meisterlich oder zu zweit an einem Gerät. (1 gegen den Computer oder 2 an einem Gerät)
+- [Schach](https://playsaal.com/spiele/schach): Schach mit allen Regeln: Rochade, en passant, Umwandlung, Matt und Remis. Du spielst gegen drei verschieden starke Computergegner oder zu zweit an einem Gerät. (1 gegen den Computer oder 2 an einem Gerät)
+- [Backgammon](https://playsaal.com/spiele/backgammon): Würfeln, ziehen, schlagen, abtragen: der Klassiker im Hochformat fürs Handy. Du spielst gegen drei verschieden starke Computergegner oder zu zweit an einem Gerät. (1 gegen den Computer oder 2 an einem Gerät)
+- [Halma](https://playsaal.com/spiele/halma): Bring deine 19 Steine auf dem 16×16-Brett als Erster in die gegenüberliegende Ecke. Sprungketten bringen dich am schnellsten voran. Drei Computerstufen oder zu zweit an einem Gerät. (1 gegen den Computer oder 2 an einem Gerät)
+
+## Autos und Rennen
+
+- [Linke Spur](https://playsaal.com/spiele/linke-spur): Nachts auf der Autobahn: Überhole möglichst knapp, halte die Kombo und bring das Auto heil durch die Baustellen. Mit den Münzen tunst und lackierst du deinen Wagen in der Garage. (1 Spieler)
+- [Neon Coast – Fluchtwagen](https://playsaal.com/spiele/neon-coast): Schnapp dir Geldkoffer, häng die Polizei ab und bring die Beute ins Versteck. Je länger du nicht sicherst, desto mehr ist der nächste Koffer wert, aber auch die Fahndung wird härter. Gesteuert wird mit Lenkleiste, Gas und Handbremse. (1 Spieler)
+- [Schräglage](https://playsaal.com/spiele/schraeglage): Du steuerst Geländewagen, Monstertruck und LKW nur mit Gas und Bremse über Hügel, Wippen und Brücken. In der Luft entscheidet dein Gefühl, ob das Fahrzeug auf den Rädern landet. 60 Level mit Goldzeiten. (1 Spieler)
+- [Rote Welle](https://playsaal.com/spiele/rote-welle): Ein Tipp auf eine Straße schaltet ihre Ampel. Lass alle Autos über die verschneite Kreuzung, ohne dass es kracht oder jemand zu lange wartet. Im Tagesverkehr fahren für alle dieselben Autos. (1 Spieler)
+
+## Action
+
+- [Neonschwarm](https://playsaal.com/spiele/neonschwarm): Dein Raumschiff folgt dem Finger und feuert von selbst. Nach jeder Alien-Welle wählst du eins von drei Upgrades. 90 Level mit Bossen, danach wartet der Endlosmodus. (1 Spieler)
+- [Kaperkurs](https://playsaal.com/spiele/kaperkurs): Zurückziehen, zielen, loslassen: So feuerst du deine Schiffskanone ab. Wind und Seegang mischen mit, gegnerische Kugeln wehrst du durch Antippen ab. Nach jedem Sieg suchst du dir eine Beute aus. (1 Spieler)
+- [Letzte Bastion](https://playsaal.com/spiele/letzte-bastion): Dein Held steht in der Mitte, Skelette stürmen aus drei Toren. Tippe in ihre Richtung, um zuzuschlagen. Nach jeder Welle wählst du eine von drei Verstärkungen. (1 Spieler)
+- [Kerkerlauf](https://playsaal.com/spiele/kerkerlauf): Dein Held rennt von selbst: Wische zum Ausweichen, nach oben zum Springen und tippe, um Skelette zu besiegen. Mit dem Gold schaltest du neue Helden frei. (1 Spieler)
+- [Geisterschloss](https://playsaal.com/spiele/geisterschloss): Du läufst in Ich-Perspektive durch 20 dunkle Schlossflure, sammelst Knoblauch und vertreibst damit Geister, Hexen und Spinnen. (1 Spieler)
+- [Hau die Kakerlake!](https://playsaal.com/spiele/hau-die-kakerlake): Triff die Cartoon-Kakerlaken mit dem Spielzeughammer, bevor sie die freien Sitze im Parlament besetzen. Treffer in Folge geben Kombos bis ×3. 30 Level und eine Dauersitzung. (1 Spieler)
+- [Turmschicht](https://playsaal.com/spiele/turmschicht): Retro-Arcade in Pixelgrafik: Brich aus einem Stahlturm aus, schalte Leitern mit Hebeln um und häng die Jäger ab. 30 Level in zwei Bestzeit-Modi. (1 Spieler)
+
+## Geschicklichkeit
+
+- [Hochstapler](https://playsaal.com/spiele/hochstapler): Tippe im richtigen Moment und setz jedes Stockwerk genau auf das darunter. Was übersteht, wird abgesägt. Drei genaue Treffer in Folge geben sogar Fläche zurück. (1 Spieler)
+- [Schwindelfrei](https://playsaal.com/spiele/schwindelfrei): Eine Kugel rollt von allein über Stahlträger hoch über der Stadt. Ein Tipp wechselt die Richtung, daneben geht es nur nach unten. (1 Spieler)
+- [Punktlandung](https://playsaal.com/spiele/punktlandung): Ein Zeiger kreist um einen Ring. Tippe genau dann, wenn er im Zielfeld ist. Jeder Treffer macht ihn schneller und das Ziel kleiner, ein Fehler beendet den Lauf. (1 Spieler)
+- [Seitenwechsel](https://playsaal.com/spiele/seitenwechsel): Ein Finger, eine Regel: Tippe, um die Wand zu wechseln, und weich den Stacheln aus. Jeden Tag fahren alle denselben neuen Kurs. (1 Spieler)
+- [Putt-Profi](https://playsaal.com/spiele/putt-profi): Finger zurückziehen, zielen, loslassen: 3D-Minigolf auf 162 Bahnen mit Burg, Tunneln und Windmühle. Sterne gibt es für Par und besser. Die Tagesrunde ist für alle gleich. (1 Spieler)
+- [Dartfieber](https://playsaal.com/spiele/dartfieber): Zwei Tipps pro Wurf: erst die Seite stoppen, dann die Höhe. Der Wind schiebt mit. Goldene Bonusziele geben drei zusätzliche Pfeile. Die Tageschallenge ist für alle gleich. (1 Spieler)
+- [Papierpilot](https://playsaal.com/spiele/papierpilot): Wirf den Papierflieger vom Dach und lenke ihn durch Ringe und Aufwinde, vorbei an Bäumen und Türmen. Es zählt die Weite. Jeden Tag gibt es eine neue Strecke für alle. (1 Spieler)
+- [Jungle Runner](https://playsaal.com/spiele/jungle-runner): Wische dich durch den Dschungel: über Baumstämme springen, unter Ästen durchrutschen, Nashorn, Elefant und Affe ausweichen. 30 Level in fünf Welten und ein Endlosmodus. (1 Spieler)
+- [SprungSebi](https://playsaal.com/spiele/sprungsebi): Spring mit Sebi immer weiter nach oben, bevor das Hochwasser ihn einholt. Sprungfedern, bewegliche Plattformen und Jetpacks helfen. 30 Level. (1 Spieler)
+
+## Abenteuer und Aufbau
+
+- [Richtfest](https://playsaal.com/spiele/richtfest): Ein Rollenspiel im Stil alter Handheld-Spiele: Fange zwölf Baumonster auf der Baustelle, trainiere dein Team und hol dir in der Baumeister-Arena drei Orden. (1 Spieler)
+- [Anbiss](https://playsaal.com/spiele/anbiss): Angeln am Moorsee mit Pose, Grundmontage oder Spinnköder. Zwölf Fischarten beißen je nach Tageszeit und Wetter unterschiedlich, im Drill zählt das Gefühl für die Bremse. (1 Spieler)
+- [Sondengänger](https://playsaal.com/spiele/sondengaenger): Geh mit dem Metalldetektor über Äcker, Burghänge und Römerlager. Deute die Signale, orte den Fund, grabe ihn aus und säubere ihn. Jeden Tag gibt es ein neues Feld. (1 Spieler)
+- [Stammvölker](https://playsaal.com/spiele/stammvoelker): Mach aus zwölf Überlebenden ein Volk: Bäume fällen und nachpflanzen, Hütten bauen und Holz, Stein und Nahrung im Blick behalten. (1 Spieler)
+- [MySupermarkt](https://playsaal.com/spiele/mysupermarkt): Aus einem kleinen Laden wird ein 3D-Supermarkt: Ware liefern, Regale füllen, Kunden bedienen, Mitarbeiter einstellen und den Onlineversand aufbauen. 20 Meilensteine. (1 Spieler)

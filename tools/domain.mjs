@@ -9,7 +9,7 @@
 // Share-Links in den Spielen lesen den canonical-Link, müssen also nicht angefasst werden.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { THEMEN } from './seo-daten.mjs';
+import { THEMEN, UEBER } from './seo-daten.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,10 +17,10 @@ const PUB = join(ROOT, 'public');
 const SPIELDATEIEN = readdirSync(join(PUB, 'spiele')).filter((f) => f.endsWith('.html')).sort();
 const TIPPS = readdirSync(join(PUB, 'tipps')).filter((f) => f.endsWith('.html')).sort().map((f) => 'tipps/' + f);
 const EIGENE_ANDERE = ['https://monkeymatch.lol']; // eigenes Spiel auf eigener Domain, Link von der Startseite
-const html = ['index.html', 'impressum.html', 'datenschutz.html', '404.html', 'umzug.html', ...THEMEN.map((t) => t.pfad + '.html'), ...TIPPS,
+const html = ['index.html', 'impressum.html', 'datenschutz.html', '404.html', 'umzug.html', ...[...THEMEN, UEBER].map((t) => t.pfad + '.html'), ...TIPPS,
   ...SPIELDATEIEN.map((f) => 'spiele/' + f)];
 // Seiten, die in die Sitemap gehören. Private/noindex-Prototypen bleiben direkt erreichbar, aber unsichtbar.
-const SITEMAP = ['/', ...THEMEN.map((t) => '/' + t.pfad), ...SPIELDATEIEN.filter((f) => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(join(PUB, 'spiele', f), 'utf8')))
+const SITEMAP = ['/', ...[...THEMEN, UEBER].map((t) => '/' + t.pfad), ...SPIELDATEIEN.filter((f) => !/<meta name="robots" content="[^"]*noindex/i.test(readFileSync(join(PUB, 'spiele', f), 'utf8')))
   .map((f) => '/spiele/' + f.replace(/\.html$/, '')), ...TIPPS.map((f) => '/' + f.replace(/\.html$/, '')), '/impressum', '/datenschutz'];
 
 const read = (f) => readFileSync(join(PUB, f), 'utf8');

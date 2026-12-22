@@ -29,9 +29,6 @@ export const SPIELE = {
   'neunmalklug': s('Sudoku mit Notizen, Tipps und vier Stufen von Leicht bis Experte. Jedes Rätsel ist eindeutig und ohne Raten lösbar. Jeden Tag gibt es außerdem ein Tages-Sudoku, das für alle gleich ist.'),
   'tuff-tuff-land': s('Male Gleise mit dem Finger, Kurven und Weichen entstehen von selbst. Dann setzt dein Kind Bahnhöfe, Bäume und Häuser, und der Zug bringt Fahrgäste von Bahnhof zu Bahnhof.', ALLEIN, 4),
   'putt-profi': s('Finger zurückziehen, zielen, loslassen: 3D-Minigolf auf 162 Bahnen mit Burg, Tunneln und Windmühle. Sterne gibt es für Par und besser. Die Tagesrunde ist für alle gleich.'),
-  'texas-holdem': s('No Limit Hold’em am 6er-Tisch gegen fünf Computergegner mit eigenem Spielstil, als Cash-Game oder Sit & Go. Gespielt wird nur mit virtuellen Coins ohne Geldwert. Empfohlen ab 18.'),
-  'roulette': s('Europäisches Roulette mit einer Null und allen klassischen Tischwetten. Es gibt nur virtuelle Coins ohne Geldwert, keine Einzahlung und keine Auszahlung. Empfohlen ab 18.'),
-  'rocket-reels': s('Ein Walzenspiel im Weltraum mit fünf Walzen, zehn Gewinnlinien und Freispielen. Gespielt wird nur mit virtuellen Space Coins ohne Geldwert. Empfohlen ab 18.'),
   'schattenschritt': s('Du ziehst Feld für Feld, danach ziehen die Skelett-Wachen. Rote Felder zeigen, was sie sehen. Schleich dich vorbei, nutze Schatten und hol den Schlüssel. 24 Rätsel-Level.'),
   'letzte-bastion': s('Dein Held steht in der Mitte, Skelette stürmen aus drei Toren. Tippe in ihre Richtung, um zuzuschlagen. Nach jeder Welle wählst du eine von drei Verstärkungen.'),
   'kerkerlauf': s('Dein Held rennt von selbst: Wische zum Ausweichen, nach oben zum Springen und tippe, um Skelette zu besiegen. Mit dem Gold schaltest du neue Helden frei.'),
@@ -68,7 +65,34 @@ export const SPIELE = {
   'anbiss': s('Angeln am Moorsee mit Pose, Grundmontage oder Spinnköder. Zwölf Fischarten beißen je nach Tageszeit und Wetter unterschiedlich, im Drill zählt das Gefühl für die Bremse.')
 };
 
-// Eigene Themenseiten. Auswahl bewusst von Hand; Casino-Spiele gehören auf keine davon (tools/seo.mjs bricht sonst ab).
+// Seitentitel und Beschreibung, wo die Spielseite selbst nur den Namen nennt. Überschreibt <title> und (falls gesetzt) die Beschreibung,
+// nicht den Text geteilter Links. Bewusst ohne KOPFGLEICH, Blitzduell, Blind gekritzelt und Riffbande (laufende Tests).
+export const META = {
+  'anbiss': ['Anbiss: Angelspiel in 3D, kostenlos im Browser | PlaySaal'],
+  'eiszeit': ['Eiszeit: 3D-Pinguinspiel für Kinder, kostenlos | PlaySaal'],
+  'hochstapler': ['Hochstapler: Turm bauen, Stockwerke stapeln | PlaySaal', 'Turmbau-Spiel mit einem Finger: Setz jedes Stockwerk genau auf das darunter. Was übersteht, wird abgesägt. Kostenlos im Browser, ohne Anmeldung.'],
+  'linke-spur': ['Linke Spur: 3D-Autobahnrennen im Browser | PlaySaal', '3D-Autobahnrennen bei Nacht: knapp überholen, Kombos halten, Baustellen überstehen und das Auto in der Garage tunen. Kostenlos und ohne Anmeldung.'],
+  'richtfest': ['Richtfest: Monster fangen im Retro-Rollenspiel | PlaySaal', 'Retro-Rollenspiel auf der Baustelle: Fange zwölf Baumonster, trainiere dein Team und hol dir in der Arena drei Orden. Kostenlos im Browser.'],
+  'schwindelfrei': ['Schwindelfrei: 3D-Kugelspiel mit einem Finger | PlaySaal', 'Eine Kugel rollt über Stahlträger hoch über der Stadt. Ein Tipp wechselt die Richtung. 3D-Geschicklichkeitsspiel, kostenlos und ohne Anmeldung.'],
+  'sondengaenger': ['Sondengänger: Schatzsuche mit Metalldetektor | PlaySaal'],
+  'sprungsebi': ['SprungSebi: Jump’n’Run gegen das Hochwasser | PlaySaal', 'Spring immer weiter nach oben, bevor das Hochwasser dich einholt. 30 Level mit Sprungfedern und Jetpacks, kostenlos und ohne Anmeldung.'],
+  'stammvoelker': ['Stammvölker: Aufbauspiel in 3D im Browser | PlaySaal'],
+  'stellwerk': ['Stellwerk: Weichen stellen als Fahrdienstleiter | PlaySaal'],
+  'schraeglage': ['SCHRÄGLAGE: Physik-Fahrspiel mit 60 Leveln | PlaySaal'],
+  'zahlensturm': ['ZAHLENSTURM: Kopfrechnen-Spiel als 3D-Lauf | PlaySaal'],
+  'mysupermarkt': ['MySupermarkt: Supermarkt-Spiel in 3D | PlaySaal'],
+  'turmschicht': ['Turmschicht: Retro-Kletterspiel mit 30 Leveln | PlaySaal'],
+  'kruemel': ['Krümel – Die große Käsejagd: Jump’n’Run | PlaySaal'],
+  'glibber': ['Glibber – Friss dich groß! Spiel für Kinder ab 4 | PlaySaal'],
+  'neunmalklug': ['Neunmalklug: Sudoku online, jeden Tag neu | PlaySaal'],
+  'muehle': ['Mühle online: gegen Computer oder zu zweit | PlaySaal'],
+  'dame': ['Dame online: gegen Computer oder zu zweit | PlaySaal'],
+  'schach': ['Schach online: gegen Computer oder zu zweit | PlaySaal'],
+  'backgammon': ['Backgammon online: gegen Computer oder zu zweit | PlaySaal'],
+  'halma': ['Halma online: gegen Computer oder zu zweit | PlaySaal']
+};
+
+// Eigene Themenseiten. Auswahl bewusst von Hand. Casino-Spiele haben keine Kachel und stehen auf keiner davon (nur per direktem Link, noindex).
 const K4 = ['dino-leiterhelden', 'gleich-gleich', 'schneemann-werkstatt', 'wasser-marsch', 'tuff-tuff-land', 'ab-in-den-stall', 'sternenpups', 'tiertrumpf', 'leuchtpfad', 'fischhafen', 'glibber'];
 export const THEMEN = [
   {
@@ -123,5 +147,121 @@ export const THEMEN = [
       ['Wer sieht unsere Ergebnisse?', 'Nur wer den Link hat. Links lassen sich aber weiterleiten. Teilt deshalb nichts Privates. Galerien bei Blind gekritzelt laufen nach sieben Tagen ab.']
     ],
     mehr: [['/tipps/whatsapp-challenges', '4 WhatsApp-Challenges für Gruppen'], ['/tipps/zeichenspiele', '5 Zeichenspiele für Freunde'], ['/tipps/blindzeichnen-ideen', '50 Aufgaben zum Blindzeichnen']]
+  },
+  {
+    pfad: 'brettspiele', kurz: 'Brettspiele',
+    titel: 'Brettspiele online: Mühle, Dame, Schach kostenlos | PlaySaal',
+    beschreibung: 'Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.',
+    h1: 'Brettspiele online spielen',
+    intro: 'Mühle, Dame, Schach, Backgammon und Halma laufen direkt im Browser, am Handy im Hochformat oder am Computer. Du spielst gegen einen von drei Computergegnern oder zu zweit an einem Gerät. Angefangene Partien bleiben gespeichert.',
+    gruppen: [
+      { titel: 'Schnell gelernt', text: 'Die Regeln passen in ein paar Sätze, eine Partie dauert nicht lange.', spiele: ['muehle', 'dame'] },
+      { titel: 'Zum Vorausdenken', text: 'Hier gewinnt, wer weiter plant als der andere.', spiele: ['schach', 'halma'] },
+      { titel: 'Mit Würfelglück', text: 'Glück gehört dazu, gute Züge zählen trotzdem.', spiele: ['backgammon'] }
+    ],
+    fragen: [
+      ['Wie stark sind die Computergegner?', 'Es gibt drei. Opa Willi spielt gemütlich und macht absichtlich Fehler, Tante Gisela ist geübt, Professor Mühlberg spielt so stark, wie es in etwa einer Sekunde Bedenkzeit geht. Bei ihm lassen sich Züge nicht zurücknehmen.'],
+      ['Welche Regeln gelten bei Mühle?', 'Jeder hat neun Steine. Erst wird gesetzt, dann gezogen, mit drei Steinen darf man springen. Wer eine Mühle schließt, nimmt einen gegnerischen Stein. Steine in einer geschlossenen Mühle sind geschützt, solange es andere gibt.'],
+      ['Gibt es bei Dame Schlagpflicht?', 'Ja. Hast du mehrere Schläge zur Wahl, darfst du frei entscheiden, musst einen Mehrfachsprung aber zu Ende führen. Die Dame zieht und schlägt beliebig weit.'],
+      ['Kann ich online gegen andere spielen?', 'Bei den Brettspielen nicht. Zu zweit spielt ihr an einem Gerät. Live auf zwei Handys geht Blitzduell.']
+    ],
+    mehr: [['/spiele/blitzduell', 'Blitzduell: live auf zwei Handys']]
+  },
+  {
+    pfad: 'raetselspiele', kurz: 'Rätselspiele',
+    titel: 'Rätselspiele kostenlos: Sudoku, Logik und Denkspiele | PlaySaal',
+    beschreibung: 'Kostenlose Rätsel und Denkspiele im Browser: Sudoku, Schiebe- und Rohr-Rätsel, Weichen stellen und mehr. Ohne App, ohne Werbung, ohne Anmeldung.',
+    h1: 'Rätsel und Denkspiele',
+    intro: 'Sudoku, Schiebe-Rätsel, Rohre drehen oder Züge aufs richtige Gleis bringen: Diese Denkspiele startest du ohne App und ohne Anmeldung im Browser.',
+    gruppen: [
+      { titel: 'Logik mit Tagesrätsel', text: 'Jeden Tag ein neues Rätsel, das für alle gleich ist. Dazu freie Rätsel oder 30 feste Level.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos'] },
+      { titel: 'Planen und vorausdenken', text: 'Ein falscher Schritt hat Folgen. Schau erst, dann zieh.', spiele: ['schattenschritt', 'stellwerk', 'kristallrausch'] },
+      { titel: 'Kopfrechnen und Kombinieren', text: 'Für zwischendurch, wenn es etwas schneller gehen darf.', spiele: ['zahlensturm', 'plumpsglas'] }
+    ],
+    fragen: [
+      ['Sind die Sudokus ohne Raten lösbar?', 'Ja. Jedes Sudoku in Neunmalklug hat genau eine Lösung und lässt sich allein mit Logik lösen. Es gibt vier Stufen von Leicht bis Experte.'],
+      ['Welches Rätsel hat keinen Zeitdruck?', 'Schattenschritt läuft Zug um Zug, dort wartet alles auf dich. Auch in den Leveln von Ausfahrt frei und Leitungschaos zählen für die Sterne die Züge, nicht die Zeit. In den Tagesranglisten spielt die Zeit eine Rolle.'],
+      ['Gibt es Rätsel für Kinder?', 'Ja, zum Beispiel Gleich, gleich! und Leuchtpfad ab 4 Jahren. Du findest sie auf der Seite mit den Kinderspielen.']
+    ]
+  },
+  {
+    pfad: 'autospiele', kurz: 'Autospiele',
+    titel: 'Autospiele kostenlos: Rennen und Fahrspiele im Browser | PlaySaal',
+    beschreibung: 'Kostenlose Autospiele im Browser: Autobahnrennen, Verfolgungsjagd, Physik-Fahrspiel und ein Autospiel für Kinder ab 5. Ohne App, ohne Anmeldung.',
+    h1: 'Autospiele für Handy und PC',
+    intro: 'Über die Autobahn rasen, die Polizei abhängen, einen Monstertruck über Wippen balancieren oder eine Kreuzung in den Griff bekommen: Diese Autospiele starten sofort im Browser.',
+    gruppen: [
+      { titel: 'Tempo', text: 'Schnelle Runden, bei denen Risiko belohnt wird.', spiele: ['linke-spur', 'neon-coast'] },
+      { titel: 'Gefühl und Übersicht', text: 'Hier zählt das richtige Timing mehr als Vollgas.', spiele: ['schraeglage', 'rote-welle'] },
+      { titel: 'Für Kinder ab 5 Jahren', text: 'Das Auto fährt von allein, und es gibt kein Game-over.', spiele: ['sternenfahrt'] }
+    ],
+    fragen: [
+      ['Welches Autospiel passt für Kinder?', 'Neon Coast – Sternenfahrt ist für Kinder ab 5 Jahren gemacht. Die Verfolgungsjagd Neon Coast – Fluchtwagen empfehlen wir ab 12 Jahren.'],
+      ['Kann ich mein Auto tunen?', 'Ja. In Linke Spur kaufst du Tuning und Lackierungen in der Garage. Die Münzen dafür verdienst du beim Fahren, mit echtem Geld kann man nichts kaufen.'],
+      ['Funktioniert die Steuerung am Handy?', 'Ja. Alle Autospiele lassen sich mit den Fingern steuern. Linke Spur, Schräglage und Fluchtwagen kannst du am Computer auch mit der Tastatur fahren.']
+    ]
+  },
+  {
+    pfad: 'taegliche-spiele', kurz: 'Tagesspiele',
+    titel: 'Tägliche Rätsel und Spiele: jeden Tag neu | PlaySaal',
+    beschreibung: 'Jeden Tag ein neues Sudoku, neue Rätsel und neue Strecken, für alle gleich. Kostenlos im Browser und ohne Anmeldung spielbar.',
+    h1: 'Tägliche Rätsel und Spiele',
+    intro: 'In diesen Spielen wartet jeden Tag eine neue Aufgabe, und alle bekommen dieselbe. So könnt ihr eure Ergebnisse fair vergleichen, auch wenn ihr zu verschiedenen Zeiten spielt.',
+    gruppen: [
+      { titel: 'Tagesrätsel', text: 'Einmal am Tag knobeln.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos'] },
+      { titel: 'Tagesstrecken', text: 'Alle laufen, fliegen oder suchen heute auf derselben Strecke.', spiele: ['papierpilot', 'kerkerlauf', 'seitenwechsel', 'punktlandung', 'sondengaenger'] },
+      { titel: 'Tagesrunden', text: 'Dieselben Bahnen, Autos, Tiere oder Gegner für alle.', spiele: ['putt-profi', 'dartfieber', 'plumpsglas', 'rote-welle', 'kaperkurs', 'letzte-bastion', 'neon-coast'] }
+    ],
+    fragen: [
+      ['Wann gibt es die neue Aufgabe?', 'In der Regel um Mitternacht deutscher Zeit.'],
+      ['Brauche ich ein Konto?', 'Zum Spielen nicht. Ohne Konto bleibt dein Ergebnis auf deinem Gerät. Für die Tagesranglisten brauchst du ein kostenloses Konto, das ab 16 Jahren möglich ist.'],
+      ['Wie fair sind die Ranglisten?', 'Der Server prüft jedes Ergebnis, bevor es in eine Tagesrangliste kommt. Sondengänger hat ein Tagesfeld, aber keine Rangliste.']
+    ]
+  },
+  {
+    // Vollständige Übersicht: jedes Spiel mit Kachel genau einmal (tools/seo.mjs prüft das). Neues Spiel hier einsortieren.
+    pfad: 'alle-spiele', kurz: 'Spiele', alles: true,
+    titel: 'Alle kostenlosen Browserspiele in der Übersicht | PlaySaal',
+    beschreibung: 'Alle kostenlosen Browserspiele auf PlaySaal in einer Übersicht, mit kurzer Erklärung, Spielerzahl und Altersangabe. Ohne App, Werbung und Anmeldung.',
+    h1: 'Alle Spiele in der Übersicht',
+    intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App und ohne Anmeldung auf Handy, Tablet und Computer.',
+    gruppen: [
+      { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
+      { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['blitzduell', 'blindgekritzelt', 'kopfgleich'] },
+      { titel: 'Rätsel und Denkspiele', text: 'Logik, Planung und Kopfrechnen.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos', 'schattenschritt', 'stellwerk', 'kristallrausch', 'zahlensturm'] },
+      { titel: 'Brettspiele', text: 'Gegen den Computer oder zu zweit an einem Gerät.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma'] },
+      { titel: 'Autos und Rennen', text: 'Fahren, Überholen, Balancieren.', spiele: ['linke-spur', 'neon-coast', 'schraeglage', 'rote-welle'] },
+      { titel: 'Action', text: 'Schnelle Runden mit Gegnern, Wellen und Bossen.', spiele: ['neonschwarm', 'kaperkurs', 'letzte-bastion', 'kerkerlauf', 'geisterschloss', 'hau-die-kakerlake', 'turmschicht'] },
+      { titel: 'Geschicklichkeit', text: 'Timing und eine ruhige Hand.', spiele: ['hochstapler', 'schwindelfrei', 'punktlandung', 'seitenwechsel', 'putt-profi', 'dartfieber', 'papierpilot', 'jungle-runner', 'sprungsebi'] },
+      { titel: 'Abenteuer und Aufbau', text: 'Zum Dranbleiben über mehrere Tage.', spiele: ['richtfest', 'anbiss', 'sondengaenger', 'stammvoelker', 'mysupermarkt'] }
+    ],
+    fragen: [
+      ['Muss ich etwas herunterladen?', 'Nein. Jedes Spiel startet direkt im Browser.'],
+      ['Bleibt mein Spielstand erhalten?', 'Ja, in deinem Browser auf diesem Gerät. Wer möchte, sichert ihn ab 16 Jahren zusätzlich mit einem kostenlosen Konto.']
+    ]
   }
 ];
+
+// Faktenseite /ueber und Kurzfassung in /llms.txt. Nur Aussagen, die auf der Seite oder in der Datenschutzerklärung stehen.
+export const UEBER = {
+  pfad: 'ueber', h1: 'Über PlaySaal',
+  titel: 'Über PlaySaal: kostenlose Browserspiele ohne Werbung',
+  beschreibung: 'Was ist PlaySaal? Kosten, Anmeldung, Geräte, Altersangaben, Spielstände und Datenschutz der deutschen Browserspiele-Seite kurz erklärt.',
+  intro: (n) => `PlaySaal ist eine deutschsprachige Website mit ${n} kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.`,
+  fakten: (n, k) => [
+    ['Angebot', `${n} Spiele, davon ${k} für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link`],
+    ['Kosten', 'kostenlos, keine Käufe und keine Abos'],
+    ['Werbung', 'keine Werbeanzeigen'],
+    ['Anmeldung', 'nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich'],
+    ['Geräte', 'Handy, Tablet und Computer mit aktuellem Browser'],
+    ['Sprache', 'Deutsch'],
+    ['Daten', 'keine Cookies, keine Werbe- oder Analysedienste Dritter. Anonyme Nutzungszahlen']
+  ],
+  fragen: [
+    ['Sind die Spiele für Kinder geeignet?', 'Auf der Seite Kinderspiele stehen nur Spiele, die für Kinder gemacht oder für sie passend sind. 14 davon haben eine Altersangabe ab 4 oder ab 5 Jahren. Die übrigen Spiele auf PlaySaal richten sich an Jugendliche und Erwachsene.'],
+    ['Wo wird mein Spielstand gespeichert?', 'Im Speicher deines Browsers auf deinem Gerät. Löschst du die Browserdaten, ist er weg. Mit einem kostenlosen Konto kannst du ihn zusätzlich online sichern und auf andere Geräte mitnehmen.'],
+    ['Kann ich mit Freunden spielen?', 'Ja. Blitzduell läuft live auf zwei Geräten. KOPFGLEICH und Blind gekritzelt spielt ihr zeitversetzt über einen Link. Die Brettspiele gehen zu zweit an einem Gerät.'],
+    ['Gibt es Ranglisten?', 'Ja, in mehreren Spielen mit täglicher Aufgabe. Der Server prüft die Ergebnisse. Zum Mitmachen in der Rangliste brauchst du ein Konto, zum Spielen nicht.'],
+    ['Wie erreiche ich euch?', 'Per E-Mail an hi@playsaal.com. Auf jeder Spielseite kannst du außerdem einen Fehler melden, ohne Konto.']
+  ]
+};

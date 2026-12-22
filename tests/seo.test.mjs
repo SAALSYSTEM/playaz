@@ -1,8 +1,9 @@
-// SEO-Angaben: alles aus tools/seo.mjs aktuell, Kinder- und Casino-Bereich getrennt. Ohne Browser, schnell.
+// SEO-Angaben: alles aus tools/seo.mjs aktuell, Kinderbereich getrennt, Casino nirgends gelistet. Ohne Browser, schnell.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { THEMEN, UEBER } from '../tools/seo-daten.mjs';
 const lies = (f) => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
 const start = lies('index.html');
 const kacheln = [...new Map([...start.matchAll(/data-slug="([^"]+)" data-kategorien="([^"]*)"/g)].map((m) => [m[1], m[2].split(',')]))];
@@ -20,20 +21,32 @@ test('jedes Spiel: Sitemap, H1, gültige strukturierte Daten, Vorschaubild, Link
     assert.ok(h.match(/<!--seo-info-->.*<!--\/seo-info-->/s)[0].match(/href="\/spiele\//g).length >= 2, s + ' Links');
   }
 });
-test('Kinderspiele verlinken nur Kinderspiele, Casino wird außerhalb des Casinos nicht empfohlen', () => {
-  const kinder = mit('kinder'), casino = mit('casino');
+test('Kinderspiele verlinken nur Kinderspiele', () => {
+  const kinder = mit('kinder');
   const ziele = (h) => [...h.matchAll(/href="\/spiele\/([a-z0-9-]+)"/g)].map((m) => m[1]);
-  for (const [s] of kacheln) for (const z of ziele(lies(`spiele/${s}.html`).match(/<!--seo-info-->.*<!--\/seo-info-->/s)[0])) {
-    if (kinder.includes(s)) assert.ok(kinder.includes(z), `${s} -> ${z}`);
-    if (!casino.includes(s)) assert.ok(!casino.includes(z), `${s} -> ${z}`);
-  }
+  for (const s of kinder) for (const z of ziele(lies(`spiele/${s}.html`).match(/<!--seo-info-->.*<!--\/seo-info-->/s)[0])) assert.ok(kinder.includes(z), `${s} -> ${z}`);
   assert.deepEqual([...new Set(ziele(lies('kinderspiele.html')))].sort(), kinder.sort());
-  for (const f of ['spiele-zu-zweit.html', 'whatsapp-spiele.html']) for (const z of ziele(lies(f))) assert.ok(!casino.includes(z), f + ' -> ' + z);
 });
-test('Startseite: Casino-Kacheln nur im eigenen, versteckten Abschnitt', () => {
-  const teil = start.match(/<section class="block block-casino"[^>]* hidden>.*?<\/section>/s)[0];
-  const rest = start.replace(teil, '');
-  const casino = mit('casino'); assert.ok(casino.length >= 3);
-  for (const s of casino) { assert.ok(teil.includes(`data-slug="${s}"`)); assert.ok(!rest.includes(`href="/spiele/${s}"`), s); }
-  for (const s of mit('kinder')) assert.ok(!teil.includes(`data-slug="${s}"`), s);
+test('Casino-Spiele: nirgends verlinkt oder gelistet, noindex, Seite bleibt erreichbar', () => {
+  const CASINO = ['texas-holdem', 'roulette', 'rocket-reels'];
+  const seiten = ['index.html', 'sitemap.xml', 'llms.txt', ...THEMEN.map((t) => t.pfad + '.html'), UEBER.pfad + '.html', ...kacheln.map(([s]) => `spiele/${s}.html`)];
+  for (const c of CASINO) {
+    for (const f of seiten) assert.ok(!lies(f).includes(`/spiele/${c}`), `${f} nennt ${c}`);
+    assert.match(lies(`spiele/${c}.html`), /<meta name="robots" content="noindex"/, c);
+  }
+  assert.equal(mit('casino').length, 0);
+});
+test('Themenseiten, /ueber und llms.txt: Titel kurz genug, Vorschaubild da, alle Spiele in der Übersicht, von der Startseite verlinkt', () => {
+  const karte = lies('sitemap.xml'), llms = lies('llms.txt');
+  for (const t of [...THEMEN, UEBER]) {
+    const h = lies(t.pfad + '.html');
+    assert.ok(t.titel.length <= 65 && t.beschreibung.length <= 160, t.pfad + ' Länge');
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1); assert.ok(h.includes(`/bilder/themen/${t.pfad}-og.jpg`), t.pfad + ' Vorschaubild');
+    assert.ok(existsSync(new URL(`../public/bilder/themen/${t.pfad}-og.jpg`, import.meta.url)));
+    assert.ok(karte.includes(`/${t.pfad}</loc>`) && start.includes(`href="/${t.pfad}"`), t.pfad + ' verlinkt');
+    JSON.parse(h.match(/ld\+json">(.*?)<\/script>/s)[1]);
+  }
+  for (const [s] of kacheln) { assert.ok(lies('alle-spiele.html').includes(`href="/spiele/${s}"`), s); assert.ok(llms.includes(`/spiele/${s})`), s); }
+  const titel = kacheln.map(([s]) => lies(`spiele/${s}.html`).match(/<title>([^<]*)/)[1]);
+  assert.equal(new Set(titel).size, titel.length); for (const x of titel) assert.ok(x.length >= 20, 'Titel zu knapp: ' + x);
 });

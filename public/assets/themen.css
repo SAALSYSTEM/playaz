@@ -14,6 +14,10 @@
 .karten small{margin-bottom:12px;font-size:14px;font-weight:600}
 .karten .btn{min-height:42px;margin-top:auto;padding:0 20px;font-size:16px}
 .karten a:hover .btn{background:var(--aktion-hover)}
+.fakten{margin:12px 0 16px;max-width:760px;border-top:1px solid var(--linie)}
+.fakten div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--linie)}
+.fakten dt{font-weight:700}
+.fakten dd{margin:0;color:var(--leise)}
 .fragen h3{margin:18px 0 2px;font:700 18px/1.3 var(--f-text)}
 .weiter-themen ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .weiter-themen a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--flaeche-hell);color:var(--text);font-weight:600;text-decoration:none}

@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // SEO-Angaben aus EINER Quelle: den Kacheln in public/index.html (Name, Bild, Kategorien) plus Texten in tools/seo-daten.mjs.
+// Dazu /ueber (Fakten) und /llms.txt (dieselben Fakten als Text für KI-Assistenten).
 //
 //   node tools/seo.mjs            schreibt Startseiten-Metadaten, strukturierte Daten, „Über das Spiel“ je Spiel, Themenseiten, Sitemap
 //   node tools/seo.mjs --pruefen  schreibt nichts, meldet veraltete Dateien (Exit 1)
 //
-// Neues Spiel: Kachel in index.html, Zeile in seo-daten.mjs, dann dieses Skript. Mehr ist für SEO nicht nötig.
+// Neues Spiel: Kachel in index.html, Zeile in seo-daten.mjs (SPIELE und Übersicht „alle-spiele“), dann dieses Skript.
+// Vorschaubild: public/bilder/<slug>-og.jpg (1200x630) ablegen, das Skript trägt es ein. Mehr ist für SEO nicht nötig.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SPIELE, THEMEN } from './seo-daten.mjs';
+import { SPIELE, THEMEN, META, UEBER } from './seo-daten.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), PUB = join(ROOT, 'public');
 const PRUEFEN = process.argv.includes('--pruefen');
@@ -38,13 +40,16 @@ for (const m of start.matchAll(/<li class="kachel" ([^>]*)>.*?<img src="([^"]+)"
 }
 for (const k of Object.keys(SPIELE)) if (!spiele.has(k)) halt(`tools/seo-daten.mjs: „${k}“ hat keine Kachel in index.html`);
 const alle = [...spiele.values()], N = alle.length;
-const gruppe = (s) => (s.kat.includes('casino') ? 'casino' : s.kat.includes('kinder') ? 'kinder' : 'rest');
+const gruppe = (s) => (s.kat.includes('kinder') ? 'kinder' : 'rest');
 
-// Casino-Kacheln stehen nur im eigenen, zugeklappten Abschnitt
-const casinoTeil = (start.match(/<section class="block block-casino".*?<\/section>/s) || [''])[0];
-for (const s of alle) if ((gruppe(s) === 'casino') !== casinoTeil.includes(`data-slug="${s.slug}"`)) halt(`index.html: ${s.slug} – Casino-Spiele gehören nur in <section id="casino">`);
+// Casino-Spiele: keine Kachel, nicht bei Google, nur per direktem Link spielbar
+const CASINO = ['texas-holdem', 'roulette', 'rocket-reels'];
+for (const s of CASINO) {
+  if (new RegExp(`href="/spiele/${s}"|data-slug="${s}"`).test(start)) halt(`index.html: ${s} – Casino-Spiele stehen nicht auf der Startseite`);
+  if (!/<meta name="robots" content="noindex/.test(lies(`spiele/${s}.html`))) halt(`spiele/${s}.html: noindex fehlt`);
+}
 
-// ---- Verwandte Spiele: Kinderspiele verlinken nur Kinderspiele, Casino wird nur von Casino verlinkt
+// ---- Verwandte Spiele: Kinderspiele verlinken nur Kinderspiele
 const eingehend = new Map(alle.map((s) => [s.slug, 0]));
 const verwandt = new Map();
 const FREUNDE = ['blitzduell', 'blindgekritzelt', 'kopfgleich'];
@@ -61,10 +66,15 @@ const ohne = [...eingehend].filter(([, n]) => !n).map(([s]) => s);
 if (ohne.length) halt('Ohne eingehenden Link: ' + ohne.join(', '));
 for (const t of THEMEN) for (const g of t.gruppen) for (const s of g.spiele) {
   if (!spiele.has(s)) halt(`Themenseite ${t.pfad}: unbekanntes Spiel ${s}`);
-  if (gruppe(spiele.get(s)) === 'casino' || (t.kinder && gruppe(spiele.get(s)) !== 'kinder')) halt(`Themenseite ${t.pfad}: ${s} gehört dort nicht hin`);
+  if (t.kinder && gruppe(spiele.get(s)) !== 'kinder') halt(`Themenseite ${t.pfad}: ${s} gehört dort nicht hin`);
 }
 const kinderFehlen = alle.filter((s) => gruppe(s) === 'kinder' && !THEMEN[0].gruppen.some((g) => g.spiele.includes(s.slug)));
 if (kinderFehlen.length) halt('Fehlt auf /kinderspiele: ' + kinderFehlen.map((s) => s.slug).join(', '));
+
+for (const t of THEMEN.filter((x) => x.alles)) {
+  const drin = t.gruppen.flatMap((g) => g.spiele), fehlt = alle.filter((s) => !drin.includes(s.slug)).map((s) => s.slug);
+  if (fehlt.length || drin.length !== N) halt(`/${t.pfad}: jedes Spiel genau einmal; fehlt: ${fehlt.join(', ') || '–'}, Einträge ${drin.length} von ${N}`);
+}
 
 // ---- Startseite
 const TITEL = 'Kostenlose Online-Spiele ohne Anmeldung – allein & mit Freunden | PlaySaal';
@@ -74,13 +84,32 @@ start = start.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(TITEL)}</titl
 start = meta(start, 'name', 'description', TEXT);
 start = meta(start, 'property', 'og:title', TITEL);
 start = meta(start, 'property', 'og:description', TEXT);
+const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#organisation', name: 'PlaySaal', url: ORIGIN + '/', logo: ORIGIN + '/icon-512.png', email: 'hi@playsaal.com', description: UEBER.intro(N) };
 start = start.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de' },
-  ...[['Browserspiele auf PlaySaal', alle.filter((x) => gruppe(x) !== 'casino')], ['Casino-Spiele mit Spielgeld', alle.filter((x) => gruppe(x) === 'casino')]].map(([name, l]) => ({ '@type': 'ItemList', name, numberOfItems: l.length, itemListElement: l.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }))] })}</script>`);
+  { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de', description: TEXT, publisher: { '@id': ORG['@id'] } }, ORG,
+  { '@type': 'ItemList', name: 'Browserspiele auf PlaySaal', numberOfItems: N, itemListElement: alle.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }] })}</script>`);
+// Links zu allen Themenseiten unter „Passende Spiele finden“
+if (!/<ul class="seo-chips">.*?<\/ul>/s.test(start)) halt('index.html: Liste seo-chips fehlt');
+start = start.replace(/<ul class="seo-chips">.*?<\/ul>/s, () => `<ul class="seo-chips">\n        ${[...THEMEN.map((t) => ['/' + t.pfad, t.h1]), ['/' + UEBER.pfad, UEBER.h1]].map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}\n      </ul>`);
 schreib('index.html', start);
 
 // ---- Spielseiten: strukturierte Daten (nur wo noch keine von Hand stehen) und „Über das Spiel“
-const thema = (s) => THEMEN.filter((t) => t.gruppen.some((g) => g.spiele.includes(s.slug)) && (gruppe(s) !== 'kinder' || t.kinder));
+const thema = (s) => THEMEN.filter((t) => !t.alles && t.gruppen.some((g) => g.spiele.includes(s.slug)) && (gruppe(s) !== 'kinder' || t.kinder));
+for (const k of Object.keys(META)) if (!spiele.has(k)) halt(`tools/seo-daten.mjs: META „${k}“ ist kein Spiel`);
+// Titel/Beschreibung aus META und das eigene Vorschaubild. Ohne eigenes Bild (nur Logo) hilft das Kachelbild.
+function mitMeta(h, s) {
+  const [titel, text] = META[s.slug] || [];
+  if (titel) h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(titel)}</title>`);
+  if (text) { s.beschreibung = text; h = h.replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(text) + b); }
+  const eigen = `/bilder/${s.slug}-og.jpg`, kachel = `/bilder/${s.slug}.jpg`;
+  const neu = existsSync(PUB + eigen) ? (s.og.includes(eigen) ? null : [eigen, 1200, 630]) : s.og.includes('/og-playsaal') && existsSync(PUB + kachel) ? [kachel, 960, 600] : null;
+  if (neu) {
+    s.og = ORIGIN + neu[0];
+    h = h.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, (_, a, b) => a + s.og + b)
+      .replace(/(<meta property="og:image:width" content=")[^"]*(")/, `$1${neu[1]}$2`).replace(/(<meta property="og:image:height" content=")[^"]*(")/, `$1${neu[2]}$2`);
+  }
+  return h;
+}
 const EIGENE_TEXTE = FREUNDE; // haben Regeln sichtbar auf der Seite, dort nur die Links
 function linkliste(s) {
   const l = [...verwandt.get(s.slug).map((x) => [`/spiele/${x.slug}`, x.name]), ...thema(s).map((t) => ['/' + t.pfad, 'Alle ' + t.kurz])];
@@ -89,6 +118,7 @@ function linkliste(s) {
 for (const s of alle) {
   const f = `spiele/${s.slug}.html`;
   let h = lies(f).replace(/\n?<!--seo-ld-->.*?<!--\/seo-ld-->/s, '').replace(/<!--seo-info-->.*?<!--\/seo-info-->/s, '');
+  h = mitMeta(h, s);
   if (!/"@type":\s*"VideoGame"/.test(h)) {
     const ld = { '@context': 'https://schema.org', '@type': 'VideoGame', name: s.name, url: `${ORIGIN}/spiele/${s.slug}`, description: s.beschreibung, image: s.og || ORIGIN + s.bild.split('?')[0], inLanguage: 'de',
       genre: s.arten, gamePlatform: 'Webbrowser', applicationCategory: 'Game', operatingSystem: 'Webbrowser', isAccessibleForFree: true,
@@ -116,27 +146,54 @@ const rahmen = lies('impressum.html');
 const kopf = rahmen.match(/<header class="site-head">.*?<\/dialog>/s)[0];
 const fuss = rahmen.match(/<footer class="site-foot">.*<\/html>/s)[0];
 const icons = rahmen.match(/<link rel="icon" type="image\/svg\+xml".*?<link rel="stylesheet" href="\/assets\/site\.css">/s)[0];
+// ld = Einträge für @graph, inhalt = alles in <main>
+function portalseite({ pfad, titel, beschreibung, ld, inhalt }) {
+  const url = `${ORIGIN}/${pfad}`, eigen = `/bilder/themen/${pfad}-og.jpg`, bild = ORIGIN + (existsSync(PUB + eigen) ? eigen : '/og-playsaal-1200x630.jpg');
+  schreib(`${pfad}.html`, `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(titel)}</title><meta name="description" content="${esc(beschreibung)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(beschreibung)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${bild}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">${icons}<link rel="stylesheet" href="/assets/themen.css"><script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': ld })}</script></head><body><!-- erzeugt von tools/seo.mjs, Texte in tools/seo-daten.mjs -->${kopf}
+<main class="thema">
+${inhalt}
+</main>
+${fuss}`);
+}
+const krumen = (name, url) => ({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'PlaySaal', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name, item: url }] });
+const fragenTeil = (l) => `<section class="fragen"><h2>Häufige Fragen</h2>\n${l.map(([f, a]) => `<h3>${esc(f)}</h3><p>${esc(a)}</p>`).join('\n')}</section>`;
+const weiterTeil = (l) => `<nav class="weiter-themen" aria-label="Weitere Themen"><h2>Weiter stöbern</h2><ul>${l.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ul></nav>`;
 for (const t of THEMEN) {
   const url = `${ORIGIN}/${t.pfad}`, liste = t.gruppen.flatMap((g) => g.spiele).map((x) => spiele.get(x));
   let nr = 0;
   const karte = (x) => { const s = spiele.get(x); nr++; return `<li><a href="/spiele/${s.slug}"><img src="${s.bild}" width="${s.b}" height="${s.h}" alt="" decoding="async"${nr > 3 ? ' loading="lazy"' : ''}><div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><small>${esc(s.ab ? `Ab ${s.ab} Jahren · ${s.spieler}` : s.spieler)}</small><span class="btn">Spielen</span></div></a></li>`; };
-  const ld = { '@context': 'https://schema.org', '@graph': [
+  const ld = [
     { '@type': 'CollectionPage', name: t.h1, url, description: t.beschreibung, inLanguage: 'de', isPartOf: { '@type': 'WebSite', name: 'PlaySaal', url: ORIGIN + '/' },
-      mainEntity: { '@type': 'ItemList', numberOfItems: liste.length, itemListElement: liste.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) } },
-    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'PlaySaal', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name: t.h1, item: url }] }] };
-  const bild = ORIGIN + '/og-playsaal-1200x630.jpg';
-  const mehr = [...THEMEN.filter((x) => x !== t).map((x) => ['/' + x.pfad, x.h1]), ...(t.mehr || [])];
-  schreib(`${t.pfad}.html`, `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(t.titel)}</title><meta name="description" content="${esc(t.beschreibung)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:title" content="${esc(t.titel)}"><meta property="og:description" content="${esc(t.beschreibung)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${bild}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">${icons}<link rel="stylesheet" href="/assets/themen.css"><script type="application/ld+json">${json(ld)}</script></head><body><!-- erzeugt von tools/seo.mjs, Texte in tools/seo-daten.mjs -->${kopf}
-<main class="thema">
-<h1>${esc(t.h1)}</h1>
+      mainEntity: { '@type': 'ItemList', numberOfItems: liste.length, itemListElement: liste.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) } }, krumen(t.h1, url)];
+  portalseite({ ...t, ld, inhalt: `<h1>${esc(t.h1)}</h1>
 <p class="intro">${esc(t.intro)}</p>
 ${t.gruppen.map((g) => `<section><h2>${esc(g.titel)}</h2><p>${esc(g.text)}</p>\n<ul class="karten">\n${g.spiele.map(karte).join('\n')}\n</ul></section>`).join('\n')}
-<section class="fragen"><h2>Häufige Fragen</h2>
-${t.fragen.map(([f, a]) => `<h3>${esc(f)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
-<nav class="weiter-themen" aria-label="Weitere Themen"><h2>Weiter stöbern</h2><ul>${mehr.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}</ul></nav>
-</main>
-${fuss}`);
+${fragenTeil(t.fragen)}
+${weiterTeil([...THEMEN.filter((x) => x !== t).map((x) => ['/' + x.pfad, x.h1]), ...(t.mehr || [])])}` });
 }
+
+// ---- Faktenseite /ueber und dieselben Fakten als /llms.txt
+const kinderZahl = alle.filter((s) => gruppe(s) === 'kinder').length, fakten = UEBER.fakten(N, kinderZahl);
+{
+  const url = `${ORIGIN}/${UEBER.pfad}`;
+  portalseite({ ...UEBER, ld: [{ '@type': 'AboutPage', name: UEBER.h1, url, description: UEBER.beschreibung, inLanguage: 'de', mainEntity: ORG }, krumen(UEBER.h1, url)], inhalt: `<h1>${esc(UEBER.h1)}</h1>
+<p class="intro">${esc(UEBER.intro(N))}</p>
+<section><h2>Auf einen Blick</h2><dl class="fakten">${fakten.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><p>Betreiber und Anschrift stehen im <a href="/impressum">Impressum</a>, Einzelheiten zu Daten in der <a href="/datenschutz">Datenschutzerklärung</a>.</p></section>
+${fragenTeil(UEBER.fragen)}
+${weiterTeil(THEMEN.map((x) => ['/' + x.pfad, x.h1]))}` });
+}
+schreib('llms.txt', `# PlaySaal
+
+> ${UEBER.intro(N)}
+
+${fakten.map(([a, b]) => `- ${a}: ${b}`).join('\n')}
+
+## Übersichten
+
+${[...THEMEN, UEBER].map((t) => `- [${t.h1}](${ORIGIN}/${t.pfad}): ${t.beschreibung}`).join('\n')}
+
+${THEMEN.find((t) => t.alles).gruppen.map((g) => `## ${g.titel}\n\n${g.spiele.map((x) => { const s = spiele.get(x); return `- [${s.name}](${ORIGIN}/spiele/${s.slug}): ${s.text} (${s.ab ? `ab ${s.ab} Jahren, ` : ''}${s.spieler})`; }).join('\n')}`).join('\n\n')}
+`);
 
 // ---- Sitemap und Adressprüfung
 if (!PRUEFEN) execFileSync('node', [join(ROOT, 'tools/domain.mjs'), ORIGIN, '--umzug-aus'], { stdio: 'inherit' });
