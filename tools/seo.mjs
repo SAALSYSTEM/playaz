@@ -101,6 +101,9 @@ const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#organisation', name: '
 start = start.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de', description: TEXT, publisher: { '@id': ORG['@id'] } }, ORG,
   { '@type': 'ItemList', name: 'Browserspiele auf PlaySaal', numberOfItems: N, itemListElement: alle.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }] })}</script>`);
+// Erster Satz unter „Über PlaySaal“: Google zeigt ihn gern als Beschreibung, darum mit aktueller Zahl
+if (!/<p id="ueberText">[^<]*<\/p>/.test(start)) halt('index.html: Absatz ueberText fehlt');
+start = start.replace(/<p id="ueberText">[^<]*<\/p>/, () => `<p id="ueberText">PlaySaal bietet ${N} kostenlose Browserspiele: Kinderspiele, Rätsel, Brettspiele, Action und Spiele mit Freunden. Du öffnest ein Spiel und spielst sofort: ohne Download, ohne Konto, am Handy wie am Rechner.</p>`);
 // Links zu allen Themenseiten unter „Passende Spiele finden“
 if (!/<ul class="seo-chips">.*?<\/ul>/s.test(start)) halt('index.html: Liste seo-chips fehlt');
 start = start.replace(/<ul class="seo-chips">.*?<\/ul>/s, () => `<ul class="seo-chips">\n        ${[...THEMEN.map((t) => ['/' + t.pfad, t.h1]), ['/' + REGELN_START.pfad, 'Spielregeln für Brettspiele'], ['/' + UEBER.pfad, UEBER.h1]].map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}\n      </ul>`);
