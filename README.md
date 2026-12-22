@@ -1,5 +1,19 @@
 # PlaySaal
 
+**➜ Spielen: [playsaal.com](https://playsaal.com/)**
+
+PlaySaal ist eine deutschsprachige Website mit über 50 kostenlosen Browserspielen: ohne Anmeldung, ohne Werbung, ohne Download, am Handy und am Computer.
+
+- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele), viele ab 4 Jahren
+- [Brettspiele](https://playsaal.com/brettspiele): Mühle, Dame, Schach, Backgammon und Halma gegen den Computer oder zu zweit
+- [Rätsel und Denkspiele](https://playsaal.com/raetselspiele), darunter ein tägliches Sudoku
+- [Online-Spiele zu zweit](https://playsaal.com/spiele-zu-zweit) und [Spiele für die WhatsApp-Gruppe](https://playsaal.com/whatsapp-spiele)
+- [Spielregeln mit Bildern](https://playsaal.com/regeln) und [alle Spiele in der Übersicht](https://playsaal.com/alle-spiele)
+
+*PlaySaal is a German website with more than 50 free browser games. No sign-up, no ads, no download.*
+
+Dieses Repository enthält den Quellcode der Website. Ab hier folgt die technische Dokumentation.
+
 **Glibber:** Kinderspiel ab 4 im Hochformat (`/spiele/glibber`): ein Schleim-Glibber frisst sich durch eine offene, unendliche Welt (Finger ziehen), alles Kleinere wird gefressen, er wächst von Blumen über Pilze, Steine, Büsche, Bäume und Häuser bis zur Wolke (= Riesen-Glibber, neue Farbe, neue Welt). Andere Glibber fressen mit (kleinere fressbar, größere schubsen nur), Kristalle als Bonus, kein Game-over. 10 Grafiken von ChatGPT (`design/glibber/PROMPTS.md`, `tools/glibber-assets.py`), bis dahin Platzhalter; Klänge und Lieder aus anderen PlaySaal-Spielen. Spielstand in `glibber.v1`. Details: [`docs/GLIBBER.md`](docs/GLIBBER.md). Tests: `node --test tests/glibber-sim.test.mjs && node --test --test-concurrency=1 tests/glibber-browser.test.mjs`.
 
 **Neonschwarm:** Neon-Weltraum-Shooter im Hochformat (`/spiele/neonschwarm`), Galaga-Prinzip mit modernem Aufbau: Alien-Formationen (Libelle, Stachler, Krabbe, Panzerkäfer) fliegen ein und stürzen sich aufs Schiff, Finger ziehen = Schiff folgt, Feuer automatisch. Nach jeder Welle eins von drei Upgrades (Fächerschuss, Schnellfeuer, Plasma, Durchschlag, Drohnen, Raketen, Schild, Reparatur, Nova-Lader), Nova räumt den Bildschirm, Overdrive-Kapseln, Kombo bis ×5. 90 Level in 9 Sektoren mit Wächtern und Bossen (1–3 Sterne nach Treffern, Startausrüstung ab Level 8); ab Sektor 4 je ein neuer Gegner (Schildkäfer, Teiler, Minenleger, Phantom, Strahler, Brutmutter) und neue Bosse (Frostkoloss, Sonnenschlund, Schwarmthron), der Schwarm wird mit jedem Upgrade aggressiver, Endlosmodus mit Rekord, 16 Auszeichnungen, Teilen per Link `?l=Level&p=Punkte` bzw. `?r=Punkte&w=Welle`. Grafiken von ChatGPT (`design/neonschwarm/`, `tools/neonschwarm-assets.py`), Musik und Geräusche von Pixabay. Spielstand in `neonschwarm.v1`. Details: [`docs/NEONSCHWARM.md`](docs/NEONSCHWARM.md). Tests: `node --test tests/neonschwarm-sim.test.mjs && node --test --test-concurrency=1 tests/neonschwarm-browser.test.mjs`.
