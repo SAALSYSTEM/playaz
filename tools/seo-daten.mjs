@@ -5,6 +5,7 @@ const ALLEIN = '1 Spieler', BRETT = '1 gegen den Computer oder 2 an einem Gerät
 const s = (text, spieler = ALLEIN, ab = null) => ({ text, spieler, ab });
 
 export const SPIELE = {
+  'tiefflug': s('Du fliegst mit einem Rettungsjet durch die Fjorde von Ikarus. Triff in 80 Sekunden mindestens 12 von 24 Energieringen und weiche roten Minen aus, um das Sprungtor für die letzte Fähre zu öffnen. Steuere mit dem Finger, der Maus oder den Pfeiltasten.'),
   'schraeglage': s('Du steuerst Geländewagen, Monstertruck und LKW nur mit Gas und Bremse über Hügel, Wippen und Brücken. In der Luft entscheidet dein Gefühl, ob das Fahrzeug auf den Rädern landet. 60 Level mit Goldzeiten.'),
   'linke-spur': s('Nachts auf der Autobahn: Überhole möglichst knapp, halte die Kombo und bring das Auto heil durch die Baustellen. Mit den Münzen tunst und lackierst du deinen Wagen in der Garage.'),
   'hochstapler': s('Tippe im richtigen Moment und setz jedes Stockwerk genau auf das darunter. Was übersteht, wird abgesägt. Drei genaue Treffer in Folge geben sogar Fläche zurück.'),
@@ -232,7 +233,7 @@ export const THEMEN = [
       { titel: 'Rätsel und Denkspiele', text: 'Logik, Planung und Kopfrechnen.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos', 'schattenschritt', 'stellwerk', 'kristallrausch', 'zahlensturm'] },
       { titel: 'Brettspiele', text: 'Gegen den Computer oder zu zweit an einem Gerät.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma'] },
       { titel: 'Autos und Rennen', text: 'Fahren, Überholen, Balancieren.', spiele: ['linke-spur', 'neon-coast', 'schraeglage', 'rote-welle'] },
-      { titel: 'Action', text: 'Schnelle Runden mit Gegnern, Wellen und Bossen.', spiele: ['neonschwarm', 'kaperkurs', 'letzte-bastion', 'kerkerlauf', 'geisterschloss', 'hau-die-kakerlake', 'turmschicht'] },
+      { titel: 'Action', text: 'Schnelle Runden mit Gegnern, Wellen und Bossen.', spiele: ['tiefflug', 'neonschwarm', 'kaperkurs', 'letzte-bastion', 'kerkerlauf', 'geisterschloss', 'hau-die-kakerlake', 'turmschicht'] },
       { titel: 'Geschicklichkeit', text: 'Timing und eine ruhige Hand.', spiele: ['hochstapler', 'schwindelfrei', 'punktlandung', 'seitenwechsel', 'putt-profi', 'dartfieber', 'papierpilot', 'jungle-runner', 'sprungsebi'] },
       { titel: 'Abenteuer und Aufbau', text: 'Zum Dranbleiben über mehrere Tage.', spiele: ['richtfest', 'anbiss', 'sondengaenger', 'stammvoelker', 'mysupermarkt'] }
     ],

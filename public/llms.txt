@@ -1,8 +1,8 @@
 # PlaySaal
 
-> PlaySaal ist eine deutschsprachige Website mit 58 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
+> PlaySaal ist eine deutschsprachige Website mit 59 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
 
-- Angebot: 58 Spiele, davon 18 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
+- Angebot: 59 Spiele, davon 18 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
 - Kosten: kostenlos, keine Käufe und keine Abos
 - Werbung: keine Werbeanzeigen
 - Anmeldung: nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich
@@ -86,6 +86,7 @@
 
 ## Action
 
+- [Tiefflug](https://playsaal.com/spiele/tiefflug): Du fliegst mit einem Rettungsjet durch die Fjorde von Ikarus. Triff in 80 Sekunden mindestens 12 von 24 Energieringen und weiche roten Minen aus, um das Sprungtor für die letzte Fähre zu öffnen. Steuere mit dem Finger, der Maus oder den Pfeiltasten. (1 Spieler)
 - [Neonschwarm](https://playsaal.com/spiele/neonschwarm): Dein Raumschiff folgt dem Finger und feuert von selbst. Nach jeder Alien-Welle wählst du eins von drei Upgrades. 90 Level mit Bossen, danach wartet der Endlosmodus. (1 Spieler)
 - [Kaperkurs](https://playsaal.com/spiele/kaperkurs): Zurückziehen, zielen, loslassen: So feuerst du deine Schiffskanone ab. Wind und Seegang mischen mit, gegnerische Kugeln wehrst du durch Antippen ab. Nach jedem Sieg suchst du dir eine Beute aus. (1 Spieler)
 - [Letzte Bastion](https://playsaal.com/spiele/letzte-bastion): Dein Held steht in der Mitte, Skelette stürmen aus drei Toren. Tippe in ihre Richtung, um zuzuschlagen. Nach jeder Welle wählst du eine von drei Verstärkungen. (1 Spieler)

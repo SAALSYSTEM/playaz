@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06101b">
+<title>Tiefflug – 3D-Flugspiel kostenlos online spielen | PlaySaal</title>
+<link rel="canonical" href="https://playsaal.com/spiele/tiefflug">
+<!--seo-ld--><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Tiefflug","url":"https://playsaal.com/spiele/tiefflug","description":"3D-Flugspiel für Handy und PC. Fliege durch die Energieringe von Ikarus und bringe die letzte Fähre durch das Sprungtor.","image":"https://playsaal.com/bilder/tiefflug-og.jpg","inLanguage":"de","genre":["3D","Flugspiel","Weltraum","Geschicklichkeit","Rekord"],"gamePlatform":"Webbrowser","applicationCategory":"Game","operatingSystem":"Webbrowser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"PlaySaal","url":"https://playsaal.com/"}}</script><!--/seo-ld-->
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="PlaySaal">
+<meta property="og:url" content="https://playsaal.com/spiele/tiefflug">
+<meta property="og:title" content="Tiefflug – Rettest du die letzte Fähre?">
+<meta property="og:description" content="80 Sekunden bis zum Sonnensturm. Triff 12 Energieringe und öffne das Sprungtor. Jetzt in 3D spielen – mit Soundtrack, direkt im Browser.">
+<meta property="og:image" content="https://playsaal.com/bilder/tiefflug-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tiefflug – ein weiß-orangefarbener Jet rast über das Wasser eines fremden Planeten.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tiefflug – Rettest du die letzte Fähre?">
+<meta name="twitter:description" content="80 Sekunden, 24 Ringe und eine letzte Fähre. Kostenloses 3D-Flugspiel für Handy und PC auf PlaySaal.">
+<meta name="twitter:image" content="https://playsaal.com/bilder/tiefflug-og.jpg">
+<meta name="twitter:image:alt" content="Tiefflug – ein weiß-orangefarbener Jet fliegt dem Sonnensturm entgegen.">
+<meta name="description" content="3D-Flugspiel für Handy und PC. Fliege durch die Energieringe von Ikarus und bringe die letzte Fähre durch das Sprungtor.">
+<link rel="preload" href="/spiele/tiefflug/intro.webp" as="image">
+<link rel="stylesheet" href="/spiele/tiefflug/spiel.css">
+<link rel="icon" href="/spiele/tiefflug/falke.svg">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m17 10 5 5m0-5-5 5"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M9 6q3 1 6 0 5-2 6 5l1 5q0 5-4 3l-3.5-3h-5L6 19q-4 2-4-3l1-5q1-7 6-5Z"/><path d="M6 11h4m-2-2v4m7-1h.05m2.8-2h.05" stroke-width="2.1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 3.8q0-2.2 2-1l14 8.1q1.9 1.1 0 2.2L7 21.2q-2 1.2-2-1Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5" stroke-linecap="square"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><path d="M7 4h10v5c0 3-2 6-5 6s-5-3-5-6ZM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v4m-4 1h8"/></symbol>
+<symbol id="i-phones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 1 1 18 0v2m-14-2H5c-1.6 0-2 .6-2 2v3c0 1.5.5 2 2 2h2Zm10 0h2q2 0 2 2v3q0 2-2 2h-2Z"/></symbol>
+<symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m9.5 12 2.5-2.5 2.5 2.5-2.5 2.5Z"/></symbol>
+<symbol id="i-hazard" viewBox="0 0 24 24"><path d="M12 2.5 22 20H2Zm0 7v4m0 3v.2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5q0 6-8 10-8-4-8-10V6Z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+<symbol id="i-jet" viewBox="0 0 24 24"><path d="m12 2 2 8 8 5v2l-8-2v4l2 2v1l-4-1-4 1v-1l2-2v-4l-8 2v-2l8-5Z"/></symbol>
+</defs></svg>
+<main id="stage">
+  <div id="poster"></div>
+  <div id="viewport" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="home">
+    <a id="brand" href="/" title="Alle Spiele auf PlaySaal"><img alt="PlaySaal" src="/brand/playsaal-logo-horizontal-dark.svg"></a>
+    <div id="hero">
+      <div class="overline"><i class="bars"></i>Operation Ikarus</div>
+      <h1 aria-label="Tiefflug">
+      <svg viewBox="0 0 622 108" role="img" aria-label="Tiefflug"><defs>
+        <linearGradient id="titan" x1="0" x2="0.07" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fffdf4"/><stop offset="1" stop-color="#c1d0d5"/></linearGradient>
+      </defs><g fill="url(#titan)" transform="translate(22 3) skewX(-11)" fill-rule="evenodd">
+        <path d="M0 0H80V22H53V100H26V22H0Z"/>
+        <path d="M88 0H115V100H88Z"/>
+        <path d="M124 0H196V22H151V39H189V59H151V78H196V100H124Z"/>
+        <path d="M205 0H277V22H232V41H269V62H232V100H205Z"/>
+        <path d="M286 0H358V22H313V41H350V62H313V100H286Z"/>
+        <path d="M367 0H394V78H433V100H367Z"/>
+        <path d="M438 0H465V78H488V0H515V87L502 100H451L438 87Z" transform="translate(-2,0)"/>
+        <path d="M535 0H590V22H548V78H569V61H556V41H595V100H534L521 87V14Z" transform="translate(0 0)"/>
+      </g></svg></h1>
+      <p class="pitch">Öffne das Sprungtor für die letzte Fähre,<br>bevor der Sonnensturm sie einholt.</p>
+      <div class="actions">
+        <button id="start" class="primary"><svg class="icon"><use href="#i-play"/></svg>Flug starten</button>
+        <button id="brief" class="secondary"><svg class="icon"><use href="#i-help"/></svg>So geht’s</button>
+      </div>
+    </div>
+    <footer><span id="headphones"><svg class="icon"><use href="#i-phones"/></svg>Mit Kopfhörern am besten</span>
+      <span id="best" hidden><svg class="icon"><use href="#i-award"/></svg>Rekord <b id="bestValue"></b></span>
+    <button id="share" class="teilen"><svg class="icon"><use href="#i-share"/></svg>Teilen</button></footer>
+  </div>
+  <div id="tools">
+    <button id="sound" class="round" aria-label="Ton ausschalten" title="Ton ausschalten"><svg class="icon"><use href="#i-sound"/></svg></button>
+    <button id="fullscreen" class="round" aria-label="Vollbild" title="Vollbild"><svg class="icon"><use href="#i-full"/></svg></button>
+    <button id="pause" class="round" aria-label="Pause" title="Pause (P)" hidden><svg class="icon"><use href="#i-pause"/></svg></button>
+  </div>
+  <section id="hud" hidden aria-label="Fluginstrumente">
+    <div id="hudleft">
+      <div class="number"><svg class="icon"><use href="#i-ring"/></svg><strong id="tally">0</strong><span id="target"> / 12</span></div>
+      <div class="energy"><svg class="icon"><use href="#i-shield"/></svg><b></b><b></b><b></b></div>
+    </div>
+    <div id="track"><div id="route"><i id="travel"></i></div><div id="leg">Der Fjord</div></div>
+    <div id="notice"></div>
+    <div id="message" aria-live="polite"></div>
+    <div id="velocity"><strong id="speed">200</strong> km/h</div>
+    <div id="scorebox"><span id="streak"></span><strong id="score">0</strong> Pkt.</div>
+  </section>
+  <div id="cinema" hidden><div id="cutlabel"></div></div>
+  <div id="layer" hidden>
+    <section id="card" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <button id="close" class="round" aria-label="Schließen"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div class="overline"><i class="bars"></i><span id="prehead">Operation Ikarus</span></div>
+      <h2 id="heading">So geht’s</h2>
+      <div id="explainer">
+        <div class="line"><svg class="icon"><use href="#i-jet"/></svg><div><b>Fliegen</b><p>Ziehe mit Finger oder Maus in die gewünschte Richtung. Am PC gehen auch WASD oder die Pfeiltasten.</p></div></div>
+        <div class="line"><svg class="icon blue"><use href="#i-ring"/></svg><div><b>Sprungtor laden</b><p id="aimcopy">Triff 12 von 24 blauen Ringen. Sobald die Raute grün wird, bist du auf Kurs. Präzise Treffer und Serien geben Extrapunkte.</p></div></div>
+        <div class="line"><svg class="icon red"><use href="#i-hazard"/></svg><div><b>Minen ausweichen</b><p>Jede rote Mine kostet einen Schutzschild. Beim dritten Treffer stürzt du ab.</p></div></div>
+      </div>
+      <div id="summary" hidden>
+        <p id="story"></p>
+        <div class="results"><span>Punkte<b id="points"></b></span><span>Ringe<b id="total"></b></span><span>Serie<b id="chain"></b></span></div>
+        <div class="recordrow"><p id="record"></p><button id="shareScore" class="teilen"><svg class="icon"><use href="#i-share"/></svg>Teilen</button></div>
+      </div>
+      <div class="actions"><button id="go" class="primary"><svg class="icon"><use href="#i-play"/></svg><span>Flug starten</span></button><button id="back" class="secondary">Hauptmenü</button></div>
+    </section>
+  </div>
+  <div id="loading" hidden>Triebwerke starten …</div>
+<div id="toast" role="status" hidden></div></main>
+<script src="/assets/three.min.js"></script>
+<script src="/spiele/tiefflug/mission.js"></script>
+<script src="/spiele/tiefflug/klang.js"></script>
+<script src="/spiele/tiefflug/modelle.js"></script>
+<script src="/spiele/tiefflug/meer.js"></script>
+<script src="/spiele/tiefflug/welt.js"></script>
+<script src="/spiele/tiefflug/spiel.js"></script>
+<script src="/assets/playsaal-config.js" defer></script><script src="/assets/playsaal.js" defer></script>
+<!--seo-info--><section id="ps-info" hidden style="display:none"><h2>Über Tiefflug</h2><p>Du fliegst mit einem Rettungsjet durch die Fjorde von Ikarus. Triff in 80 Sekunden mindestens 12 von 24 Energieringen und weiche roten Minen aus, um das Sprungtor für die letzte Fähre zu öffnen. Steuere mit dem Finger, der Maus oder den Pfeiltasten.</p><ul><li>Spieler: 1 Spieler</li><li>Geräte: Handy, Tablet und Computer</li><li>Kosten: kostenlos, ohne Anmeldung und ohne Werbung</li></ul><h3>Ähnliche Spiele</h3><ul><li><a href="/spiele/neonschwarm">Neonschwarm</a></li><li><a href="/spiele/kaperkurs">Kaperkurs</a></li><li><a href="/spiele/kerkerlauf">Kerkerlauf</a></li><li><a href="/spiele/letzte-bastion">Letzte Bastion</a></li></ul></section><!--/seo-info--></body></html>

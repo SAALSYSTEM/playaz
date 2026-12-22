@@ -22,6 +22,8 @@
   // "haupt" = Schlüssel, die echten Fortschritt enthalten (Ton an/aus zählt nicht als Spielstand).
   // Neues Spiel mit eigenem Präfix? Hier eintragen, sonst wird es nicht mit umgezogen.
   const SPIELE = [
+    { id: 'tiefflug', name: 'Tiefflug', prefix: 'tiefflug.', haupt: ['tiefflug.v1'],
+      info: (g) => { const best = Number((J(g['tiefflug.v1']) || {}).best) || 0; return { text: zahl(best) + ' Punkte', wert: best }; } },
     { id: 'geisterschloss', name: 'Geisterschloss', prefix: 'geisterschloss.', haupt: ['geisterschloss.v1'],
       info: (g) => { const d = J(g['geisterschloss.v1']) || {}; return { text: zahl(d.unlocked || 1) + '/20 Level · ' + zahl((d.best || []).reduce((a,b) => a + (Number(b) || 0), 0)) + ' Punkte', wert: (d.unlocked || 1) * 1000 }; } },
     { id: 'kristallrausch', name: 'Kristallrausch', prefix: 'kristallrausch.', haupt: ['kristallrausch.v1'],
