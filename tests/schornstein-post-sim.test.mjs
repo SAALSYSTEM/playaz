@@ -85,6 +85,7 @@ test('Alle Bilder und Klänge liegen bereit, Kachel, Vorschau und Katalog sind e
   assert.equal(E.TUERCHEN.length, 24); assert.equal(new Set(E.TUERCHEN.map((t) => t[0])).size, 24); for (const [b] of E.TUERCHEN) assert.ok(fertig[b] || fremd[b], b);
   for (const w of E.WELTEN) for (const h of [...w.haeuser, w.hoch].filter(Boolean)) assert.ok(fertig['haus-' + h] && fertig[`haus-${h}-dunkel`] && MASSE[h], h);
   assert.ok(existsSync(new URL('sound/musik.mp3', dir)) && existsSync(new URL('bilder/schornstein-post-og.jpg', pub)));
+  for (const m of readFileSync(new URL('ton.js', dir), 'utf8').match(/DATEIEN = \{(.*?)\}/s)[1].matchAll(/'([^']+\.mp3)'/g)) assert.ok(existsSync(new URL('sound/' + m[1], dir)), m[1]);
   assert.match(readFileSync(new URL('index.html', pub), 'utf8'), /data-slug="schornstein-post"/); assert.match(readFileSync(new URL('assets/umzug.js', pub), 'utf8'), /'schornstein\.v1'/);
   assert.match(readFileSync(new URL('../supabase/migrations/20261224090000_schornstein_post.sql', import.meta.url), 'utf8'), /'schornstein-post'/);
 });

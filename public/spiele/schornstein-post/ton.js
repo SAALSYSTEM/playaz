@@ -2,11 +2,11 @@
 // Jeder Treffer in Folge spielt den nächsten Ton von „Jingle Bells“ (James Pierpont, 1857), passend zur Tonart der Musik (Es-Dur).
 const SND = new URL('./sound/', import.meta.url).href;
 // Geräusche als Dateien; was hier fehlt, wird erzeugt. Eingetragen, sobald die Datei in sound/ liegt.
-export const DATEIEN = {};
+export const DATEIEN = { hoho: 'hoho.mp3' };
 
 let ac = null, aus = null, rauschen = null, stumm = false;
 export let musikAn = true, klangAn = true;
-const puffer = {};
+const puffer = {}, laedt = {};
 let el = null, lautMusik = 0.9;   // Die Datei ist schon leise gemischt (-22 LUFS), weil iPhones die Lautstärke nicht regeln lassen
 
 export function stummTest() { stumm = true; }                    // Tests: gar kein Ton
@@ -20,7 +20,7 @@ export function wach() {                                          // nach einer 
       const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       rauschen = b;
-      for (const [name, datei] of Object.entries(DATEIEN)) fetch(SND + datei).then((r) => r.arrayBuffer()).then((x) => ac.decodeAudioData(x)).then((x) => { puffer[name] = x; }).catch(() => { /* dann eben erzeugt */ });
+      for (const [name, datei] of Object.entries(DATEIEN)) laedt[name] = fetch(SND + datei).then((r) => r.arrayBuffer()).then((x) => ac.decodeAudioData(x)).then((x) => { puffer[name] = x; }).catch(() => { /* dann eben erzeugt */ });
     }
     if (ac.state === 'suspended') ac.resume();
   } catch { ac = null; }
@@ -100,7 +100,11 @@ export const K = {
   zauber: wenn((t) => { [0, 4, 7, 12, 16, 19, 24].forEach((h, i) => glocke(note(h), t + i * 0.06, 0.13, 0.9)); schellen(t + 0.1, 0.06, 5); }),
   serieWeg: wenn((t) => { sinus(note(0), note(-3), t, 0.18, 0.09, 'triangle'); sinus(note(-5), note(-9), t + 0.16, 0.3, 0.09, 'triangle'); }),
   tuer: wenn((t) => { hauch(t, 0.12, 0.12, 500, 1200); [7, 12, 16].forEach((h, i) => glocke(note(h), t + 0.12 + i * 0.09, 0.14, 1)); }),
-  start: wenn((t) => { if (!datei('hoho', 0.8)) schellen(t, 0.08, 6); }),
+  start: wenn((t) => {                                             // „Ho ho ho!“; lädt die Datei noch, klingeln erst die Schellen und das Lachen folgt
+    if (datei('hoho', 0.9)) return;
+    schellen(t, 0.08, 6); laedt.hoho?.then(() => { if (klangAn && ac.currentTime - t < 2) datei('hoho', 0.9); });
+  }),
+  hoho: wenn(() => { datei('hoho', 0.9); }),
   jubel: wenn((t) => { if (!datei('jubel', 0.7)) [0, 4, 7, 12].forEach((h, i) => glocke(note(h), t + i * 0.1, 0.16, 1.2)); }),
   fanfare: wenn((t, sterne) => { const f = [[0, 4, 7], [0, 4, 7, 12], [0, 4, 7, 12, 16, 19]][Math.max(0, sterne - 1)]; f.forEach((h, i) => glocke(note(h), t + i * 0.12, 0.18, 1.4)); }),
   schade: wenn((t) => { [4, 2, 0, -3].forEach((h, i) => sinus(note(h) / 2, note(h) / 2, t + i * 0.16, 0.3, 0.12, 'triangle')); }),
