@@ -23,7 +23,7 @@ Weihnachtsspiel ab 6 Jahren, Spielpfad **`/spiele/schornstein-post`** (Hochforma
 | `masse.js` | Hausgrößen, Schornsteinöffnung und Dachkante, **aus den Bildern gemessen** (nicht von Hand ändern) |
 | `szene.js` | Leinwand: Himmel, Häuser mit Lichtwelle, Schlitten, Störenfriede, Baum, Effekte |
 | `game.js` | Menü, Kalender, Stall, Karten, Steuerung, Speichern, Teilen |
-| `ton.js` | Musik und erzeugte Klänge. Eigene Geräusche: Datei nach `sound/` legen und in `DATEIEN` eintragen, zum Beispiel `{ hoho: 'hoho.mp3', jubel: 'jubel.mp3' }` |
+| `ton.js` | Musik und erzeugte Klänge. Eigene Geräusche: Datei nach `sound/` legen und in `DATEIEN` eintragen. `hoho` (Lachen beim Losfliegen und am fertigen Baum) ist da, `jubel` (Kinderjubel) wird noch erzeugt |
 | `bilder.js` | Bildliste (`FERTIG` schreibt das Werkzeug). Tierfreunde kommen aus der Schneemann-Werkstatt, die Tanne aus Rote Welle |
 
 Katze und Rauch laufen im Takt. Beim Bau des Levels wird der Takt so gelegt, dass der Schornstein bei normalem Flug meist frei ist (`fair`), sonst nur kurz besetzt. Der Mindestabstand der Schornsteine ist `v * takt`. Dadurch sind alle Türchen fehlerfrei zu schaffen, der Test prüft das.
@@ -38,7 +38,7 @@ Spielstand `schornstein.v1`: `sterne`, `best`, `tueren`, `zimt`, `tiere`, `tier`
 python3 tools/schornstein-post-assets.py
 ```
 
-Das Werkzeug schneidet die Bögen, misst die Schornsteine und rechnet zu jedem beleuchteten Haus die dunkle Fassung. Musik: „Snowflakes Shake Tonight“ von Lilex (Pixabay), 96 kbit/s.
+Das Werkzeug schneidet die Bögen, misst die Schornsteine und rechnet zu jedem beleuchteten Haus die dunkle Fassung. Musik: „Snowflakes Shake Tonight“ von Lilex (Pixabay), 96 kbit/s. Lachen: „Santa Claus Laugh“ von Universfield (Pixabay).
 
 ## Tests
 

@@ -213,7 +213,7 @@ function ereignisse(q, leise) {
     case 'kerzePlus': kerzen(); K.tuer(); banner('Kerze wieder an!', '', 1200); break;
     case 'welt': S.weltSetzen(E.WELTEN[e.welt].id); if (!leise) { banner(E.WELTEN[e.welt].name); knoepfe(); } break;
     case 'baumStart': banner('Schmück den Baum!', 'Triff die leuchtenden Stellen'); K.tuer(); break;
-    case 'baumFertig': S.blitz(0.4); K.jubel(); banner('Der Baum leuchtet!', '', 3000); feuerwerk(9); break;
+    case 'baumFertig': S.blitz(0.4); K.jubel(); setTimeout(K.hoho, 700); banner('Der Baum leuchtet!', '', 3000); feuerwerk(9); break;
     case 'baumZeit': banner('Zeit um!', '', 1800); break;
     case 'ende': if (!leise) flugVorbei(); break;
     default:
