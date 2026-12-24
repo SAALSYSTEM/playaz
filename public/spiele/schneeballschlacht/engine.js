@@ -89,7 +89,7 @@ export function wirf(D, { ziel, hoch = false, drall = 0, tempo = 0.5, lasch = fa
     for (const g of D.drueben.leute) if (lebt(g) && (hoch || g.h > 0.4)) { const a = Math.abs(g.x - x1); if (a < 0.62 && (!nah || a < Math.abs(nah.x - x1))) nah = g; }
     if (nah) x1 += (nah.x - x1) * (hoch ? 0.5 : 0.62);
   }
-  x1 = klemme(x1, -2.4, 2.4); i.sperre = T.pause; i.steht = 0.32; D.zahl.wuerfe++;
+  x1 = klemme(x1, -2.4, 2.4); i.sperre = T.pause; i.steht = 0.26; D.zahl.wuerfe++;
   const b = { id: ++nummer, von: 'ich', art, x0: i.x + 0.12, x1, drall: klemme(drall, -1, 1), t: 0, dauer, ding: !!(ding && D.ding && art !== 'hoch') };
   D.baelle.push(b); melde(D, 'wurf', { von: 'ich', art, b });
   return b;
@@ -102,6 +102,8 @@ export function lage(b) {
   const u = Math.min(1, b.t / b.dauer), bogen = 4 * u * (1 - u);
   return { u, d: b.von === 'ich' ? u : 1 - u, x: b.x0 + (b.x1 - b.x0) * u + b.drall * KURVE * Math.sin(Math.PI * u), hoch: bogen * (b.art === 'hoch' ? 2.7 : b.art === 'riesen' ? 0.75 : 0.34) };
 }
+// Wohin rutschen, wenn ein Ball von oben kommt? -1 links, 1 rechts
+export const flucht = (D, b) => b.x1 >= D.ich.x ? (D.ich.x - 0.9 < -RANDX ? 1 : -1) : D.ich.x + 0.9 > RANDX ? -1 : 1;
 export const dingX = (D, voraus = 0) => D.ding ? D.ding.x + Math.sin((D.ding.t + voraus) * 1.1 + D.ding.p) * D.ding.weite : 0;
 
 // ---------------------------------------------------------------- Einschlag auf einer Seite. Gilt für beide Mauern gleich.
@@ -265,12 +267,13 @@ function* schau(D, g) {                                             // im Menü:
 function* lehrstunde(D, g) {                                        // allererstes Duell: Hoppel wartet, bis er einmal getroffen wurde
   yield* warte(0.2); yield* hoch(D, g); while (!D.zahl.treffer) { if (g.h > 0.9 && oft(D, 0.012)) g.huepf = 1; yield; }
 }
+function* ersterWurf(D, g) { yield* versteck(D, g, 0.5); yield* hoch(D, g); yield* wurf(D, g); D.geworfen = true; yield* warte(0.5); }      // danach holt er sofort aus, damit jeder einmal das Ducken übt
 function tierTakt(D, g) {
   if (g.schutz > 0) g.schutz -= DT; if (g.leer > 0) g.leer -= DT; if (g.huepf > 0) g.huepf = Math.max(0, g.huepf - DT / 0.42);
   if (!lebt(g)) { g.unten = true; g.h = Math.max(0, g.h - DT / 0.5); return; }
   if (g.gefroren > 0) { g.gefroren -= DT; if (g.gefroren <= 0) { g.benommen = 0; g.skript = versteck(D, g); } return; }
   if (g.benommen > 0) { g.benommen -= DT; g.rutscht = 0; if (g.benommen <= 0) { g.pose = 'lauert'; g.skript = D.schau ? null : g.art === 'baer' && oft(D, 0.2 + 0.2 * g.stufe) ? kontra(D, g) : versteck(D, g); } } else if (D.phase === 'kampf') {
-    if (!g.skript) { if (!D.schau) passeAn(D, g); g.skript = D.schau ? schau(D, g) : D.lehre && !D.zahl.treffer ? lehrstunde(D, g) : KAMPF[g.art](D, g); }
+    if (!g.skript) { if (!D.schau) passeAn(D, g); g.skript = D.schau ? schau(D, g) : D.lehre && !D.zahl.treffer ? lehrstunde(D, g) : D.lehre && !D.geworfen ? ersterWurf(D, g) : KAMPF[g.art](D, g); }
     for (const b of D.baelle) if (b.von === 'ich' && b.t >= g.k.sieht && !(b.gesehen || (b.gesehen = new Set())).has(g.id)) {        // sieht deinen Ball kommen
       b.gesehen.add(g.id); if (Math.abs(b.x1 - g.x) > 0.75 || D.lehre && D.zahl.treffer < 2) continue;
       if (b.art === 'hoch' || b.art === 'riesen') { if (oft(D, g.k.weicht * 0.9)) { const s = g.x > 0.6 ? -1 : g.x < -0.6 ? 1 : g.x >= b.x1 ? 1 : -1; g.zx = klemme(g.x + s * 0.95, -RANDX, RANDX); } } else if (g.h > 0.5 && g.holt < 0.55 && !g.riese && !(g.lacht > 0) && oft(D, g.k.weicht)) { g.skript = versteck(D, g, 0.6); melde(D, 'weicht', { p: g }); }

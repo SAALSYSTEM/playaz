@@ -27,7 +27,7 @@ function runde(s,now){
   for(const p of s.spieler)p.herzen=HERZEN;
 }
 function neuesSpiel(s,now,zaehle){
-  s.spiel++;s.runde=1;s.siege=[0,0];for(const p of s.spieler)p.bereit=false;runde(s,now);zaehle?.('gestartet');
+  s.spiel++;s.runde=1;s.siege=[0,0];s.ablauf=now+ZEIT.leben;for(const p of s.spieler)p.bereit=false;runde(s,now);zaehle?.('gestartet');
 }
 function rundeAus(s,sieger,now){
   if(s.phase!=='laeuft')return;

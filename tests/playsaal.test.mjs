@@ -275,7 +275,7 @@ for (const [w, h, spalten] of [[320, 548, 2], [375, 548, 3], [390, 664, 3], [430
     assert.ok(r.kachelOben < h - 100, `erste Kachel erst bei ${r.kachelOben}px sichtbar`);
     assert.ok(r.lazy, 'Bilder unterhalb des ersten Blocks laden nicht lazy');
     for (const b of r.bloecke) {
-      assert.equal(b.cols, spalten, `${b.id}: Spalten`);
+      assert.equal(b.cols, b.id === 'freunde' ? (w < 640 ? 2 : 4) : spalten, `${b.id}: Spalten`);             // Freunde: vier gleich große Kacheln
       assert.equal(b.belegt, b.soll, `${b.id}: Lücken im Raster (${b.belegt} von ${b.soll} Zellen belegt)`);
       assert.ok(!b.ungleich, `${b.id}: Kachelmaße passen nicht zum Raster`);
       assert.ok(b.inA, `${b.id}: Kachel ragt über den Rand`);

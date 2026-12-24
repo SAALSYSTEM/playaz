@@ -95,7 +95,8 @@ async function starte(m, n = 1) {
 const herzen = (n, max, neu = -1) => Array.from({ length: max }, (_, i) => `<svg class="herz${i < n ? '' : ' leer'}${i === neu ? ' neu' : ''}" aria-hidden="true"><use href="#herz"/></svg>`).join('');
 function tafeln(neu = -1) {
   if (!D || D.schau) return; const i = D.ich; $('meine').innerHTML = herzen(i.herzen, Math.max(i.max, i.herzen), neu); $('meine').setAttribute('aria-label', `Du hast ${i.herzen} Herzen`);
-  $('ihre').innerHTML = D.drueben.leute.map((g) => `<div class="gegner${E.lebt(g) ? '' : ' weg'}" data-id="${g.id}" role="img" aria-label="${name(g.art)}: ${g.herzen} Herzen"><b>${name(g.art)}</b><span style="--n:${g.max > 6 ? Math.ceil(g.max / 2) : g.max}">${herzen(g.herzen, g.max)}</span></div>`).join('');
+  const eng = D.drueben.leute.length > 1 && S.w < 400, spalten = (g) => g.max > 6 || eng && g.max > 3 ? Math.ceil(g.max / 2) : g.max;          // auf kleinen Handys zwei Reihen Herzen
+  $('ihre').innerHTML = D.drueben.leute.map((g) => `<div class="gegner${E.lebt(g) ? '' : ' weg'}" data-id="${g.id}" role="img" aria-label="${name(g.art)}: ${g.herzen} Herzen"><b>${name(g.art)}</b><span style="--n:${spalten(g)}">${herzen(g.herzen, g.max)}</span></div>`).join('');
   if (modus === 'dauer') { $('stand').hidden = false; $('stand').textContent = `${D.geschafft} geschafft`; }
 }
 const stoss = (e) => { if (!e) return; e.classList.remove('stoss'); void e.offsetWidth; e.classList.add('stoss'); };
@@ -149,23 +150,24 @@ const inGefahr = () => D.baelle.some((b) => b.von !== 'ich') || D.drueben.leute.
 const LEHREN = {
   // wann: ab hier zeigen; fertig: verstanden; text und art der Zeigehilfe; lupe: Zeitlupe, bis es klappt
   wurf: { wann: () => nr === 1 && modus === 'turnier' && D.drueben.leute[0].h > 0.9, fertig: () => D.zahl.treffer > 0, text: () => D.zahl.wuerfe > 1 && !D.baelle.length ? 'Noch mal! Wisch genau zu Hoppel' : 'Wisch zu Hoppel!', art: 'wisch', x: () => D.drueben.leute[0].kopfX },
-  ducken: { wann: () => D.zahl.treffer > 0 && D.drueben.leute.some((g) => g.pose === 'holt' && g.holt > 0.35), fertig: () => tipp.war && !inGefahr(), text: () => { if (D.ich.unten) tipp.war = true; return D.ich.unten ? 'Gut! Unten bleiben …' : 'Finger draufhalten: ducken!'; }, art: () => D.ich.unten ? '' : 'halt', lupe: () => D.ich.unten ? 1 : 0.07, danach: 'Loslassen und zurückwerfen!' },
+  ducken: { wann: () => D.zahl.treffer > 0 && D.drueben.leute.some((g) => g.pose === 'holt' && g.holt > 0.04), fertig: () => tipp.war && !inGefahr(), text: () => { if (D.ich.unten) tipp.war = true; return D.ich.unten ? 'Gut! Unten bleiben …' : 'Finger draufhalten: ducken!'; }, art: () => D.ich.unten ? '' : 'halt', lupe: () => D.ich.unten ? 1 : 0.07, danach: 'Loslassen und zurückwerfen!' },
   wischen: { wann: () => S.bedeckt > 0.1 && S.scheibenArt() === 'schnee', fertig: () => S.bedeckt < 0.05, text: () => 'Wisch den Schnee weg!', art: 'reib', lupe: () => 0.3 },
   formen: { wann: () => !D.ich.vorrat && !D.ich.naechster && !D.baelle.length, fertig: () => D.ich.vorrat >= 3, text: () => 'Halten: neue Schneebälle formen', art: () => D.ich.unten ? '' : 'halt', lupe: () => D.ich.unten ? 1 : 0.5 },
   rutschen: { wann: () => D.baelle.some((b) => b.von !== 'ich' && b.art === 'hoch' && b.t > 0.4 && Math.abs(b.x1 - D.ich.x) < 0.6), fertig: () => !D.baelle.some((b) => b.von !== 'ich' && b.art === 'hoch'), text: () => 'Hoher Ball! Halten und zur Seite ziehen', art: () => tippFlucht() ? 'rutsch' : '', lupe: () => tippFlucht() ? 0.22 : 1 },
   eis: { wann: () => D.ich.gefroren > 0, fertig: () => !D.ich.gefroren, text: () => 'Eingefroren! Reib dich frei!', art: 'reib', lupe: () => 0.6 },
-  hoch: { wann: () => (modus === 'turnier' ? nr >= 3 : false) && D.t > 6 && !D.baelle.length && D.ich.vorrat > 0 && D.drueben.leute.some((g) => E.lebt(g) && g.h < 0.2) && !inGefahr(), fertig: () => D.baelle.some((b) => b.von === 'ich' && b.art === 'hoch'), text: () => 'Bis in den Himmel wischen: hoher Bogen!', art: 'hoch', hoechstens: 7 },
+  hoch: { wann: () => (modus === 'turnier' ? nr >= 3 : false) && D.t > 6 && !D.baelle.length && D.ich.vorrat > 0 && D.drueben.leute.some((g) => E.lebt(g) && g.h < 0.2) && !inGefahr(), fertig: () => D.baelle.some((b) => b.von === 'ich' && b.art === 'hoch'), text: () => 'Bis in den Himmel wischen: hoher Bogen!', art: 'hoch', x: () => S.vonDrueben(D.drueben.leute.find(E.lebt)?.x || 0).x, hoechstens: 7 },
   kurve: { wann: () => D.mann && D.mann.da && D.t > 4 && !D.baelle.length && D.ich.vorrat > 0 && !inGefahr(), fertig: () => D.baelle.some((b) => b.von === 'ich' && Math.abs(b.drall) > 0.25), text: () => 'Wisch im Bogen um den Schneemann!', art: 'kurve', hoechstens: 7 },
   ding: { wann: () => D.ding && D.ding.t > 0.5, fertig: () => !D.ding, text: () => 'Triff die goldene Blase!', art: 'wisch', x: () => D.ding?.sx, hoechstens: 7 },
   riese: { wann: () => D.drueben.leute.some((g) => g.riese > 0.12), fertig: () => !D.drueben.leute.some((g) => g.riese > 0), text: () => 'Schnell, triff ihn jetzt!', art: 'wisch', x: () => D.drueben.leute.find((g) => g.riese > 0)?.kopfX, lupe: () => 0.35 }
 };
-const tippFlucht = () => D.baelle.some((b) => b.von !== 'ich' && b.art === 'hoch' && Math.abs(b.x1 - D.ich.x) < 0.7);
+const tippFlucht = () => { const b = D.baelle.find((q) => q.von !== 'ich' && q.art === 'hoch' && Math.abs(q.x1 - D.ich.x) < 0.7); return b ? E.flucht(D, b) : 0; };          // -1 oder 1: dorthin rutschen
 function lehre(dt) {
   if (D.schau || D.phase !== 'kampf' || SCHNELL && !Q.has('karten')) return;
+  if (tipp?.id === 'formen' && !kennt('ducken') && LEHREN.ducken.wann()) tipp = null;                       // Gefahr geht vor
   if (!tipp) { for (const id in LEHREN) if (!kennt(id) && (LEHREN[id].spaeter || 0) < D.t && LEHREN[id].wann()) { tipp = { id, ...LEHREN[id], t: 0 }; break; } if (!tipp) return; }
   tipp.t += dt; const { id } = tipp, ende = tipp.fertig();
   if (ende || tipp.hoechstens && tipp.t > tipp.hoechstens) { const s = tipp.danach; if (ende) merke(id); else LEHREN[id].spaeter = D.t + 12; tipp = null; lupe = 1; S.hinweis(null); sage(''); if (s) sage(s, 1500); return; }
-  sage(tipp.text()); const art = typeof tipp.art === 'function' ? tipp.art() : tipp.art; S.hinweis(art ? { art, x: tipp.x?.(), s: D.ich.x > 0 ? -1 : 1 } : null); if (tipp.lupe && !fern) { lupe = tipp.lupe(); lupeBis = performance.now() + 200; }
+  sage(tipp.text()); const art = typeof tipp.art === 'function' ? tipp.art() : tipp.art; S.hinweis(art ? { art, x: tipp.x?.(), s: tippFlucht() || 1 } : null); if (tipp.lupe && !fern) { lupe = tipp.lupe(); lupeBis = performance.now() + 200; }
 }
 
 // ---------------------------------------------------------------- Ende
@@ -204,19 +206,21 @@ cv.addEventListener('pointermove', (e) => {
   const p = finger.get(e.pointerId); if (!p || !darf()) return;
   for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
     const x = q.clientX, y = q.clientY; if (!Number.isFinite(x + y)) continue; p.weg += Math.hypot(x - p.x, y - p.y);
-    if (p.rolle === 'wisch') { const w = S.wische(p.x, p.y, x, y); if (D.ich.gefroren > 0) E.reibe(D, (w + 2) / S.w * 0.32); } else { p.pfad.push({ x, y, t: jetzt() }); if (p.pfad.length > 90) p.pfad.shift(); if (p.rolle === 'halt') E.rutsche(D, p.r0 + (x - p.h0) / (Math.min(S.w, 620) * 0.23)); }
+    const w = S.wische(p.x, p.y, x, y); if (D.ich.gefroren > 0) E.reibe(D, (w + 2) / S.w * 0.32); p.tm = jetzt();                  // jeder Finger macht die Scheibe frei, auch der haltende
+    if (p.rolle !== 'wisch') { p.pfad.push({ x, y, t: jetzt() }); if (p.pfad.length > 90) p.pfad.shift(); if (p.rolle === 'halt') E.rutsche(D, p.r0 + (x - p.h0) / (Math.min(S.w, 620) * 0.23)); }
     p.x = x; p.y = y;
   }
   if (p.rolle === 'offen' && p.weg > 14 && p.y < p.y0 - 8) S.spur(p.pfad);
 });
 function hoch(e) {
   const p = finger.get(e.pointerId); if (!p) return; finger.delete(e.pointerId); S.spur(null); if (halter === e.pointerId) { halter = null; if (D) E.halte(D, false); }
-  if (p.rolle === 'wisch') { S.wischEnde(); return; } if (e.type === 'pointercancel' || !darf()) return; const t = jetzt();
+  S.wischEnde(); if (p.rolle === 'wisch') return; if (e.type === 'pointercancel' || !darf()) return; const t = jetzt();
   if (p.rolle === 'offen') { if (p.weg < 16) { if (t - p.t0 < 330) tippe(p.x, p.y); } else werfe(p.pfad); return; }
   // Aus der Deckung heraus: nur das schnelle Schnippen am Ende zählt
   const kurz = p.pfad.filter((q) => t - q.t < 190); if (kurz.length > 2) { const s = kurz.reduce((a, b) => b.y > a.y ? b : a), hub = s.y - p.y; if (hub > Math.max(38, S.h * 0.06)) werfe(kurz.slice(kurz.indexOf(s))); }
 }
 cv.addEventListener('pointerup', hoch); cv.addEventListener('pointercancel', hoch); cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });                 // sonst blättert Safari beim Wischen vom Rand zurück
 document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
 const beiDing = (x, y, r = 1.15) => D.ding && D.ding.sx && Math.hypot(x - D.ding.sx, y - D.ding.sy) < 0.3 * r * S.stelle(0, 0, 0.5).s;
 function tippe(x, y) {                                               // Antippen wirft auch, nur lascher
@@ -230,10 +234,13 @@ function werfe(pfad) {
   E.wirf(D, { ziel: S.nachDrueben(klemme(x, -S.w * 0.2, S.w * 1.2)), hoch, ding, drall: Math.abs(k) < 0.07 ? 0 : klemme(k * 3.2, -1, 1), tempo: klemme((len / S.h / Math.max(0.04, (e.t - s.t) / 1000) - 0.6) / 2, 0, 1) });
 }
 function fingerTakt() {                                              // aus einem ruhenden Finger wird Ducken
-  const t = jetzt(); for (const [id, p] of finger) if (p.rolle === 'offen' && halter === null) {
-    const oben = p.y0 < S.P.yF + S.P.fu * 0.9, frist = oben ? 260 : 115; if (t - p.t0 > frist && p.weg < 14 || t - p.t0 > 420 && Math.abs(p.x - p.x0) > Math.abs(p.y - p.y0) && p.y0 - p.y < 60) { p.rolle = 'halt'; p.h0 = p.x; p.r0 = D.ich.x; halter = id; S.spur(null); E.halte(D, true); E.rutsche(D, D.ich.x); }
+  const t = jetzt(); for (const [id, p] of finger) if (p.rolle === 'wisch' && halter === null && !S.scheibenArt() && !D.ich.gefroren && t - (p.tm || p.t0) > 170) {      // Scheibe frei, Finger ruht: dann ducken
+    ducke(id, p);
+  } else if (p.rolle === 'offen' && halter === null) {
+    const oben = p.y0 < S.P.yF + S.P.fu * 0.9, frist = oben ? 260 : 115; if (t - p.t0 > frist && p.weg < 14 || t - p.t0 > 420 && Math.abs(p.x - p.x0) > Math.abs(p.y - p.y0) && p.y0 - p.y < 60) ducke(id, p);
   }
 }
+function ducke(id, p) { p.rolle = 'halt'; p.h0 = p.x; p.r0 = D.ich.x; halter = id; S.spur(null); E.halte(D, true); E.rutsche(D, D.ich.x); }
 // Am Rechner
 const tasten = new Set();
 addEventListener('keydown', (e) => {

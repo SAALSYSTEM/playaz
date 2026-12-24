@@ -53,7 +53,7 @@
   function anwenden(d) {
     d.categories.sort((a, b) => a.rank - b.rank);
     if (d.categories.length) { kats = d.categories.filter((c) => c.active); window.__katNamen = Object.fromEntries(d.categories.map((k) => [k.slug, k.name])); }
-    d.games.forEach((g) => $$('.kachel[data-slug="' + g.slug + '"]').forEach((li) => { li.dataset.kategorien = g.categories.join(','); li.dataset.gelistet = g.listed ? '1' : '0'; }));
+    d.games.forEach((g) => $$('.kachel[data-slug="' + g.slug + '"]').forEach((li) => { const live = (li.dataset.kategorien || '').split(',').includes('live-duelle') && !g.categories.includes('live-duelle'); li.dataset.kategorien = g.categories.concat(live ? ['live-duelle'] : []).join(','); li.dataset.gelistet = g.listed ? '1' : '0'; }));
     // Hot-Block: Mitglieder und Reihenfolge aus der Datenbank
     const wunsch = d.games.filter((g) => g.hot && g.listed && registry.has(g.slug)).sort((a, b) => a.rank - b.rank).map((g) => g.slug);
     if (wunsch.length) {

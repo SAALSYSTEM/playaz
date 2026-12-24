@@ -48,13 +48,13 @@ export function Szene(cv) {
 
   // ---------------------------------------------------------------- Mauern: senkrechte Streifen, deren Schneekrone tiefer sackt, wo die Mauer beschädigt ist
   function senke(tief, u) { const f = klemme(u * 5 - 0.5, 0, 4), i = Math.min(3, Math.floor(f)), r = weich(klemme((f - i - 0.22) / 0.56, 0, 1)); return mix(tief[i], tief[i + 1], r); }
-  function setze(M, staerke, dt) { let da = false; staerke.forEach((v, i) => { const z = SENKE[v], w = z - M.tief[i]; if (Math.abs(w) > 0.002) { M.tief[i] += w * Math.min(1, dt * 13); da = true; } else if (w) { M.tief[i] = z; da = true; } }); return da; }
+  function setze(M, staerke, dt) { let da = false; staerke.forEach((v, i) => { const z = SENKE[v], w = z - M.tief[i]; if (Math.abs(w) > 0.002) { M.tief[i] += w * Math.min(1, dt * 13); da = true; } else if (w) { M.tief[i] = z; da = true; } }); M.ruht = !da; return da; }
   let krone = null;
   function wandBild() {
-    const b = bild('mauer'); if (!b.q) return null; const stand = wand.tief.map((v) => v.toFixed(3)).join() + S.w + S.h + S.menue; if (wand.stand === stand) return wand.bild;
+    const b = bild('mauer'); if (!b.q) return null; const stand = wand.tief.map((v) => v.toFixed(3)).join() + S.w + S.h + S.menue + wand.ruht; if (wand.stand === stand) return wand.bild;
     const kh = 128; if (!krone) { krone = leinwand(b.w, kh); const g = krone.getContext('2d'); g.drawImage(b.q, 0, 0); const v = g.createLinearGradient(0, kh - 34, 0, kh); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, b.w, kh); }
     const W = 4.1 * S.P.fu * S.dpr, k = W / b.w, H = b.h * k; if (!wand.bild || Math.abs(wand.bild.width - W) > 1) wand.bild = leinwand(W, H + 2);
-    const g = wand.bild.getContext('2d'); g.clearRect(0, 0, wand.bild.width, wand.bild.height); const n = 3;
+    const g = wand.bild.getContext('2d'); g.clearRect(0, 0, wand.bild.width, wand.bild.height); const n = wand.ruht ? 1 : 4;          // in Bewegung grob, in Ruhe fein
     for (let x = 0; x < b.w; x += n) {
       const bw = Math.min(n, b.w - x), t = senke(wand.tief, (x + n / 2) / b.w) * b.h, ab = Math.min(b.h - 4, t + 74);
       g.drawImage(b.q, x, ab, bw, b.h - ab, x * k, ab * k, bw * k + 0.7, (b.h - ab) * k); const sicht = Math.min(kh, b.h - t); if (sicht > 2) g.drawImage(krone, x, 0, bw, sicht, x * k, t * k, bw * k + 0.7, sicht * k);
@@ -62,8 +62,8 @@ export function Szene(cv) {
     wand.stand = stand; return wand.bild;
   }
   function schanzeBild() {
-    const b = bild('schanze'); if (!b.q) return null; const stand = schanze.tief.map((v) => v.toFixed(3)).join(); if (schanze.bild && schanze.stand === stand) return schanze.bild;
-    if (!schanze.bild) schanze.bild = leinwand(b.w, b.h); const g = schanze.bild.getContext('2d'), n = 3; g.clearRect(0, 0, b.w, b.h);
+    const b = bild('schanze'); if (!b.q) return null; const stand = schanze.tief.map((v) => v.toFixed(3)).join() + schanze.ruht; if (schanze.bild && schanze.stand === stand) return schanze.bild;
+    if (!schanze.bild) schanze.bild = leinwand(b.w, b.h); const g = schanze.bild.getContext('2d'), n = schanze.ruht ? 1 : 4; g.clearRect(0, 0, b.w, b.h);
     for (let x = 0; x < b.w; x += n) { const t = senke(schanze.tief, (x + n / 2) / b.w) * 330; g.drawImage(b.q, x, 0, n, b.h - t, x, t, n + 0.4, b.h - t); }
     schanze.stand = stand; return schanze.bild;
   }
@@ -170,7 +170,7 @@ export function Szene(cv) {
   // ---------------------------------------------------------------- Meine Seite: Mauer, Hände, Vorrat
   function meineSeite(D, dt) {
     const { w, h, P } = S, i = D.ich, soll = i.unten ? 0 : 1; wandH += (soll - wandH) * Math.min(1, dt * 15); const m = schanzeBild(), atmet = Math.sin(S.zeit * 1.9) * 2.4, oben = mix(h * 0.555, h * 0.86, wandH) + atmet, br = P.nu * 4, k = br / 1536, x0 = P.cx - augeX * P.nu - br / 2; S.mauerOben = oben;
-    if (i.schild > 0) { const e = bild('schlitten'), b = Math.min(w * 0.3, 190); if (e.q) for (const s of i.schild > 1 ? [-1, 1] : [1]) c.drawImage(e.q, P.cx + s * w * 0.31 - b / 2, oben - b * 0.62, b, b * e.h / e.w); }
+    if (i.schild > 0) { const e = bild('schlitten'), b = Math.min(w * 0.22, 150); if (e.q) for (const s of i.schild > 1 ? [-1, 1] : [1]) c.drawImage(e.q, P.cx + s * Math.min(w * 0.37, 420) - b / 2, oben - b * 0.72, b, b * e.h / e.w); }
     if (m) for (let n = Math.floor(-x0 / br) - 0; n <= Math.floor((w - x0) / br); n++) { const x = x0 + n * br; c.save(); if (n % 2) { c.translate(x + br, oben - 24 * k); c.scale(-1, 1); c.drawImage(n ? bild('schanze').q || m : m, 0, 0, br + 1, m.height * k); } else c.drawImage(n ? bild('schanze').q || m : m, x, oben - 24 * k, br + 1, m.height * k); c.restore(); }
     // Vorrat: fünf Mulden im Schnee
     const r = klemme(w * 0.034, 11, 19), by = oben + klemme(h * 0.04, 22, 40), bx = Math.max(P.cx - Math.min(w * 0.43, 330) + r, w > h ? 176 : 0), bb = bild('ball'); S.vorratX = bx; S.vorratY = by;
@@ -198,7 +198,7 @@ export function Szene(cv) {
       const u = b.t / b.dauer, x = S.P.cx + (b.x1 - augeX) * S.P.nu, weg = Math.abs(b.x1 - D.ich.x), heiss = weg < (b.art === 'riesen' ? 0.85 : 0.55), y = S.mauerOben + 8, r = (b.art === 'riesen' ? 0.72 : 0.46) * S.P.nu;
       c.save(); c.globalAlpha = klemme(u * 3, 0, 1); c.fillStyle = heiss ? 'rgba(255,59,59,.24)' : 'rgba(40,74,160,.18)'; c.strokeStyle = heiss ? '#ff3b3b' : '#fff'; c.lineWidth = 4; c.setLineDash([12, 9]); c.lineDashOffset = -S.zeit * 40; c.beginPath(); c.ellipse(x, y, r * mix(1.25, 0.8, u), r * 0.3 * mix(1.25, 0.8, u), 0, 0, TAU); c.fill(); c.stroke(); c.setLineDash([]);
       c.fillStyle = 'rgba(30,54,130,.4)'; c.beginPath(); c.ellipse(x, y, r * 0.6 * u, r * 0.17 * u, 0, 0, TAU); c.fill();
-      if (heiss) { const s = b.x1 >= D.ich.x ? (D.ich.x - 0.9 < -E.RANDX ? 1 : -1) : (D.ich.x + 0.9 > E.RANDX ? -1 : 1); pfeil(S.P.cx + s * S.w * 0.3 + s * Math.abs(Math.sin(S.zeit * 9)) * 12, y - S.h * 0.085, s, klemme(S.w * 0.085, 26, 46)); } c.restore();
+      if (heiss) { const s = E.flucht(D, b); pfeil(S.P.cx + s * S.w * 0.3 + s * Math.abs(Math.sin(S.zeit * 9)) * 12, y - S.h * 0.085, s, klemme(S.w * 0.085, 26, 46)); } c.restore();
     }
   }
   function pfeil(x, y, s, g) { c.save(); c.translate(x, y); c.scale(s, 1); c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#fff'; c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(g, 0); c.lineTo(g * 0.1, -g * 0.8); c.lineTo(g * 0.1, -g * 0.34); c.lineTo(-g * 0.8, -g * 0.34); c.lineTo(-g * 0.8, g * 0.34); c.lineTo(g * 0.1, g * 0.34); c.lineTo(g * 0.1, g * 0.8); c.closePath(); c.stroke(); c.fill(); c.restore(); }
@@ -211,7 +211,10 @@ export function Szene(cv) {
   function schneefall(dt, D) {
     const { w, h } = S, soll = D && D.sturm ? 1 : 0; sturm += (soll - sturm) * Math.min(1, dt * 0.8); const wind = Math.sin(S.zeit * 0.4) * 12 + sturm * 330;
     c.fillStyle = '#fff'; c.globalAlpha = 0.85; c.beginPath(); for (const f of flocken) { f.y += (f.v + sturm * 210) * dt; f.x += (wind * (0.4 + f.r * 0.22) + Math.sin(S.zeit * 1.4 + f.p) * 9) * dt; if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; } if (f.x > w + 6) f.x -= w + 12; else if (f.x < -6) f.x += w + 12; c.moveTo(f.x + f.r, f.y); c.arc(f.x, f.y, f.r * (1 + sturm * 0.5), 0, TAU); } c.fill();
-    if (sturm > 0.02) { c.globalAlpha = 0.24 * sturm; c.fillStyle = '#e9f1ff'; c.fillRect(0, 0, w, h); c.globalAlpha = 0.5 * sturm; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 34; i++) { const y = (i * 97.3 + S.zeit * 160) % h, x = (i * 173.7 + S.zeit * 900) % (w + 160) - 80; c.moveTo(x, y); c.lineTo(x - 46, y - 13); } c.stroke(); } c.globalAlpha = 1;
+    if (sturm > 0.02) {                                                              // Schneesturm: weißer Schleier und waagerechte Böen
+      c.globalAlpha = (0.3 + 0.08 * Math.sin(S.zeit * 1.7)) * sturm; c.fillStyle = '#e9f1ff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineCap = 'round';
+      for (const [n, l, d, v, al] of [[40, 40, 2, 760, 0.55], [22, 84, 3.4, 1250, 0.7]]) { c.globalAlpha = al * sturm; c.lineWidth = d; c.beginPath(); for (let i = 0; i < n; i++) { const y = (i * 97.3 + S.zeit * v * 0.21) % (h + 40) - 20, x = (i * 173.7 + S.zeit * v) % (w + 260) - 130; c.moveTo(x, y); c.lineTo(x - l, y - l * 0.24); } c.stroke(); }
+    } c.globalAlpha = 1;
   }
   function teilchen(dt) {
     const b = bild('ball'); for (const t of teile) {
