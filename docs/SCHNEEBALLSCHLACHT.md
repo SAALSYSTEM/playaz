@@ -21,7 +21,7 @@ Winterspiel ab 6 Jahren, Spielpfad **`/spiele/schneeballschlacht`** (Hochformat,
 | `szene.js` | Leinwand mit echter Tiefe (`punkt(x, Höhe, d)`), sackende Mauern, Schnee- und Eisschicht zum Wegwischen, Wetter, Zeigehilfen |
 | `game.js` | Ablauf, Fingergesten, Einführung mit Zeitlupe (`LEHREN`), Karten, Wertung, Speichern, Teilen |
 | `duell.js` | Handy gegen Handy, wird erst bei Bedarf geladen |
-| `ton.js` | erzeugte Klänge und eine kleine Wintermelodie. Eigene Dateien nach `sound/` legen: Musik in `MUSIK`, Geräusche in `DATEIEN` (`klatsch`, `lachen`) |
+| `ton.js` | Musik und erzeugte Klänge. Musik: „Snowflakes Shake Tonight“ von Lilex (Pixabay), gemeinsame Datei mit der Schornstein-Post. `MUSIK = ''` schaltet auf die erzeugte Wintermelodie ohne Weihnachtsbezug um. Eigene Geräusche nach `sound/` legen und in `DATEIEN` eintragen (`klatsch`, `lachen`) |
 | `bilder.js` | Bildliste. Schneidet und schreibt `tools/schneeballschlacht-assets.py` aus `design/schneeballschlacht/` |
 
 **Schwierigkeit:** `tests/schneeballschlacht-spieler.mjs` enthält drei Testspieler. Siegquote beim ersten Versuch (etwa 6 Jahre / 8 bis 9 Jahre / geübt): Duell 1: 100/100/100 %, Duell 6: 83/100/100 %, Duell 12: 41/95/100 %, Duell 18: 0/50/96 %. Mit der Hilfe nach Niederlagen braucht der jüngste Testspieler im letzten Pokal etwa drei bis sechs Versuche je Duell. Zusätzlich passt sich das Können der Tiere unauffällig an den Zwischenstand an (`AUSGLEICH`).

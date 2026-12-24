@@ -1,6 +1,7 @@
 // Schneeballschlacht: Regeln, Gegner, Schwierigkeit, Speicherstand und der Ablauf eines Live-Raums (ohne Browser).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
 import * as E from '../public/spiele/schneeballschlacht/engine.js';
 import * as R from '../src/schnee-regeln.js';
 import { duell, SPIELER } from './schneeballschlacht-spieler.mjs';
@@ -78,6 +79,10 @@ test('Wilde Eingaben erzeugen nie ungültige Werte', () => {
       E.takt(D); D.ev.length = 0; const i2 = D.ich; assert.ok([i2.x, i2.h, i2.vorrat, i2.herzen, ...D.hier.mauer, ...D.drueben.mauer, ...D.drueben.leute.flatMap((g) => [g.x, g.h, g.herzen])].every(Number.isFinite)); assert.ok(Math.abs(i2.x) <= E.RANDX + 1e-6 && i2.vorrat >= 0 && i2.vorrat <= 5 && [...D.hier.mauer, ...D.drueben.mauer].every((v) => v >= 0 && v <= 3));
     }
   }
+});
+
+test('Das Lied liegt dort, wo ton.js es sucht (geteilt mit der Schornstein-Post)', () => {
+  const ton = new URL('../public/spiele/schneeballschlacht/ton.js', import.meta.url), pfad = readFileSync(ton, 'utf8').match(/const MUSIK = new URL\('([^']+)'/)?.[1]; if (pfad) assert.ok(existsSync(new URL(pfad, ton)), pfad);
 });
 
 test('Speicherstand: kaputte Daten schaden nicht, Duelle und Figuren nur der Reihe nach', () => {

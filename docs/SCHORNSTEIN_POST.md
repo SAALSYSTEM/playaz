@@ -38,7 +38,7 @@ Spielstand `schornstein.v1`: `sterne`, `best`, `tueren`, `zimt`, `tiere`, `tier`
 python3 tools/schornstein-post-assets.py
 ```
 
-Das Werkzeug schneidet die Bögen, misst die Schornsteine und rechnet zu jedem beleuchteten Haus die dunkle Fassung. Musik: „Snowflakes Shake Tonight“ von Lilex (Pixabay), 96 kbit/s. Lachen: „Santa Claus Laugh“ von Universfield (Pixabay).
+Das Werkzeug schneidet die Bögen, misst die Schornsteine und rechnet zu jedem beleuchteten Haus die dunkle Fassung. Musik: „Snowflakes Shake Tonight“ von Lilex (Pixabay), 96 kbit/s, wird auch von der Schneeballschlacht benutzt. Lachen: „Santa Claus Laugh“ von Universfield (Pixabay).
 
 ## Tests
 

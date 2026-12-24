@@ -44,6 +44,7 @@ function menue() {
   $('btnStart').querySelector('b').textContent = n ? 'Weiterspielen' : 'Los geht’s!'; $('startUnter').textContent = `Duell ${frei} gegen ${gegnerText(E.DUELLE[frei - 1])}`;
   $('turnierInfo').textContent = `${E.sterneSumme(save)} von 54 Sternen`; $('dauerInfo').textContent = save.rekord ? `Rekord: ${save.rekord} ${save.rekord === 1 ? 'Tier' : 'Tiere'}` : 'Wie viele schaffst du?';
   const f = $('ziel'); f.hidden = !ZIEL; if (ZIEL) { f.innerHTML = `Schaffst du mehr als ${ZIEL} ${ZIEL === 1 ? 'Tier' : 'Tiere'} hintereinander?<button type="button">Annehmen</button>`; f.querySelector('button').addEventListener('click', () => starte('dauer')); }
+  if (klickDa && !document.hidden) Ton.musikStart();                 // auch nach einem Duell läuft das Lied im Menü weiter
 }
 function turnier() {
   zeige('turnier'); $('turnierSterne').textContent = `${E.sterneSumme(save)} von 54 ★`; const frei = E.freigeschaltet(save), box = $('pokale'); box.innerHTML = '';
@@ -269,7 +270,7 @@ document.addEventListener('click', (e) => { Ton.wach(); if (!klickDa) { klickDa 
 $('btnStart').addEventListener('click', () => starte('turnier', E.freigeschaltet(save))); $('btnTurnier').addEventListener('click', turnier); $('btnDauer').addEventListener('click', () => starte('dauer')); $('btnFreund').addEventListener('click', () => freund(''));
 for (const b of document.querySelectorAll('.zurueck')) b.addEventListener('click', menue);
 $('btnRaumWeg').addEventListener('click', menue); $('btnPause').addEventListener('click', pause); $('btnWeiter').addEventListener('click', weiter); $('pause').addEventListener('cancel', (e) => { e.preventDefault(); weiter(); }); $('ende').addEventListener('cancel', (e) => { e.preventDefault(); menue(); });
-$('btnNeu').addEventListener('click', () => $('neu').close()); $('btnNochmalP').addEventListener('click', () => starte(modus, nr)); $('btnMenueP').addEventListener('click', () => { menue(); Ton.musikStart(); });
+$('btnNeu').addEventListener('click', () => $('neu').close()); $('btnNochmalP').addEventListener('click', () => starte(modus, nr)); $('btnMenueP').addEventListener('click', menue);
 $('btnNaechstes').addEventListener('click', () => starte('turnier', Math.min(18, nr + 1))); $('btnNochmal').addEventListener('click', () => { if (fern) fern.nochmal(); else starte(modus, nr); }); $('btnMenue').addEventListener('click', menue);
 $('btnTeilen').addEventListener('click', () => { if (modus === 'dauer') teilen(`Ich habe ${save.rekord} Tiere hintereinander eingeschneit. Schaffst du mehr?`, `${HIER}?n=${save.rekord}`); else teilen(modus === 'turnier' && D?.sieg ? `Ich habe ${gegnerText(E.DUELLE[nr - 1])} eingeschneit! Spielst du mit?` : 'Komm zur Schneeballschlacht! Traust du dich?', HIER); });
 $('btnKonto').addEventListener('click', () => { try { window.PlaySaal.anmelden({}); } catch { /* Konten nicht verfügbar */ } });

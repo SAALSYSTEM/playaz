@@ -1,6 +1,8 @@
 // Schneeballschlacht – Ton: alles im Browser erzeugt. Dateien haben Vorrang, sobald sie in sound/ liegen und hier eingetragen sind.
 const SND = new URL('./sound/', import.meta.url).href;
-const MUSIK = '';                                                 // z. B. 'musik.mp3' (vorher auf -22 LUFS mischen, iPhones regeln die Lautstärke nicht)
+// „Snowflakes Shake Tonight“ von Lilex (Pixabay), dieselbe Datei wie in der Schornstein-Post. Leer lassen, dann spielt die erzeugte Wintermelodie ohne Weihnachtsbezug.
+const MUSIK = new URL('../schornstein-post/sound/musik.mp3', import.meta.url).href;
+const LAUT = 2.1;                                                  // Geräusche müssen sich gegen das Lied (-22 LUFS) durchsetzen
 export const DATEIEN = {};                                        // mögliche Namen: klatsch (Schneeball trifft), lachen (Kinderlachen)
 
 let ac = null, aus = null, leise = null, rauschen = null, stumm = false, el = null, uhr = 0, schlag = 0, naechster = 0;
@@ -14,7 +16,7 @@ export function wach() {                                          // nach einer 
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const k = ac.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.connect(ac.destination);
-      aus = ac.createGain(); aus.gain.value = klangAn ? 0.95 : 0; aus.connect(k); leise = ac.createGain(); leise.gain.value = 1.3; leise.connect(k);
+      aus = ac.createGain(); aus.gain.value = klangAn ? LAUT : 0; aus.connect(k); leise = ac.createGain(); leise.gain.value = 1.3; leise.connect(k);
       const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; rauschen = b;
       for (const [name, datei] of Object.entries(DATEIEN)) fetch(SND + datei).then((r) => r.arrayBuffer()).then((x) => ac.decodeAudioData(x)).then((x) => { puffer[name] = x; }).catch(() => { /* dann eben erzeugt */ });
     }
@@ -22,7 +24,7 @@ export function wach() {                                          // nach einer 
   } catch { ac = null; }
   return ac;
 }
-export function setKlang(an) { klangAn = an; if (aus) aus.gain.value = an ? 0.95 : 0; }
+export function setKlang(an) { klangAn = an; if (aus) aus.gain.value = an ? LAUT : 0; }
 
 // ---------------------------------------------------------------- Bausteine
 function sinus(f0, f1, t, dauer, vol, typ = 'sine', ziel = aus) {
@@ -66,7 +68,7 @@ function plane() {
 }
 export function musikStart() {
   if (stumm || !musikAn) return;
-  if (MUSIK) { if (!el) { el = new Audio(SND + MUSIK); el.loop = true; el.preload = 'none'; el.volume = 0.8; } el.play().catch(() => { /* erst nach einer Berührung erlaubt */ }); return; }
+  if (MUSIK) { if (!el) { el = new Audio(MUSIK); el.loop = true; el.preload = 'none'; el.volume = 0.8; } el.play().catch(() => { /* erst nach einer Berührung erlaubt */ }); return; }
   if (!uhr) { naechster = 0; uhr = setInterval(plane, 120); plane(); }
 }
 export function musikStopp() { try { el?.pause(); } catch { /* egal */ } clearInterval(uhr); uhr = 0; }
@@ -80,30 +82,30 @@ export const K = {
   anflug: wenn((t, art) => { hauch(t, art === 'hoch' ? 0.9 : 0.45, 0.75, art === 'hoch' ? 1500 : 500, art === 'hoch' ? 500 : 1600, 'bandpass', 0.9); if (art === 'hoch') sinus(1250, 480, t, 1.1, 0.1); }),
   klatsch: wenn((t, serie = 1) => { if (!datei('klatsch', 0.9)) platsch(t, 0.55); glocke(note([12, 14, 16, 19, 21, 24][Math.min(5, serie - 1)]), t + 0.05, 0.13, 0.7); }),
   autsch: wenn((t) => { if (!datei('klatsch', 1, 0.82)) platsch(t, 0.75, 0.8); sinus(330, 120, t + 0.03, 0.26, 0.16, 'triangle'); }),
-  mauer: wenn((t, meine) => { const v = meine ? 0.5 : 0.36; hauch(t, 0.1, v, 1500, 320, 'lowpass', 1.4); sinus(210, 92, t, 0.1, v * 0.7); for (let i = 0; i < 5; i++) hauch(t + 0.05 + i * 0.035 + Math.random() * 0.02, 0.03, v * 0.45, 1500 + Math.random() * 1600, 800, 'bandpass', 3); }),
-  daneben: wenn((t) => { hauch(t, 0.14, 0.42, 1100, 300, 'lowpass'); sinus(170, 95, t, 0.09, 0.1); }),
+  mauer: wenn((t, meine) => { const v = meine ? 0.6 : 0.46; hauch(t, 0.1, v, 1500, 320, 'lowpass', 1.4); sinus(210, 92, t, 0.1, v * 0.7); for (let i = 0; i < 5; i++) hauch(t + 0.05 + i * 0.035 + Math.random() * 0.02, 0.03, v * 0.45, 1500 + Math.random() * 1600, 800, 'bandpass', 3); }),
+  daneben: wenn((t) => { hauch(t, 0.14, 0.55, 1100, 300, 'lowpass'); sinus(170, 95, t, 0.09, 0.1); }),
   geformt: wenn((t, n) => { sinus(note(n * 2 - 2), note(n * 2 + 5), t, 0.11, 0.26); hauch(t, 0.06, 0.4, 1700, 900); }),
   flick: wenn((t) => { for (const d of [0, 0.11]) { hauch(t + d, 0.07, 0.3, 900, 360, 'lowpass', 1.5); sinus(190, 120, t + d, 0.07, 0.15); } glocke(note(16), t + 0.14, 0.08, 0.6); }),
   leer: wenn((t) => { sinus(260, 200, t, 0.09, 0.1, 'triangle'); sinus(200, 160, t + 0.09, 0.12, 0.1, 'triangle'); }),
-  schild: wenn((t) => { sinus(520, 300, t, 0.09, 0.3, 'triangle'); sinus(880, 700, t, 0.05, 0.12, 'triangle'); hauch(t, 0.08, 0.26, 1500, 500); }),
+  schild: wenn((t) => { sinus(520, 300, t, 0.09, 0.5, 'triangle'); sinus(880, 700, t, 0.05, 0.2, 'triangle'); hauch(t, 0.08, 0.45, 1500, 500); }),
   koeder: wenn((t) => { sinus(280, 620, t, 0.14, 0.2, 'triangle'); sinus(620, 330, t + 0.14, 0.2, 0.16, 'triangle'); hauch(t, 0.08, 0.2, 1800, 600); }),
-  dach: wenn((t) => { hauch(t, 1.1, 0.5, 1100, 180, 'lowpass', 0.8); sinus(130, 60, t + 0.35, 0.5, 0.4); for (let i = 0; i < 5; i++) glocke(note(26 + Math.random() * 6), t + i * 0.06, 0.05, 0.4); }),
+  dach: wenn((t) => { hauch(t, 1.1, 0.3, 1100, 180, 'lowpass', 0.8); sinus(130, 60, t + 0.35, 0.5, 0.24); for (let i = 0; i < 5; i++) glocke(note(26 + Math.random() * 6), t + i * 0.06, 0.03, 0.4); }),
   riese: wenn((t) => { sinus(110, 260, t, 1.1, 0.14, 'sawtooth'); hauch(t, 1.1, 0.16, 300, 900, 'bandpass', 1.4); }),
   rums: wenn((t) => { sinus(180, 48, t, 0.4, 0.6); hauch(t, 0.45, 0.5, 900, 160, 'lowpass'); }),
-  eis: wenn((t) => { [24, 28, 31, 36].forEach((h, i) => glocke(note(h), t + i * 0.045, 0.1, 0.8)); hauch(t, 0.3, 0.14, 5200, 3200, 'highpass'); }),
+  eis: wenn((t) => { [24, 28, 31, 36].forEach((h, i) => glocke(note(h), t + i * 0.045, 0.065, 0.8)); hauch(t, 0.3, 0.14, 5200, 3200, 'highpass'); }),
   tau: wenn((t) => { for (let i = 0; i < 6; i++) hauch(t + i * 0.04, 0.03, 0.26, 3000 + Math.random() * 2500, 2400, 'bandpass', 5); glocke(note(19), t + 0.2, 0.1, 0.7); }),
-  dingDa: wenn((t) => { [12, 19].forEach((h, i) => glocke(note(h), t + i * 0.09, 0.09, 0.8)); }),
-  ding: wenn((t) => { [7, 12, 16, 19, 24].forEach((h, i) => glocke(note(h), t + i * 0.055, 0.14, 0.9)); }),
-  hund: wenn((t) => { for (const d of [0, 0.22]) { const o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t + d); o.frequency.exponentialRampToValueAtTime(190, t + d + 0.12); b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 1.4; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.6, t + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14); o.connect(b).connect(g).connect(aus); o.start(t + d); o.stop(t + d + 0.16); hauch(t + d, 0.08, 0.16, 1200, 500); } }),
+  dingDa: wenn((t) => { [12, 19].forEach((h, i) => glocke(note(h), t + i * 0.09, 0.06, 0.8)); }),
+  ding: wenn((t) => { [7, 12, 16, 19, 24].forEach((h, i) => glocke(note(h), t + i * 0.055, 0.08, 0.9)); }),
+  hund: wenn((t) => { for (const d of [0, 0.22]) { const o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t + d); o.frequency.exponentialRampToValueAtTime(190, t + d + 0.12); b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 1.4; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.42, t + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14); o.connect(b).connect(g).connect(aus); o.start(t + d); o.stop(t + d + 0.16); hauch(t + d, 0.08, 0.16, 1200, 500); } }),
   holt: wenn((t, tier) => { stimme(t, tier, 0.9, 1.35, 0.14, 0.34, [520, 1100]); }),
-  uff: wenn((t, tier) => { stimme(t + 0.04, tier, 1.5, 0.7, 0.26, 0.42); }),
-  haha: wenn((t, tier) => { if (datei('lachen', 0.6, (TON[tier] || 450) / 520)) return; for (let i = 0; i < 6; i++) stimme(t + i * 0.135, tier, 1.3 - i * 0.05, 1.02 - i * 0.04, 0.095, 0.32, [900, 1700]); }),
-  brummt: wenn((t) => { stimme(t, 'baer', 0.8, 1.25, 0.5, 0.6, [480, 980]); }),
+  uff: wenn((t, tier) => { stimme(t + 0.04, tier, 1.5, 0.7, 0.26, 0.29); }),
+  haha: wenn((t, tier) => { if (datei('lachen', 0.6, (TON[tier] || 450) / 520)) return; for (let i = 0; i < 6; i++) stimme(t + i * 0.135, tier, 1.3 - i * 0.05, 1.02 - i * 0.04, 0.095, 0.21, [900, 1700]); }),
+  brummt: wenn((t) => { stimme(t, 'baer', 0.8, 1.25, 0.5, 0.33, [480, 980]); }),
   taucht: wenn((t) => { sinus(300, 520, t, 0.08, 0.1, 'triangle'); }),
   sturm: wenn((t) => { hauch(t, 2.6, 0.34, 380, 1400, 'bandpass', 1.6); hauch(t + 1.2, 2.4, 0.3, 1400, 420, 'bandpass', 1.6); }),
-  zaehl: wenn((t, los) => { glocke(note(los ? 19 : 7), t, 0.24, los ? 1.2 : 0.4); if (los) glocke(note(24), t + 0.02, 0.14, 1); }),
-  sieg: wenn((t, sterne = 3) => { const f = [[0, 4, 7, 12], [0, 4, 7, 12, 16], [0, 4, 7, 12, 16, 19, 24]][Math.max(0, sterne - 1)]; f.forEach((h, i) => { glocke(note(h), t + i * 0.12, 0.22, 1.3); sinus(note(h - 12), note(h - 12), t + i * 0.12, 0.2, 0.08, 'triangle'); }); }),
+  zaehl: wenn((t, los) => { glocke(note(los ? 19 : 7), t, 0.14, los ? 1.2 : 0.4); if (los) glocke(note(24), t + 0.02, 0.08, 1); }),
+  sieg: wenn((t, sterne = 3) => { const f = [[0, 4, 7, 12], [0, 4, 7, 12, 16], [0, 4, 7, 12, 16, 19, 24]][Math.max(0, sterne - 1)]; f.forEach((h, i) => { glocke(note(h), t + i * 0.12, 0.125, 1.3); sinus(note(h - 12), note(h - 12), t + i * 0.12, 0.2, 0.045, 'triangle'); }); }),
   aus: wenn((t) => { [7, 4, 2, 0].forEach((h, i) => sinus(note(h), note(h - 0.4), t + i * 0.17, 0.27, 0.13, 'triangle')); }),
-  stern: wenn((t, i) => { glocke(note([12, 16, 19][i] ?? 19), t, 0.22, 1); }),
+  stern: wenn((t, i) => { glocke(note([12, 16, 19][i] ?? 19), t, 0.13, 1); }),
   klick: wenn((t) => { sinus(620, 460, t, 0.06, 0.14, 'triangle'); })
 };
