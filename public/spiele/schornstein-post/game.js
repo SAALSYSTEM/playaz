@@ -44,7 +44,7 @@ const zuDialoge = () => { for (const d of ['neu', 'pause', 'ende']) if ($(d).ope
 for (const im of document.querySelectorAll('img[data-bild]')) im.src = adresse(im.dataset.bild);
 
 function menue() {
-  zuDialoge(); st = null; rueck = null; pausiert = false; zeige('menu'); Ton.musikLaut(0.42);
+  zuDialoge(); st = null; rueck = null; pausiert = false; zeige('menu'); Ton.musikLaut(0.9);
   const frei = E.freigeschaltet(save), fertig = Object.keys(save.sterne).length;
   $('btnStart').querySelector('b').textContent = fertig ? 'Weiter' : 'Los geht’s!';
   $('startUnter').textContent = `Türchen ${frei} · ${E.WELTEN[E.LEVEL[frei - 1].welt].name}`;
@@ -142,7 +142,7 @@ async function starte(m, n = 1) {
   await erklaere(m === 'endlos' ? 'endlos' : st.c.neu);
   if (st !== dieser) return;
   pausiert = false; letzte = performance.now(); rest = 0;
-  Ton.musikLaut(0.34); Ton.musikStart(); K.start();
+  Ton.musikLaut(0.72); Ton.musikStart(); K.start();
   banner(m === 'endlos' ? 'Endlos-Nacht' : `Türchen ${n}`, m === 'endlos' ? 'Halte die Kerzen am Leuchten!' : `${st.gesamt} Häuser warten auf Post`);
 }
 let bannerT = 0;

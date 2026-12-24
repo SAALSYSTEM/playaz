@@ -98,7 +98,7 @@ export function Szene(cv) {
 
   function laterne(x) {
     c.strokeStyle = '#151a3e'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, BODEN + 12); c.lineTo(x, BODEN - 52); c.stroke();
-    c.fillStyle = '#ffe6a0'; c.beginPath(); c.roundRect(x - 7, BODEN - 72, 14, 20, 4); c.fill(); c.strokeStyle = '#151a3e'; c.lineWidth = 2.5; c.stroke();
+    c.fillStyle = '#ffe6a0'; c.beginPath(); c.rect(x - 7, BODEN - 72, 14, 20); c.fill(); c.strokeStyle = '#151a3e'; c.lineWidth = 2.5; c.stroke();
     c.fillStyle = '#f4f8ff'; c.beginPath(); c.ellipse(x, BODEN - 73, 11, 5, 0, 0, TAU); c.fill();
     leuchte(x, BODEN - 60, 62, '#ffc45c', 0.62);
   }

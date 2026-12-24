@@ -7,7 +7,7 @@ export const DATEIEN = {};
 let ac = null, aus = null, rauschen = null, stumm = false;
 export let musikAn = true, klangAn = true;
 const puffer = {};
-let el = null, lautMusik = 0.42;
+let el = null, lautMusik = 0.9;   // Die Datei ist schon leise gemischt (-22 LUFS), weil iPhones die Lautstärke nicht regeln lassen
 
 export function stummTest() { stumm = true; }                    // Tests: gar kein Ton
 export function wach() {                                          // nach einer Berührung aufrufen (Handys erlauben Ton erst dann)
