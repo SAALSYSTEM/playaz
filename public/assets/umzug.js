@@ -22,6 +22,8 @@
   // "haupt" = Schlüssel, die echten Fortschritt enthalten (Ton an/aus zählt nicht als Spielstand).
   // Neues Spiel mit eigenem Präfix? Hier eintragen, sonst wird es nicht mit umgezogen.
   const SPIELE = [
+    { id: 'schornstein', name: 'Schornstein-Post', prefix: 'schornstein.', haupt: ['schornstein.v1'],
+      info: (g) => { const d = J(g['schornstein.v1']) || {}, l = Object.values(d.sterne || {}).map(Number).filter((x) => x > 0), st = l.reduce((a, b) => a + b, 0); return { text: l.length + ' von 24 Türchen · ' + st + ' ★', wert: st * 1000 + (Number(d.rekordHaeuser) || 0) }; } },
     { id: 'tiefflug', name: 'Tiefflug', prefix: 'tiefflug.', haupt: ['tiefflug.v1'],
       info: (g) => { const best = Number((J(g['tiefflug.v1']) || {}).best) || 0; return { text: zahl(best) + ' Punkte', wert: best }; } },
     { id: 'geisterschloss', name: 'Geisterschloss', prefix: 'geisterschloss.', haupt: ['geisterschloss.v1'],
