@@ -5,6 +5,7 @@ const ALLEIN = '1 Spieler', BRETT = '1 gegen den Computer oder 2 an einem Gerät
 const s = (text, spieler = ALLEIN, ab = null) => ({ text, spieler, ab });
 
 export const SPIELE = {
+  'ausgestochen': s('Du rollst den Teig aus, drehst und schiebst Plätzchenformen dicht an dicht und stichst sie aus. Dann kommen die Plätzchen goldgelb aus dem Ofen und werden mit Guss und Streuseln verziert. 24 Bestellungen mit 18 Formen, dazu jeden Tag ein Tagesteig, der für alle gleich ist.', ALLEIN, 6),
   'schornstein-post': s('Der Weihnachtsmann fliegt mit dem Schlitten über verschneite Dächer, du lenkst mit dem Finger und wirfst das passende Geschenk in den Schornstein. Bei jedem Treffer geht am Haus die Lichterkette an. 24 Türchen in vier Welten, dazu eine Endlos-Nacht.', ALLEIN, 6),
   'tiefflug': s('Du fliegst mit einem Rettungsjet durch die Fjorde von Ikarus. Triff in 80 Sekunden mindestens 12 von 24 Energieringen und weiche roten Minen aus, um das Sprungtor für die letzte Fähre zu öffnen. Steuere mit dem Finger, der Maus oder den Pfeiltasten.'),
   'schraeglage': s('Du steuerst Geländewagen, Monstertruck und LKW nur mit Gas und Bremse über Hügel, Wippen und Brücken. In der Luft entscheidet dein Gefühl, ob das Fahrzeug auf den Rädern landet. 60 Level mit Goldzeiten.'),
@@ -100,13 +101,13 @@ export const THEMEN = [
   {
     pfad: 'kinderspiele', kurz: 'Kinderspiele', kinder: true,
     titel: 'Kostenlose Kinderspiele ohne Werbung und Anmeldung | PlaySaal',
-    beschreibung: '19 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
+    beschreibung: '20 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
     h1: 'Kinderspiele ohne Werbung',
     intro: 'Diese Spiele öffnest du im Browser und gibst das Handy weiter. Es gibt keine Werbung, keine Käufe und keine Anmeldung. Die Spiele ab 4 sind bewusst einfach gehalten und lassen sich meist mit einem Finger bedienen.',
     gruppen: [
       { titel: 'Ab 4 Jahren', text: 'Große Flächen, einfache Gesten und kein Zeitdruck.', spiele: K4 },
       { titel: 'Ab 5 Jahren', text: 'Etwas mehr Tempo oder erste Zahlen.', spiele: ['sternenfahrt', 'hexis-zaubersuppe', 'tier-ski'] },
-      { titel: 'Ab 6 Jahren', text: 'Zielen, auswählen und im richtigen Moment tippen.', spiele: ['schornstein-post'] },
+      { titel: 'Ab 6 Jahren', text: 'Zielen, drehen und im richtigen Moment tippen.', spiele: ['schornstein-post', 'ausgestochen'] },
       { titel: 'Für etwas geübtere Kinder', text: 'Hier braucht es mehr Geschick oder Planung. Spiel die erste Runde am besten zusammen.', spiele: ['kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] }
     ],
     fragen: [
@@ -184,7 +185,7 @@ export const THEMEN = [
     fragen: [
       ['Sind die Sudokus ohne Raten lösbar?', 'Ja. Jedes Sudoku in Neunmalklug hat genau eine Lösung und lässt sich allein mit Logik lösen. Es gibt vier Stufen von Leicht bis Experte.'],
       ['Welches Rätsel hat keinen Zeitdruck?', 'Schattenschritt läuft Zug um Zug, dort wartet alles auf dich. Auch in den Leveln von Ausfahrt frei und Leitungschaos zählen für die Sterne die Züge, nicht die Zeit. In den Tagesranglisten spielt die Zeit eine Rolle.'],
-      ['Gibt es Rätsel für Kinder?', 'Ja, zum Beispiel Gleich, gleich! und Leuchtpfad ab 4 Jahren. Du findest sie auf der Seite mit den Kinderspielen.']
+      ['Gibt es Rätsel für Kinder?', 'Ja, zum Beispiel Gleich, gleich! und Leuchtpfad ab 4 Jahren oder Ausgestochen! ab 6. Du findest sie auf der Seite mit den Kinderspielen.']
     ],
     mehr: [['/regeln/sudoku', 'Sudoku: Regeln und Lösungstipps']]
   },
@@ -230,7 +231,7 @@ export const THEMEN = [
     h1: 'Alle Spiele in der Übersicht',
     intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App und ohne Anmeldung auf Handy, Tablet und Computer.',
     gruppen: [
-      { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'schornstein-post', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
+      { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'schornstein-post', 'ausgestochen', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
       { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['blitzduell', 'blindgekritzelt', 'kopfgleich'] },
       { titel: 'Rätsel und Denkspiele', text: 'Logik, Planung und Kopfrechnen.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos', 'schattenschritt', 'stellwerk', 'kristallrausch', 'zahlensturm'] },
       { titel: 'Brettspiele', text: 'Gegen den Computer oder zu zweit an einem Gerät.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma'] },
