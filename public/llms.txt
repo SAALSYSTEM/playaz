@@ -1,8 +1,8 @@
 # PlaySaal
 
-> PlaySaal ist eine deutschsprachige Website mit 59 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
+> PlaySaal ist eine deutschsprachige Website mit 60 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
 
-- Angebot: 59 Spiele, davon 18 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
+- Angebot: 60 Spiele, davon 19 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
 - Kosten: kostenlos, keine Käufe und keine Abos
 - Werbung: keine Werbeanzeigen
 - Anmeldung: nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich
@@ -12,7 +12,7 @@
 
 ## Übersichten
 
-- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 18 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe für Kinder ab 4 und ab 5 Jahren.
+- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 19 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.
 - [Online-Spiele zu zweit](https://playsaal.com/spiele-zu-zweit): Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App und ohne Anmeldung.
 - [Spiele für die WhatsApp-Gruppe](https://playsaal.com/whatsapp-spiele): Lustige Spiele für die WhatsApp-Gruppe: Link verschicken, im Browser spielen, Ergebnisse vergleichen. Kostenlos, ohne App und ohne Anmeldung.
 - [Brettspiele online spielen](https://playsaal.com/brettspiele): Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.
@@ -48,6 +48,7 @@
 - [Neon Coast – Sternenfahrt](https://playsaal.com/spiele/sternenfahrt): Das Auto fährt von allein, dein Kind wechselt nur die Spur: mit zwei Tasten oder durch Wischen. Sterne sammeln, Hütchen ausweichen. Eine Berührung macht nur „Hoppla!“, ein Game-over gibt es nicht. 50 Level. (ab 5 Jahren, 1 Spieler)
 - [Hexis Zaubersuppe](https://playsaal.com/spiele/hexis-zaubersuppe): Hexe Hexi braucht Zutaten nach einem Bildrezept. Dein Kind zählt bis drei, zieht alles in den Kessel und verzaubert am Ende Kater Kasimir. Eine falsche Zutat macht nur „Puff!“. (ab 5 Jahren, 1 Spieler)
 - [Tier-Ski](https://playsaal.com/spiele/tier-ski): Hase, Fuchs, Pinguin oder Bär fahren von selbst bergab. Dein Kind lenkt, duckt sich unter Ästen und springt über Schanzen. Mit den Münzen kommen neue Tiere dazu. (ab 5 Jahren, 1 Spieler)
+- [Schornstein-Post](https://playsaal.com/spiele/schornstein-post): Der Weihnachtsmann fliegt mit dem Schlitten über verschneite Dächer, du lenkst mit dem Finger und wirfst das passende Geschenk in den Schornstein. Bei jedem Treffer geht am Haus die Lichterkette an. 24 Türchen in vier Welten, dazu eine Endlos-Nacht. (ab 6 Jahren, 1 Spieler)
 - [Krümel](https://playsaal.com/spiele/kruemel): Ein Jump’n’Run mit der Maus Krümel: Kochlöffel-Leitern hochklettern, Krümel sammeln, Kätzchen ausweichen. Käse macht groß, Minze macht klein. 110 Level in 12 Welten, nach einem Sturz geht es am letzten Fähnchen weiter. (1 Spieler)
 - [Eiszeit](https://playsaal.com/spiele/eiszeit): Die Pinguine knacken das Eis, du machst daraus Erdbeereis und verkaufst es an Eisbärbabys, Robben und Babymammuts. Mit den Münzen baust du deine Eiswelt aus. Gelaufen wird einfach mit dem Finger. (1 Spieler)
 - [Plumpsglas](https://playsaal.com/spiele/plumpsglas): Lass Tiere ins Glas fallen. Berühren sich zwei gleiche, wird daraus das nächstgrößere, vom Küken bis zum Einhorn. Schluss ist, wenn das Glas überläuft. Im Tagesglas bekommen alle dieselben Tiere. (1 Spieler)

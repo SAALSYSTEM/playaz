@@ -1,0 +1,53 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Schornstein-Post: Weihnachtsspiel ab 6 online | PlaySaal</title><meta name="description" content="Kostenloses Weihnachtsspiel für Kinder ab 6: Flieg mit dem Schlitten und wirf Geschenke in die Schornsteine. 24 Türchen, ohne Anmeldung und ohne Werbung."><link rel="canonical" href="https://playsaal.com/spiele/schornstein-post">
+<!--seo-ld--><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Schornstein-Post","url":"https://playsaal.com/spiele/schornstein-post","description":"Kostenloses Weihnachtsspiel für Kinder ab 6: Flieg mit dem Schlitten und wirf Geschenke in die Schornsteine. 24 Türchen, ohne Anmeldung und ohne Werbung.","image":"https://playsaal.com/bilder/schornstein-post-og.jpg?v=1","inLanguage":"de","genre":["Für Kinder","Weihnachten","Winter","Zielen","Rekord"],"gamePlatform":"Webbrowser","applicationCategory":"Game","operatingSystem":"Webbrowser","isAccessibleForFree":true,"audience":{"@type":"PeopleAudience","suggestedMinAge":6},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"PlaySaal","url":"https://playsaal.com/"}}</script><!--/seo-ld-->
+<meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Schornstein-Post · Bring das Dorf zum Leuchten!"><meta property="og:description" content="Der Weihnachtsmann fliegt, du wirfst: Welches Geschenk gehört in welchen Schornstein? 24 Türchen für Kinder ab 6 und alle, die mitspielen."><meta property="og:url" content="https://playsaal.com/spiele/schornstein-post"><meta property="og:image" content="https://playsaal.com/bilder/schornstein-post-og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schornstein-Post: Der Weihnachtsmann fliegt im Schlitten vor dem Vollmond, ein Geschenk fällt in einen Schornstein"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Schornstein-Post · Bring das Dorf zum Leuchten!"><meta name="twitter:description" content="Der Weihnachtsmann fliegt, du wirfst: Welches Geschenk gehört in welchen Schornstein? 24 Türchen für Kinder ab 6 und alle, die mitspielen."><meta name="twitter:image" content="https://playsaal.com/bilder/schornstein-post-og.jpg?v=1"><meta name="theme-color" content="#0a1230"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="schornstein-post/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'schornstein-post',t:Date.now()}))}catch(e){}</script></head><body>
+<canvas id="cv" role="img" aria-label="Der Weihnachtsmann fliegt mit dem Schlitten über verschneite Häuser. Finger ziehen lenkt den Schlitten, die Geschenke-Knöpfe unten werfen ab. Am Rechner: Pfeiltasten lenken, die Tasten 1, 2 und 3 werfen, P macht Pause."></canvas>
+<main id="app">
+<section id="menu" aria-labelledby="titel">
+  <a class="pz-home" href="/" aria-label="Zurück zu allen Spielen" title="Alle Spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <h1 id="titel"><span>Schornstein-</span><b>Post</b></h1>
+  <div id="ziel" class="ziel" hidden></div>
+  <div class="unten">
+    <button id="btnStart" class="los" type="button"><b>Los geht’s!</b><small id="startUnter">Türchen 1</small></button>
+    <div class="drei">
+      <button id="btnKalender" type="button"><img alt="" data-bild="stern"><b>Kalender</b><small id="kalInfo">0 von 24</small></button>
+      <button id="btnEndlos" type="button"><img alt="" data-bild="glocke"><b>Endlos-Nacht</b><small id="endlosInfo">Rekordjagd</small></button>
+      <button id="btnStall" type="button"><img alt="" data-bild="tier-rentier"><b>Stall</b><small id="stallInfo">0 Zimtsterne</small></button>
+    </div>
+  </div>
+</section>
+
+<section id="flug" hidden>
+  <div id="punkte"><b id="score">0</b><span id="mal" hidden>×2</span></div>
+  <div id="lied" aria-hidden="true"><i></i><img alt="" data-bild="glocke"></div>
+  <div id="kerzen" aria-label="Kerzen" hidden></div>
+  <button id="btnPause" class="rund" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.4" height="14" rx="1.4" fill="currentColor"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.4" fill="currentColor"/></svg></button>
+  <div id="banner" aria-live="polite" hidden></div>
+  <div id="baumzeit" hidden><i></i></div>
+  <div id="wurf"><div id="sack" aria-hidden="true"></div><div id="knoepfe"></div></div>
+</section>
+
+<section id="kalender" class="voll" aria-labelledby="kalTitel" hidden>
+  <header><button class="rund zurueck" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="kalTitel">Adventskalender</h2><span class="chip" id="kalSterne">0 ★</span></header>
+  <div class="kalhaus"><div class="dach"></div><div class="wand" id="fenster"></div></div>
+</section>
+
+<section id="stall" class="voll" aria-labelledby="stallTitel" hidden>
+  <header><button class="rund zurueck" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="stallTitel">Stall</h2><span class="chip" id="stallZimt"></span></header>
+  <div class="stallinhalt"><h3>Wer zieht den Schlitten?</h3><div class="wahl gross" id="tiere"></div><h3>Glitzerspur</h3><div class="wahl" id="spuren"></div><p class="klein">Zimtsterne sammelst du beim Fliegen. Echtes Geld kostet hier nichts.</p></div>
+</section>
+</main>
+
+<dialog id="neu" tabindex="-1" autofocus aria-labelledby="neuTitel"><img id="neuBild" alt=""><h2 id="neuTitel"></h2><p id="neuText"></p><button class="los" id="btnNeu" type="button"><b>Los!</b></button></dialog>
+<dialog id="pause" tabindex="-1" autofocus aria-labelledby="pauseTitel"><h2 id="pauseTitel">Pause</h2><button class="los" id="btnWeiter" type="button"><b>Weiterfliegen</b></button><button class="zweit" id="btnNochmalP" type="button">Von vorn</button>
+  <div class="schalter"><button id="swMusik" type="button" role="switch">Musik</button><button id="swKlang" type="button" role="switch">Klänge</button><button id="swHilfe" type="button" role="switch">Zielstern</button></div>
+  <button class="dritt" id="btnMenueP" type="button">Zum Menü</button></dialog>
+<dialog id="ende" tabindex="-1" autofocus aria-labelledby="endeTitel"><div class="sterne" id="endSterne" aria-hidden="true"><i></i><i></i><i></i></div><h2 id="endeTitel"></h2><p id="endeText"></p>
+  <div class="tuer" id="tuer" hidden><img id="tuerBild" alt=""><span id="tuerText"></span></div>
+  <div class="werte"><div><b id="endePunkte">0</b><small>Punkte</small></div><div><b id="endeSerie">0</b><small>beste Serie</small></div><div><b id="endeZimt">0</b><small>Zimtsterne</small></div></div>
+  <div class="konto" id="kontoBox" hidden><span>Türchen und Sterne sichern? Eltern können ein kostenloses Konto anlegen (ab 16 Jahren).</span><button type="button" id="btnKonto">Konto anlegen</button></div>
+  <button class="los" id="btnNaechstes" type="button"><b>Nächstes Türchen</b></button><button class="zweit" id="btnNochmal" type="button">Nochmal</button>
+  <div class="zwei"><button class="dritt" id="btnTeilen" type="button">Herausfordern</button><button class="dritt" id="btnMenue" type="button">Menü</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="schornstein-post/game.js?v=1"></script>
+<script src="../assets/playsaal-config.js" defer></script><script src="../assets/playsaal.js" defer></script><!--seo-info--><section id="ps-info" hidden style="display:none"><h2>Über Schornstein-Post</h2><p>Der Weihnachtsmann fliegt mit dem Schlitten über verschneite Dächer, du lenkst mit dem Finger und wirfst das passende Geschenk in den Schornstein. Bei jedem Treffer geht am Haus die Lichterkette an. 24 Türchen in vier Welten, dazu eine Endlos-Nacht.</p><ul><li>Spieler: 1 Spieler</li><li>Alter: ab 6 Jahren</li><li>Geräte: Handy, Tablet und Computer</li><li>Kosten: kostenlos, ohne Anmeldung und ohne Werbung</li></ul><h3>Ähnliche Spiele</h3><ul><li><a href="/spiele/glibber">Glibber</a></li><li><a href="/spiele/kruemel">Krümel</a></li><li><a href="/spiele/plumpsglas">Plumpsglas</a></li><li><a href="/spiele/wasser-marsch">Wasser Marsch!</a></li><li><a href="/kinderspiele">Alle Kinderspiele</a></li></ul></section><!--/seo-info--></body></html>
