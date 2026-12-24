@@ -281,7 +281,7 @@ function tierTakt(D, g) {
     if (g.skript.next().done) g.skript = null;
   }
   const v = (g.rutscht || g.k.lauf) * DT, w = g.zx - g.x; g.vx = klemme(w, -v, v); g.x += g.vx;
-  g.h = klemme(g.h + (g.unten && g.benommen <= 0 ? -DT / T.runter : DT / T.rauf) * (g.benommen > 0 && g.h < 1 ? 0 : 1), 0, 1);
+  g.h = klemme(g.h + (g.unten && g.benommen <= 0 ? -DT / T.runter : DT / T.rauf), 0, 1);                        // getroffen: springt vor Schreck hoch
 }
 
 // ---------------------------------------------------------------- Ein Zeitschritt
