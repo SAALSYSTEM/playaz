@@ -141,7 +141,7 @@ export function Szene(cv) {
     d.shadowColor = 'rgba(150,86,14,.75)'; d.shadowBlur = 7 * q; d.shadowOffsetX = weg - 1.6 * q; d.shadowOffsetY = -2.6 * q; d.drawImage(T.zwei, -weg, 0);
     d.shadowColor = 'rgba(255,250,222,.95)'; d.shadowBlur = 2.4 * q; d.shadowOffsetX = weg + 1.1 * q; d.shadowOffsetY = 1.5 * q; d.drawImage(T.zwei, -weg, 0); d.restore();
     const f = frisch(T.fertig); voll(f, mehlBild); f.save(); f.setTransform(1, 0, 0, 1, 0, 0); f.shadowColor = 'rgba(88,42,6,.55)'; f.shadowBlur = 9 * q; f.shadowOffsetX = 2 * q; f.shadowOffsetY = 7 * q; f.drawImage(T.wand, 0, 0); f.restore();
-    for (let i = Math.round(4.2 * q); i > 0; i -= 2) voll(f, T.wand, 0, i); voll(f, T.oben); T.n++;
+    for (let i = Math.round(4.2 * q); i > 0; i--) voll(f, T.wand, 0, i); voll(f, T.oben); T.n++;
   };
   S.teigDa = () => !!T;
   S.teigWeg = () => { T = null; };

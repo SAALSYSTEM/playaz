@@ -108,6 +108,17 @@ test('Tagesteig mit Herausforderung per Link: zählen, Wichtel, Aufhören nur mi
   await page.click('#btnKneten'); assert.match(await page.textContent('#toast'), /Aufhören/); await page.click('#btnKneten'); await page.waitForSelector('#ende[open]', { timeout: 15000 }); assert.match(await page.textContent('#endeText'), /3 Glocken.*Herausforderung geschlagen/); assert.equal(await page.evaluate(() => window.__back.save.tage[20261224]), 3); assert.deepEqual(fehler, []); await ctx.close();
 });
 
+test('Finger bleibt nach dem Ausrollen liegen und wischt weiter: Form ist da und lässt sich danach schieben, auch wenn eine Karte aufging', async () => {
+  for (const [q, karte] of [['?schnell', false], ['?schnell&karten', true]]) {
+    const { ctx, page, fehler } = await oeffne({ q, save: { sterne: { 1: 7 }, gesehen: ['tag', 'stechen'] } }), cdp = await ctx.newCDPSession(page), finger = (type, l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y]) => ({ x, y })) });
+    if (karte) await page.click('#btnStart'); else await page.click('#btnTag'); await phase(page, 'rollen'); await page.waitForTimeout(500);
+    await finger('touchStart', [[180, 200]]); for (let i = 0; i < 70; i++) { await finger('touchMove', [[180, 320 + Math.sin(i / 4) * 140]]); await page.waitForTimeout(10); } await finger('touchEnd', []); await page.waitForFunction(() => window.__back.z.stech); if (karte) { await page.waitForSelector('#neu[open]'); await page.click('#btnNeu'); }
+    const a = await page.evaluate(() => [window.__back.z.stech.x, window.__back.z.stech.y, window.__back.z.stech.ok]); assert.ok(Number.isFinite(a[0]) && Number.isFinite(a[1]) && a[2], 'Form liegt auf dem Teig: ' + a);
+    await finger('touchStart', [[180, 330]]); for (let i = 1; i <= 10; i++) { await finger('touchMove', [[180 + i * 4, 330 - i * 3]]); await page.waitForTimeout(12); } await finger('touchEnd', []); const b = await page.evaluate(() => [window.__back.z.stech.x, window.__back.z.stech.y]); assert.ok(b[0] > a[0] + 15 && b[1] < a[1] - 10, `geschoben: ${a} -> ${b}`);
+    assert.deepEqual(fehler, []); await ctx.close();
+  }
+});
+
 test('Schokoteig, Tipp, Tastatur und Pause', async () => {
   const { ctx, page, fehler } = await oeffne({ save: { sterne: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 7])) }, breite: 1100, hoehe: 760 });
   await beginne(page, 'bestellung', 13); assert.equal(await page.locator('#formen button').count(), 2); await page.keyboard.press('2'); await page.click('#btnTipp'); await page.waitForFunction(() => window.__back.z.tipp, null, { timeout: 15000 }); const t = await page.evaluate(() => { const B = window.__back, t = B.z.tipp; return [t.form, t.sorte, t.r === B.z.stech.r]; }); assert.deepEqual(t, ['herz', 2, true]);

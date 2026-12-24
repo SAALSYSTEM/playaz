@@ -93,14 +93,14 @@ const NEUES = {
 function erklaere(id) {
   return new Promise((fertig) => {
     if (!NEUES[id] || save.gesehen.includes(id) || SCHNELL && !Q.has('karten')) { fertig(); return; }
-    const [b, titel, text] = NEUES[id]; $('neuBild').src = adresse(b); $('neuTitel').textContent = titel; $('neuText').textContent = text; pausiert = true; $('neu').showModal();
+    const [b, titel, text] = NEUES[id]; $('neuBild').src = adresse(b); $('neuTitel').textContent = titel; $('neuText').textContent = text; pausiert = true; fingerWeg(); $('neu').showModal();
     $('neu').addEventListener('close', () => { save.gesehen.push(id); sichern(); pausiert = false; fertig(); }, { once: true });
   });
 }
 
 // ---------------------------------------------------------------- Start und Ausrollen
 async function starte(m, n) {
-  Ton.wach(); zuDialoge(); const dies = lauf = {}; modus = m; nr = n; D = z.deko = null; S.leeren(); S.teigWeg(); suche = tippSuche = null; nichts = false; backen = ''; foto = null;
+  Ton.wach(); fingerWeg(); zuDialoge(); const dies = lauf = {}; modus = m; nr = n; D = z.deko = null; S.leeren(); S.teigWeg(); suche = tippSuche = null; nichts = false; backen = ''; foto = null;
   st = z.st = m === 'tagesteig' ? E.neuerTagesteig(n) : E.neueBestellung(n); z.kunde = m === 'tagesteig' ? null : st.kunde[0]; z.kundeFroh = 0; z.katze = null; z.tipp = null; z.stech = null; tipps = 2; pausiert = true; wichtel = 0; wichtelSuche = m === 'tagesteig' ? { gen: E.wichtelGen(n), fertig: (x) => { wichtel = x; chip(); } } : null;
   const b = st.b; katzePlan = b ? Array.from({ length: b.katze }, (_, i) => Math.round((i + 1) * st.plaetze.length / (b.katze + 1.4))) : [];
   z.phase = 'rollen'; z.leisteH = 0; zeige('werk'); $('pKunde').style.visibility = z.kunde ? '' : 'hidden'; rollenStart(false); chip();
@@ -118,7 +118,7 @@ function rolle(weg, x, y) {
   if (r.p >= 1) ausgerollt();
 }
 async function ausgerollt() {
-  const dies = lauf; K.flach(); S.teigNeu(st.teig); z.phase = 'stechen'; S.mehl(S.r.feld.x + S.r.feld.w / 2, S.r.feld.y + S.r.feld.h / 2, 16, 150); formenBauen(); griffe(true); S.teigNeu(st.teig); stechStart(); knetKnopf(); pruefeRest();
+  const dies = lauf; fingerWeg(); K.flach(); S.teigNeu(st.teig); z.phase = 'stechen'; S.mehl(S.r.feld.x + S.r.feld.w / 2, S.r.feld.y + S.r.feld.h / 2, 16, 150); formenBauen(); griffe(true); S.teigNeu(st.teig); stechStart(); knetKnopf(); pruefeRest();
   if (modus !== 'bestellung' || st.runde > 1) return; const b = st.b; await erklaere(nr === 1 ? 'stechen' : nr === 2 ? 'drehen' : b.teig.schoko ? 'schoko' : b.teig.mandeln ? 'mandel' : b.teig.loecher ? 'biss' : ''); if (lauf === dies && nr === 1 && !save.sterne[1]) z.stechHand = { t: 0 };
 }
 
@@ -139,7 +139,7 @@ function stechStart() { const V = S.V, a = auswahl.find((x) => modus === 'tagest
 const sorteVon = (s) => fertigBestellt() ? 0 : s.sorte;
 function pruefe() { const s = z.stech; if (!s || !st) return; s.rast = E.einrasten(st.teig, s.form, s.r, s.x, s.y, sorteVon(s)); s.ok = !!s.rast; }
 function drehe(n) { const s = z.stech; if (!s || z.phase !== 'stechen' || pausiert || s.drueckt) return; s.r = (s.r + n + 48) % 24; s.wz += n * TAU / 24; s.ruhe = false; K.dreh(); pruefe(); }
-function schiebe(x, y) { const s = z.stech, V = S.V; if (!s || s.drueckt) return; s.x = klemme(x, V.x0 + 14, V.x1 - 14); s.y = klemme(y, V.y0 + 14, V.y1 - 16); s.ruhe = false; pruefe(); }
+function schiebe(x, y) { const s = z.stech, V = S.V; if (!s || s.drueckt || !Number.isFinite(x + y)) return; s.x = klemme(x, V.x0 + 14, V.x1 - 14); s.y = klemme(y, V.y0 + 14, V.y1 - 16); s.ruhe = false; pruefe(); }
 function stechen() {
   const s = z.stech; if (z.phase !== 'stechen' || pausiert || !s || s.drueckt) return; z.stechHand = null; if (s.hopp) { schiebe(s.hopp.x, s.hopp.y); s.hopp = null; } pruefe();
   if (modus === 'bestellung' && !fertigBestellt() && !offenVon(s.form, s.sorte)) { K.leer(); toast(`${E.FORMEN[s.form].name}: schon genug auf dem Blech.`, 1800); return; }
@@ -174,7 +174,7 @@ function knete() {
   if (z.phase !== 'stechen' || pausiert || z.stech.drueckt) return;
   if (!nichts && !fertigBestellt() && performance.now() > sicher) { sicher = performance.now() + 3500; K.leer(); toast(modus === 'tagesteig' ? 'Da passt noch was drauf! Zum Aufhören noch mal tippen.' : 'Da passt noch was drauf! Zum Kneten noch mal tippen.'); return; }
   if (modus === 'tagesteig') { tagFertig(); return; }
-  sicher = 0; $('toast').hidden = true; suche = tippSuche = null; z.tipp = null; z.stech = null; z.stechHand = null; E.neuKneten(st); z.phase = 'kneten'; z.kneten = { u: 0, neu: st.teig }; nichts = false; griffe(false, 'Reste verkneten …'); K.kneten(); chip();
+  sicher = 0; fingerWeg(); $('toast').hidden = true; suche = tippSuche = null; z.tipp = null; z.stech = null; z.stechHand = null; E.neuKneten(st); z.phase = 'kneten'; z.kneten = { u: 0, neu: st.teig }; nichts = false; griffe(false, 'Reste verkneten …'); K.kneten(); chip();
 }
 function tippe() { if (z.phase !== 'stechen' || pausiert || !tipps || tippSuche || !z.stech || fertigBestellt()) return; const s = z.stech; tipps--; knetKnopf(); tippSuche = { gen: E.tippGen(st, s.form, s.sorte), fertig: (w) => { if (!w) { toast(`${E.FORMEN[s.form].name} passt gerade nirgends.`); tipps++; knetKnopf(); return; } if (z.stech !== s) return; z.tipp = { form: s.form, ...w, t: 0 }; let d = (w.r - s.r + 36) % 24 - 12; s.r = w.r; s.wz += d * TAU / 24; K.tipp(); pruefe(); } }; }
 
@@ -196,7 +196,7 @@ function katzeTreffer(x, y) { const k = z.katze; if (!k || k.weg) return false; 
 const kekseListe = (stand) => (st.modus === 'tagesteig' ? st.fertig.map((form) => ({ form, sorte: 1 })) : [...st.plaetze.map((p) => ({ form: p.form, sorte: p.da })), ...st.extra.map((e) => ({ form: e.form, sorte: e.sorte }))]).map((p) => ({ ...p, stand }));
 async function zumOfen() {
   if (z.phase !== 'stechen' || !fertigBestellt() || S.flug.length) return; const dies = lauf, R = { ...S.r.blech }; suche = tippSuche = null; z.katze = null; z.kekse = kekseListe(0); const w = E.ofen(nr); z.ofen = { t: 0, braun: 0, offen: 1, drin: false, laeuft: false, w, blech: { von: R, u: 0 } };
-  await lade(['ofen', 'kueche', ...z.kekse.map((p) => 'keks-' + p.form)]); if (lauf !== dies) return; z.phase = 'ofen'; zeige('ofen'); $('btnRaus').disabled = true; $('btnRaus').classList.remove('jetzt'); const u = $('uhr').children; u[0].style.width = w.gold / w.dunkel * 100 + '%'; u[1].style.width = w.fenster / w.dunkel * 100 + '%'; u[3].style.left = '0%';
+  await lade(['ofen', 'kueche', ...z.kekse.map((p) => 'keks-' + p.form)]); if (lauf !== dies) return; fingerWeg(); z.phase = 'ofen'; zeige('ofen'); $('btnRaus').disabled = true; $('btnRaus').classList.remove('jetzt'); const u = $('uhr').children; u[0].style.width = w.gold / w.dunkel * 100 + '%'; u[1].style.width = w.fenster / w.dunkel * 100 + '%'; u[3].style.left = '0%';
   K.ofenAuf(); z.ofen.hinein = true; await erklaere('backen');
 }
 function ofenTakt(dt) {
@@ -272,6 +272,8 @@ async function teilen() {
 
 // ---------------------------------------------------------------- Steuerung
 const finger = new Map(); let zug = null;
+// Beginnt eine neue Phase oder geht eine Karte auf, zählt ein noch liegender Finger nicht mehr: Er gehört zur alten Bewegung
+function fingerWeg() { finger.clear(); zug = null; haltAus(); if (D && D.halt) D.los(true); }
 cv.addEventListener('pointerdown', (e) => {
   if (pausiert || !st) return; e.preventDefault(); Ton.wach(); const x = e.clientX, y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch { /* egal */ }
   if (z.phase === 'stechen' && katzeTreffer(x, y)) return; finger.set(e.pointerId, { x, y });
@@ -343,7 +345,7 @@ function bildlauf(jetzt) {
 }
 
 // ---------------------------------------------------------------- Pause, Schalter, Knöpfe
-function pause() { if (!st || pausiert || $('ende').open || z.phase === 'packen' || z.phase === 'tagEnde') return; pausiert = true; haltAus(); finger.clear(); if (D && D.halt) D.los(true); zug = null; Ton.musikStopp(); schalter(); $('pause').showModal(); }
+function pause() { if (!st || pausiert || $('ende').open || z.phase === 'packen' || z.phase === 'tagEnde') return; pausiert = true; fingerWeg(); Ton.musikStopp(); schalter(); $('pause').showModal(); }
 function weiter() { if ($('pause').open) $('pause').close(); pausiert = false; letzte = performance.now(); Ton.musikStart(); }
 function schalter() { for (const [id, k] of [['swMusik', 'musik'], ['swKlang', 'klang']]) $(id).setAttribute('aria-checked', String(save[k])); }
 let klickDa = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { if (st && !pausiert) pause(); Ton.musikStopp(); } else if (!st && klickDa) Ton.musikStart(); });
