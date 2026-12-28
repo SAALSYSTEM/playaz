@@ -1,8 +1,8 @@
 # PlaySaal
 
-> PlaySaal ist eine deutschsprachige Website mit 62 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
+> PlaySaal ist eine deutschsprachige Website mit 63 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
 
-- Angebot: 62 Spiele, davon 21 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
+- Angebot: 63 Spiele, davon 22 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
 - Kosten: kostenlos, keine Käufe und keine Abos
 - Werbung: keine Werbeanzeigen
 - Anmeldung: nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich
@@ -12,7 +12,7 @@
 
 ## Übersichten
 
-- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 21 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.
+- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 22 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.
 - [Online-Spiele zu zweit](https://playsaal.com/spiele-zu-zweit): Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App und ohne Anmeldung.
 - [Spiele für die WhatsApp-Gruppe](https://playsaal.com/whatsapp-spiele): Lustige Spiele für die WhatsApp-Gruppe: Link verschicken, im Browser spielen, Ergebnisse vergleichen. Kostenlos, ohne App und ohne Anmeldung.
 - [Brettspiele online spielen](https://playsaal.com/brettspiele): Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.
@@ -58,6 +58,7 @@
 
 ## Mit Freunden per Link
 
+- [Hitzköpfe](https://playsaal.com/spiele/hitzkoepfe): Du würfelst, bringst deine Figuren aufs Feld und führst sie als Erster in dein Haus. Triffst du dabei eine fremde Figur, fliegt sie in hohem Bogen zurück an ihren Anfang. Am Tisch sitzen 4, 6, 8 oder 10: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer. (ab 6 Jahren, 1 bis 10 Spieler, live auf mehreren Geräten oder gegen Computer)
 - [Blitzduell](https://playsaal.com/spiele/blitzduell): Zwei Leute, zwei Geräte, fünf kurze Runden in Echtzeit: Reaktion, Gedächtnis, Tempo, Adlerauge und Zeitgefühl. Du erstellst einen Raum und schickst den Link oder den sechsstelligen Code weiter. Eine Partie dauert etwa zwei Minuten. (2 Spieler live auf zwei Geräten)
 - [Blind gekritzelt](https://playsaal.com/spiele/blindgekritzelt): Du zeichnest 15 Sekunden lang, aber deine Linie verschwindet sofort. Danach siehst du dein Werk und kannst es in eine private Galerie stellen. Freunde bekommen per Link dasselbe Motiv und stimmen ab. (Allein oder bis zu 30 Bilder in einer Galerie)
 - [KOPFGLEICH](https://playsaal.com/spiele/kopfgleich): Beantworte sieben verrückte Fragen und schick den Link weiter. Wer mitmacht, sieht sofort, wie viele Antworten übereinstimmen. Ihr müsst nicht gleichzeitig online sein. (Paare, Freunde und Gruppen, zeitversetzt)

@@ -22,6 +22,8 @@
   // "haupt" = Schlüssel, die echten Fortschritt enthalten (Ton an/aus zählt nicht als Spielstand).
   // Neues Spiel mit eigenem Präfix? Hier eintragen, sonst wird es nicht mit umgezogen.
   const SPIELE = [
+    { id: 'hitzkoepfe', name: 'Hitzköpfe', prefix: 'hitzkoepfe.', haupt: ['hitzkoepfe.v1'],
+      info: (g) => { const d = J(g['hitzkoepfe.v1']) || {}, sp = Number(d.spiele) || 0, si = Number(d.siege) || 0; return { text: si + (si === 1 ? ' Sieg' : ' Siege') + ' in ' + sp + (sp === 1 ? ' Partie' : ' Partien'), wert: sp * 1000 + si * 100 + (Number(d.raus) || 0) }; } },
     { id: 'schneeballschlacht', name: 'Schneeballschlacht', prefix: 'schneeballschlacht.', haupt: ['schneeballschlacht.v1'],
       info: (g) => { const d = J(g['schneeballschlacht.v1']) || {}, l = Object.values(d.sterne || {}).map(Number).filter((x) => x > 0), st = l.reduce((a, b) => a + b, 0); return { text: l.length + ' von 18 Duellen · ' + st + ' ★', wert: st * 1000 + (Number(d.rekord) || 0) }; } },
     { id: 'ausgestochen', name: 'Ausgestochen!', prefix: 'ausgestochen.', haupt: ['ausgestochen.v1'],

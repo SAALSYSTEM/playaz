@@ -12,6 +12,9 @@ export {BlitzRaum} from './blitzduell.js';
 import {schneeball} from './schneeball.js';
 export {SchneeRaum} from './schneeball.js';
 
+import {hitzkoepfe} from './hitzkoepfe.js';
+export {HitzTisch} from './hitzkoepfe.js';
+
 const BASE='/spiele/blocksaal';
 const SEBI='/spiele/sprungsebi';
 function lines(raw){return raw!==null&&/^(0|[1-9]\d{0,3})$/.test(raw)?Number(raw):null;}
@@ -23,6 +26,7 @@ export default {
   async fetch(request,env){
     const url=new URL(request.url);
     if(url.pathname==='/spiele/blitzduell'||url.pathname.startsWith('/api/blitzduell/'))return blitz(request,env,url,replaceMeta);
+    if(url.pathname==='/spiele/hitzkoepfe'||url.pathname.startsWith('/api/hitzkoepfe/'))return hitzkoepfe(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/schneeballschlacht'||url.pathname.startsWith('/api/schneeball/'))return schneeball(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/blindgekritzelt'||url.pathname.startsWith('/api/kritzel/'))return kritzel(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/kopfgleich'||url.pathname.startsWith('/api/kopfgleich/'))return kopfgleich(request,env,url,replaceMeta);
