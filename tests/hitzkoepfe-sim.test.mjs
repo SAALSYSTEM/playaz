@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import * as R from '../public/spiele/hitzkoepfe/regeln.js';
 import { anordnung, luft, FARBE } from '../public/spiele/hitzkoepfe/brett.js';
+import { lage, obenauf, sichtbar } from '../public/spiele/hitzkoepfe/wuerfel.js';
 import { SPRUCH } from '../public/spiele/hitzkoepfe/sprueche.js';
 
 const ORT = new URL('../public/spiele/hitzkoepfe/', import.meta.url), lies = (p) => readFileSync(new URL(p, ORT), 'utf8');
@@ -70,6 +71,13 @@ test('Partien enden immer, dauern so lange wie angekündigt und werfen genug rau
   }
 });
 test('Würfel ist fair', () => { const z = Array(7).fill(0), T = R.neuerTisch({ art: 'allein', n: 4 }, 0); R.betritt(T, {}, 0).da = true; let now = 0; R.starte(T, now); for (let i = 0; i < 60000 && z.reduce((a, b) => a + b) < 12000; i++) { now = Math.max(now + 1, R.naechster(T)); R.schritt(T, now); for (const e of T.ev.splice(0)) if (e.a === 'wurf') z[e.w]++; if (T.phase === 'ende') R.starte(T, now); } for (const x of z.slice(1)) assert.ok(Math.abs(x / 12000 - 1 / 6) < 0.018, z.join(' ')); });
+test('Würfel: Die gewürfelte Zahl liegt oben, ist die größte Fläche und liegt fast gerade', () => {
+  for (let w = 1; w <= 6; w++) for (let v = 0; v < 4; v++) for (const s of [-0.085, 0, 0.085]) {
+    const M = lage(w, v, s), f = sichtbar(M), oben = f.find((x) => x.w === w); assert.equal(obenauf(M), w); assert.ok(oben.n[2] > 0.999); assert.ok(f.every((x) => x === oben || x.flaeche < oben.flaeche * 0.45), `${w} geht neben den Seiten unter`); assert.ok(f.length <= 3 && f.every((x) => x === oben || x.w !== 7 - w), 'Gegenseite sichtbar');
+    const kante = Math.atan2(oben.u[1], oben.u[0]) / Math.PI * 180, schief = Math.abs(kante - Math.round(kante / 90) * 90); assert.ok(schief <= 5, `${schief.toFixed(1)} Grad schief`);
+  }
+  assert.match(lies('wuerfel.js'), /\(Math\.random\(\) - 0\.5\) \* 0\.17\)/, 'Drehung beim Liegenbleiben passt zur Prüfung');
+});
 test('Computer jagt, wenn er kann, und rettet Figuren ins Haus', () => {
   R.setzeZufall(wuerfler(5)); let jagt = 0, heim = 0; const G = spiel(4, { 0: [3, 20, -1, -1], 1: [37, -1, -1, -1] }), l = R.zuege(G, 0, 4), H = spiel(4, { 0: [38, 10, -1, -1] }), m = R.zuege(H, 0, 3);
   for (let i = 0; i < 400; i++) { const f = R.FIGUREN[i % 10]; if (R.waehle(G, 0, l, f).raus) jagt++; if (R.waehle(H, 0, m, f).k === 0) heim++; } R.setzeZufall(null); assert.ok(jagt > 340, 'jagt ' + jagt); assert.ok(heim > 340, 'heim ' + heim);

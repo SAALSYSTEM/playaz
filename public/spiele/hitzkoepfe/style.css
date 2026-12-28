@@ -90,13 +90,10 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend,#fName{font-size:16.5px;
 #wurfmenue button{height:58px;border-radius:16px;background:#ffe9c4;display:grid;place-items:center}#wurfmenue button:active{transform:scale(.92)}#wurfmenue img{width:46px;height:46px;object-fit:contain}#wurfmenue button:disabled{opacity:.35}@keyframes auf{from{transform:translateX(-50%) scale(.7);opacity:0}}
 
 /* Würfel */
-#wuerfelplatz{position:fixed;inset:0;z-index:1;pointer-events:none;perspective:900px}
-.wuerfel{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .3s}.wuerfel.blass{opacity:.45}.wuerfel .kipp,.wuerfel>i{transition:scale .28s,opacity .28s}.wuerfel.klein .kipp{scale:.6}.wuerfel.klein>i{scale:.6;opacity:0}
-.wuerfel>i{position:absolute;width:calc(var(--g)*1.25);height:calc(var(--g)*.5);left:calc(var(--g)*-.625);top:calc(var(--g)*.36);border-radius:50%;background:rgba(15,2,0,.8);filter:blur(5px);opacity:.5}
-.kipp,.kern{position:absolute;width:0;height:0;transform-style:preserve-3d}
-.kern b{position:absolute;width:var(--g);height:var(--g);left:calc(var(--g)*-.5);top:calc(var(--g)*-.5);border-radius:19%;background:linear-gradient(135deg,#fffaf0,#efdcb8);box-shadow:inset 0 0 calc(var(--g)*.13) #c79c62,inset 0 0 0 max(1px,calc(var(--g)*.035)) #7a4a28;backface-visibility:hidden}
-.kern::before,.kern::after{content:"";position:absolute;width:calc(var(--g)*.95);height:calc(var(--g)*.95);left:calc(var(--g)*-.475);top:calc(var(--g)*-.475);border-radius:12%;background:#dcc08f;transform:translateZ(calc(var(--g)*.44))}.kern::after{transform:rotateY(90deg)}
-.kern svg{display:block;width:100%;height:100%;fill:#3a120a}
+#wuerfelplatz{position:fixed;inset:0;z-index:1;pointer-events:none}
+.wuerfel{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .3s}.wuerfel.blass{opacity:.45}
+.wuerfel canvas{position:absolute;width:calc(var(--g)*1.9);height:calc(var(--g)*1.9);left:calc(var(--g)*-.95);top:calc(var(--g)*-.95);transition:scale .28s}.wuerfel.klein canvas{scale:.62}
+.wuerfel>i{position:absolute;width:calc(var(--g)*1.7);height:calc(var(--g)*1.2);left:calc(var(--g)*-.79);top:calc(var(--g)*-.24);background:radial-gradient(closest-side,rgba(15,2,0,.8),rgba(15,2,0,.62) 52%,transparent)}.wuerfel.klein>i{opacity:0!important}
 
 /* Rufe, Würfe, Banner */
 #flug{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
