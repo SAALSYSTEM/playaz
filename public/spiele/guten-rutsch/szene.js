@@ -17,16 +17,18 @@ const ZEITEN = [
 ];
 const U = { uTon: { value: new T.Vector3(1, 1, 1) }, uGlut: { value: 0 }, uDunst: { value: new T.Color() } };
 
-// Grundstoff: keine Lichtberechnung, dafür Tagesfarbe, abends leuchtende Fenster (glut) und Dunst für ferne Wahrzeichen (fern)
-function stoff(opt, { glut = 0, hell = 0, fern = null } = {}) {
+// Grundstoff: keine Lichtberechnung, dafür Tagesfarbe, abends leuchtende Fenster (glut) und Dunst für ferne Wahrzeichen (fern).
+// nah: Was dicht an der Kamera vorbeizieht, löst sich auf, damit es nie den Blick auf Pitter verdeckt
+function stoff(opt, { glut = 0, hell = 0, fern = null, nah = false } = {}) {
   const m = new T.MeshBasicMaterial(opt);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U); if (fern) s.uniforms.uFern = fern;
     s.fragmentShader = `uniform vec3 uTon; uniform float uGlut; uniform vec3 uDunst; ${fern ? 'uniform float uFern;' : ''}\n` + s.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      ${nah ? 'float weite = 1.0 / gl_FragCoord.w; if (weite < 5.2 && fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711, 0.00584)))) > (weite - 2.8) / 2.4) discard;' : ''}
       vec3 grund = diffuseColor.rgb; float warm = ${glut ? `smoothstep(0.08, 0.32, grund.r - grund.b) * smoothstep(0.32, 0.62, grund.r) * uGlut * ${glut.toFixed(2)}` : '0.0'};
       diffuseColor.rgb = mix(grund * mix(uTon, vec3(1.0), ${hell.toFixed(2)}), grund * 1.25 + vec3(0.05, 0.025, 0.0), warm);${fern ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uDunst, uFern);' : ''}`);
   };
-  m.customProgramCacheKey = () => `gr${glut}|${hell}|${fern ? 1 : 0}`; return m;
+  m.customProgramCacheKey = () => `gr${glut}|${hell}|${fern ? 1 : 0}|${nah ? 1 : 0}`; return m;
 }
 function leinwand(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
 
@@ -54,7 +56,7 @@ export function Szene(cv) {
   let blick = 0;                                                // Drehung zur Kamera
   function schwarm(name, max, { mat = {}, stil = {}, mitte = false, boden = false } = {}) {
     const g = new T.PlaneGeometry(1, 1); g.translate(0, mitte ? 0 : 0.5, 0);
-    const m = new T.InstancedMesh(g, stoff({ map: tex[name] || null, alphaTest: 0.45, side: T.DoubleSide, ...mat }, stil), max); m.material.alphaToCoverage = !mat.transparent; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); sc.add(m); let n = 0;
+    const m = new T.InstancedMesh(g, stoff({ map: tex[name] || null, alphaTest: 0.45, side: T.DoubleSide, ...mat }, { nah: !mat.transparent, ...stil }), max); m.material.alphaToCoverage = !mat.transparent; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); sc.add(m); let n = 0;
     return {
       mesh: m, an() { n = 0; }, aus() { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; },
       dazu(p, b, h, dreh = 0) { if (n >= max) return; const c = Math.cos(blick), q = Math.sin(blick), cd = Math.cos(dreh), sd = Math.sin(dreh); M4.set(c * cd * b, -c * sd * h, q, p.x, sd * b, cd * h, 0, p.y, -q * cd * b, q * sd * h, c, p.z, 0, 0, 0, 1); m.setMatrixAt(n++, M4); },
@@ -72,6 +74,13 @@ export function Szene(cv) {
   }), { wiederholen: true });
   const schneeMat = stoff({ map: schneeTex, vertexColors: true, side: T.DoubleSide });
   const farbMat = stoff({ vertexColors: true, side: T.DoubleSide });
+  // Brandwand am Ende einer Häuserreihe: Ziegel, ein paar kleine Fenster (abends hell), Schnee auf der Kante. Der Farbton kommt vom Haus.
+  const wandMat = stoff({ vertexColors: true, side: T.DoubleSide, map: textur(leinwand(256, 256, (g) => {
+    const r = E.zufall(4), schnee = (x, y, b, h) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y); for (let i = 0; i <= 8; i++) g.lineTo(x + b * i / 8, y + h * (0.55 + 0.45 * Math.sin(i * 2.4 + x))); g.lineTo(x + b, y); g.fill(); };
+    g.fillStyle = '#eeeaf0'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 32; y++) for (let x = -1; x < 13; x++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,40,60' : '255,250,240'},${0.05 + r() * 0.13})`; g.fillRect(x * 21 + (y % 2) * 10, y * 8, 20, 7); }
+    for (const [x, y, an] of [[44, 58, 1], [168, 58, 0], [44, 134, 0], [168, 134, 1], [106, 96, 0]]) { g.fillStyle = '#fff'; g.fillRect(x - 4, y - 4, 48, 58); g.fillStyle = an ? '#ffcf5e' : '#4c5f86'; g.fillRect(x, y, 40, 50); g.fillStyle = '#fff'; g.fillRect(x + 18, y, 4, 50); g.fillRect(x, y + 20, 40, 4); g.fillRect(x - 8, y + 50, 56, 7); }
+    schnee(0, 0, 256, 20); g.translate(0, 256); g.scale(1, -1); schnee(0, 0, 256, 24);
+  })) }, { glut: 1 });
   const eisTex = textur(leinwand(128, 256, (g) => { const v = g.createLinearGradient(0, 0, 128, 0); v.addColorStop(0, 'rgba(120,205,255,0)'); v.addColorStop(0.12, 'rgba(120,205,255,.85)'); v.addColorStop(0.5, 'rgba(170,230,255,.95)'); v.addColorStop(0.88, 'rgba(120,205,255,.85)'); v.addColorStop(1, 'rgba(120,205,255,0)'); g.fillStyle = v; g.fillRect(0, 0, 128, 256); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 15; g.lineJoin = 'round'; for (const y of [60, 188]) { g.beginPath(); g.moveTo(28, y + 34); g.lineTo(64, y); g.lineTo(100, y + 34); g.stroke(); } }), { wiederholen: true });
   const eisMat = stoff({ map: eisTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }, { hell: 0.5 });
   const wasserTex = textur(leinwand(512, 512, (g) => { g.fillStyle = '#2f6f96'; g.fillRect(0, 0, 512, 512); const r = E.zufall(9); for (let i = 0; i < 90; i++) { const x = r() * 512, y = r() * 512, q = 12 + r() * 36, n = 6 + (r() * 3 | 0), w = r() * 6; for (const [dy, f] of [[5, 'rgba(20,60,95,.5)'], [0, i % 3 ? '#eaf4fd' : '#cfe4f6']]) for (const ox of [0, -512, 512]) for (const oy of [0, -512, 512]) { g.fillStyle = f; g.beginPath(); for (let k = 0; k < n; k++) { const a = w + k / n * TAU, d = q * (0.72 + 0.28 * Math.sin(k * 7.3 + i)); g[k ? 'lineTo' : 'moveTo'](x + ox + Math.cos(a) * d, y + oy + dy + Math.sin(a) * d * 0.7); } g.fill(); } } }), { wiederholen: true });
@@ -83,18 +92,18 @@ export function Szene(cv) {
   const HAUS = { 'haus-e1': 22.5, 'haus-e2': 21, 'haus-e3': 23, 'haus-e4': 22, 'haus-a1': 18.5, 'haus-a2': 17.5, 'haus-a3': 18, 'haus-a4': 19, 'haus-a5': 17.5 };
   const EHREN = ['haus-e1', 'haus-e2', 'haus-e3', 'haus-e4'], ALT = ['haus-a1', 'haus-a2', 'haus-a3', 'haus-a4', 'haus-a5'], TOENE = ['#ffffff', '#ffffff', '#f3ecff', '#fff3e2', '#e9f4ff'];
   const LUECKE = { ehrenfeld: [1, 290, 24, 'helios', 47, 19], altstadt: [-1, 330, 40, 'martin', 76, -27] };   // Seite, ab, Länge, Bild, Höhe, x
-  const hausAlle = new Map(), hausSchwarm = {}; let koerper = null; const hausTon = {};
+  const hausAlle = new Map(), hausSchwarm = {}; let koerper = null, waende = null; const hausTon = {};
   const mitHaeusern = (id) => id === 'ehrenfeld' || id === 'ring' || id === 'altstadt';
   function haeuser(nr) {                                        // alle Häuser eines Stadtteils, nr = laufende Nummer
     if (hausAlle.has(nr)) return hausAlle.get(nr);
     const i = nr % 6, ab = Math.floor(nr / 6) * E.RUNDE + E.VEEDEL[i].ab, bis = ab + E.VEEDEL[i].lang, id = E.VEEDEL[i].id, r = E.zufall(strecke.seed * 31 + nr * 977), liste = [];
     if (mitHaeusern(id)) for (const seite of [-1, 1]) {
-      let s = ab, vorher = '', gleich = r() * 5 | 0; const l = LUECKE[id];
+      let s = ab, vorher = '', gleich = r() * 5 | 0, frei = id === 'ehrenfeld'; const l = LUECKE[id];
       while (s < bis - 1) {
-        if (l && l[0] === seite && s >= ab + l[1] && s < ab + l[1] + l[2]) { s = ab + l[1] + l[2]; continue; }
+        if (l && l[0] === seite && s >= ab + l[1] && s < ab + l[1] + l[2]) { s = ab + l[1] + l[2]; frei = true; continue; }
         const auswahl = id === 'altstadt' ? ALT : id === 'ring' && r() < 0.3 ? ALT : EHREN; let typ = auswahl[gleich++ % auswahl.length]; if (typ === vorher || r() < 0.25) typ = auswahl[r() * auswahl.length | 0]; vorher = typ;
         const h = HAUS[typ] * (0.94 + r() * 0.14); let b = h * masse[typ]; if (l && l[0] === seite && s < ab + l[1] && s + b > ab + l[1]) b = Math.max(3, ab + l[1] - s); if (bis - s - b < 4) b = bis - s;
-        liste.push({ typ, seite, s0: s, s1: s + b, h, ton: TOENE[r() * 5 | 0] }); s += b;
+        liste.push({ typ, seite, s0: s, s1: s + b, h, ton: TOENE[r() * 5 | 0], frei0: frei, frei1: id === 'altstadt' && s + b > bis - 1 || !!l && l[0] === seite && Math.abs(s + b - ab - l[1]) < 0.01 }); s += b; frei = false;
       }
     }
     liste.sort((a, b) => a.s0 - b.s0); hausAlle.set(nr, liste); return liste;
@@ -177,7 +186,7 @@ export function Szene(cv) {
     }
     G.add(B.mesh(mats.farbe)); const Z = bauer();                 // Geländer voller Schlösser
     for (let s = ab + 4; s < bis - 6; s += 5.1) for (const v of [-1, 1]) Z.viereck(P(s, v * 8.2, h(s) + 0.75), P(s + 5.1, v * 8.2, h(s + 5.1) + 0.75), P(s + 5.1, v * 8.2, h(s + 5.1) + 2.55), P(s, v * 8.2, h(s) + 2.55), WEISS, (v < 0) === (Math.round((s - ab - 4) / 5.1) % 2 === 0) ? [0, 0, 1, 1] : [1, 0, 0, 1]); G.add(Z.mesh(mats.schloesser));
-    const W = bauer(), ya = h(ab) - 13, yb = h(bis) - 13, wy = (s) => mix(ya, yb, (s - ab) / (bis - ab)); for (let s = ab - 6; s < bis + 6; s += 22) for (const [x0, x1] of [[-190, -60], [-60, 60], [60, 190]]) W.viereck(P(s, x0, wy(s)), P(s, x1, wy(s)), P(s + 22, x1, wy(s + 22)), P(s + 22, x0, wy(s + 22)), WEISS, [x0 / 46, s / 46, x1 / 46, (s + 22) / 46]); G.add(W.mesh(mats.wasser));
+    const W = bauer(), wy = E.rhein(strecke, ab, bis); for (let s = ab - 6; s < bis + 6; s += 22) for (const [x0, x1] of [[-190, -60], [-60, 60], [60, 190]]) W.viereck(P(s, x0, wy(s)), P(s, x1, wy(s)), P(s + 22, x1, wy(s + 22)), P(s + 22, x0, wy(s + 22)), WEISS, [x0 / 46, s / 46, x1 / 46, (s + 22) / 46]); G.add(W.mesh(mats.wasser));
     const K = bauer(); for (const s of [ab, bis]) K.viereck(P(s, -120, wy(s) - 2), P(s, 120, wy(s) - 2), P(s, 120, h(s) - 0.05), P(s, -120, h(s) - 0.05), STEIN, undefined, WEISS); for (let s = ab; s < bis - 1; s += 10) for (const v of [-1, 1]) K.viereck(P(s, v * 9.3, h(s) - 2.4), P(s + 10, v * 9.3, h(s + 10) - 2.4), P(s + 10, v * 9.3, h(s + 10) + 1.35), P(s, v * 9.3, h(s) + 1.35), STAHL); G.add(K.mesh(mats.farbe)); return G;
   }
 
@@ -242,7 +251,7 @@ export function Szene(cv) {
         G.visible = true; G.position.copy(p); G.position.y += dy; G.quaternion.copy(kam.quaternion); G.rotateZ(roll); G.scale.set((1 + stauch * 0.5) * gross, (1 - stauch) * gross, 1);
         if (schlitten.material.map !== ts) { schlitten.material.map = ts; schlitten.material.needsUpdate = true; } if (pinguin.material.map !== tp) { pinguin.material.map = tp; pinguin.material.needsUpdate = true; }
         const hs = b / masse[schl], hp = 1.95 * FIGUR_HOCH; schlitten.scale.set(b, hs, 1); schlitten.position.set(0, hs * 0.5 - 0.06, vorn ? 0.02 : 0); schlitten.rotation.z = -kipp; pinguin.scale.set(hp * (spiegel ? -1 : 1) * (masse[bildname] || 1), hp, 1); pinguin.position.set(0, sitz + hp * 0.5 - 0.16 - (vorn ? hs * 0.2 : 0), 0.01); schlitten.renderOrder = vorn ? 5 : 3;
-      }, weg() { G.visible = false; }
+      }, weg() { G.visible = false; }, deck(a) { schlitten.material.opacity = pinguin.material.opacity = a; }
     };
   }
   const held = figur(), jecke = [0, 1, 2, 3].map(figur), jeckSpur = [], heldSpur = spur('ringel');
@@ -265,7 +274,8 @@ export function Szene(cv) {
       const g = new T.PlaneGeometry(1, 1); g.translate(0.5, 0.5, 0); const m = new T.InstancedMesh(g, stoff({ map: tex[n], alphaTest: 0.5, side: T.DoubleSide }, { glut: 1 }), 40); m.material.alphaToCoverage = true; m.frustumCulled = false; for (let i = 0; i < 40; i++) m.setColorAt(i, WEISS); m.count = 0; sc.add(m); hausSchwarm[n] = m;
       const c = leinwand(8, 8, (q) => q.drawImage(tex[n].image, tex[n].image.width * 0.1, tex[n].image.height * 0.45, tex[n].image.width * 0.8, tex[n].image.height * 0.3, 0, 0, 8, 8)).getContext('2d').getImageData(0, 0, 8, 8).data; let r = 0, gr = 0, b = 0; for (let i = 0; i < 256; i += 4) { r += c[i]; gr += c[i + 1]; b += c[i + 2]; } hausTon[n] = new T.Color(r / 16320, gr / 16320, b / 16320).convertSRGBToLinear();
     }
-    { const B = bauer(), e = (x, y, z) => new T.Vector3(x, y, z), D = new T.Color(0.62, 0.64, 0.74), H = new T.Color(0.8, 0.82, 0.9), O = new T.Color(1.9, 1.95, 2.05); B.viereck(e(0, 0, 0.04), e(0, 0, 1), e(0, 1, 1), e(0, 1, 0.04), D); B.viereck(e(1, 0, 0.04), e(1, 0, 1), e(1, 1, 1), e(1, 1, 0.04), H); B.viereck(e(0, 1, 0.04), e(1, 1, 0.04), e(1, 1, 1), e(0, 1, 1), O); const t = B.mesh(farbMat); koerper = new T.InstancedMesh(t.geometry, farbMat, 160); koerper.frustumCulled = false; for (let i = 0; i < 160; i++) koerper.setColorAt(i, WEISS); koerper.count = 0; sc.add(koerper); }
+    { const B = bauer(), e = (x, y, z) => new T.Vector3(x, y, z), D = new T.Color(0.62, 0.64, 0.74), H = new T.Color(0.8, 0.82, 0.9), O = new T.Color(1.9, 1.95, 2.05); B.viereck(e(0, 0, 0.04), e(0, 0, 1), e(0, 1, 1), e(0, 1, 0.04), D); B.viereck(e(1, 0, 0.04), e(1, 0, 1), e(1, 1, 1), e(1, 1, 0.04), H); B.viereck(e(0, 1, 0.04), e(1, 1, 0.04), e(1, 1, 1), e(0, 1, 1), O); const t = B.mesh(farbMat); koerper = new T.InstancedMesh(t.geometry, farbMat, 160); koerper.frustumCulled = false; for (let i = 0; i < 160; i++) koerper.setColorAt(i, WEISS); koerper.count = 0; sc.add(koerper);
+      const W = bauer(); W.viereck(e(0, 0, 0), e(0, 0, 1), e(0, 1, 1), e(0, 1, 0), H); waende = new T.InstancedMesh(W.mesh(wandMat).geometry, wandMat, 24); waende.frustumCulled = false; for (let i = 0; i < 24; i++) waende.setColorAt(i, WEISS); waende.count = 0; sc.add(waende); }
     schatten = schwarm('fleck', 120, { mat: { transparent: true, alphaTest: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, mitte: true }); schatten.mesh.renderOrder = 1; schein = schwarm('schein', 12, { mat: { transparent: true, alphaTest: 0, depthWrite: false, blending: T.AdditiveBlending }, stil: { hell: 1 }, mitte: true });
     for (const n of Object.keys(DING)) X[n] = schwarm(n, DING[n][1]); for (const n of Object.keys(RAND)) X[n] = schwarm(n, n === 'tanne' ? 90 : 24, { stil: { glut: n === 'laterne' || n === 'bude' ? 1 : 0 } }); for (const n of SACHEN) X[n] = schwarm(n, KAM.includes(n) ? 70 : 6, { mitte: true, stil: { hell: 0.55 } });
     X.pflug = schwarm('pflug', 1); X.vorn_weg = schwarm('vorn_weg', 1);
@@ -283,20 +293,21 @@ export function Szene(cv) {
     if (dekoAlle.has(nr)) return dekoAlle.get(nr);
     const i = nr % 6, ab = Math.floor(nr / 6) * E.RUNDE + E.VEEDEL[i].ab, bis = ab + E.VEEDEL[i].lang, id = E.VEEDEL[i].id, r = E.zufall(strecke.seed * 17 + nr * 331), l = [], tor = strecke.tore.find((t) => t > ab && t < bis) || -99;
     if (mitHaeusern(id)) { let v = 1; for (let s = Math.max(ab, 14); s < bis; s += 23 + r() * 7) { v = -v; if (Math.abs(s - tor) > 8) l.push({ n: 'laterne', s, x: v * 8.35, g: 1 }); const q = r(); if (Math.abs(s - tor) > 12) { if (q < 0.34) l.push({ n: 'heinzel', s: s + 9, x: -v * 8.3, g: 0.9 + r() * 0.2 }); else if (q < (id === 'altstadt' ? 0.72 : 0.42)) l.push({ n: 'bude', s: s + 10, x: -v * 8.9, g: 1 }); else if (q < 0.8) l.push({ n: 'tanne', s: s + 12, x: v * 8.5, g: 0.5 + r() * 0.12 }); } } } else if (id !== 'bruecke') {
-      for (let k = 0; k < (id === 'dom' ? 40 : 190); k++) { const v = r() < 0.5 ? -1 : 1, x = v * (11 + r() * r() * 74), s = ab + r() * (bis - ab); l.push({ n: 'tanne', s, x, g: 0.75 + r() * 0.75 }); }
+      for (let k = 0; k < (id === 'dom' ? 40 : 190); k++) { const v = r() < 0.5 ? -1 : 1, x = v * (12.5 + r() * r() * 73), s = ab + r() * (bis - ab); l.push({ n: 'tanne', s, x, g: Math.min(0.75 + r() * 0.75, 0.46 + (Math.abs(x) - 12.5) * 0.055 + r() * 0.16) }); }   // am Weg klein, damit keine den Blick verdeckt
       for (let s = ab + 12; s < bis; s += 26) { l.push({ n: 'laterne', s, x: 8.6 * (Math.floor(s / 26) % 2 ? 1 : -1), g: 1 }); if (r() < 0.5) l.push({ n: r() < 0.6 ? 'heinzel' : 'bude', s: s + 8, x: (r() < 0.5 ? -1 : 1) * 9.4, g: 1 }); }
     }
     dekoAlle.set(nr, l); return l;
   }
 
   // ---------------------------------------------------------------- Kamera
-  const kamera = { neu: true, s: 0, x: 0, y: 0, zy: 0, zx: 0, a: 0, fov: 74, ruettel: 0 };
+  const kamera = { neu: true, s: 0, x: 0, y: 0, weg: 6, zy: 0, zx: 0, a: 0, fov: 74, ruettel: 0 };
   S.ruetteln = (n) => { if (!S.ruhig) kamera.ruettel = Math.max(kamera.ruettel, n); };
   function kameraSetzen(st, ui, dt) {
-    const k = kamera, w = k.neu ? 1 : 1 - Math.exp(-dt * 7), wl = k.neu ? 1 : 1 - Math.exp(-dt * 4.5), v = st.luft ? st.vh : st.u, zurueck = 5.7 + (st.luft ? 0.8 : 0) + v * 0.014;
-    const s = st.s - (ui.zug || 0) * 0.42, cs = s - zurueck, vs = s + 13, boden = hoehe(cs, st.x * 0.8), hoch = st.y - strecke.h(st.s);
-    k.x = mix(k.x, st.x * 0.8, w); const y = Math.max(boden + 2.35, mix(boden, st.y, 0.55) + 2.35 + Math.min(2.2, hoch * 0.18)); k.y = k.neu ? y : Math.max(mix(k.y, y, 1 - Math.exp(-dt * 13)), boden + 1.1);
+    const k = kamera, w = k.neu ? 1 : 1 - Math.exp(-dt * 7), wl = k.neu ? 1 : 1 - Math.exp(-dt * 4.5), v = st.luft ? st.vh : st.u, hoch = st.y - strecke.h(st.s); k.weg = mix(k.weg, 5.7 + (st.luft ? 0.8 : 0) + v * 0.014 + klemm(hoch - 6, 0, 24) * 0.11, w);
+    const s = st.s - (ui.zug || 0) * 0.42, cs = s - k.weg, vs = s + 13, boden = hoehe(cs, st.x * 0.8);
+    k.x = mix(k.x, st.x * 0.8, w); const y = Math.max(boden + 2.35, mix(boden, st.y, 0.55) + 2.35 + Math.min(2.2, hoch * 0.18), st.y - 0.2); k.y = k.neu ? y : Math.max(mix(k.y, y, 1 - Math.exp(-dt * 13)), boden + 1.1);
     k.zy = mix(k.zy, mix(strecke.h(vs) + 0.9, st.y + 0.6 + strecke.m(st.s) * 6, 0.42), 1 - Math.exp(-dt * (k.neu ? 999 : 10))); k.zx = mix(k.zx, st.x * 0.62, wl);
+    if (hoch > 2) k.zy = Math.max(k.zy, k.y + Math.tan(Math.atan2(st.y + 0.9 - k.y, k.weg) - (quer ? 0.18 : 0.3)) * (k.weg + 13));   // bei weiten Sprüngen bleibt Pitter im oberen Drittel
     P(cs, k.x, k.y, kam.position); P(vs, k.zx, k.zy, v3); const tempo = weich(17, 43, v); k.fov = mix(k.fov, (quer ? 54 : 74) + tempo * (quer ? 12 : 13) + (st.turbo ? 5 : 0), k.neu ? 1 : 1 - Math.exp(-dt * 3));
     if (k.ruettel > 0.01) { k.ruettel *= Math.exp(-dt * 7); kam.position.x += Math.sin(zeit * 61) * k.ruettel * 0.16; kam.position.y += Math.sin(zeit * 73) * k.ruettel * 0.2; }
     kam.up.set(0, 1, 0); kam.lookAt(v3); if (!S.ruhig) kam.rotateZ(klemm(-st.vx * 0.0065, -0.09, 0.09)); k.neu = false; if (Math.abs(kam.fov - k.fov) > 0.02) { kam.fov = k.fov; kam.updateProjectionMatrix(); }
@@ -343,13 +354,14 @@ export function Szene(cv) {
     for (const m of fernbild) if (m.parent) m.userData.fern.value = klemm((m.position.distanceTo(kam.position) - 130) / m.userData.weit, 0, 1) ** 0.6 * 0.8;
     // Häuser
     if (Math.abs(s - letzteReihe) > 6) {
-      letzteReihe = s; const zahl = {}; let kn = 0; for (const n in hausSchwarm) zahl[n] = 0;
+      letzteReihe = s; const zahl = {}; let kn = 0, wn = 0; for (const n in hausSchwarm) zahl[n] = 0;
       for (const nr of new Set([veedelNr(s - HINTER), veedelNr(s), veedelNr(s + 130), veedelNr(s + VOR)])) for (const h of haeuser(nr)) {
         if (h.s1 < s - HINTER || h.s0 > s + VOR - 6 || zahl[h.typ] >= 40) continue; const [a, b] = h.seite < 0 ? [h.s0, h.s1] : [h.s1, h.s0]; P(a, h.seite * HF, strecke.h(a) + 0.85, v1); P(b, h.seite * HF, strecke.h(b) + 0.85, v2); const q = strecke.lage((a + b) / 2).a, nx = Math.cos(q) * h.seite, nz = Math.sin(q) * h.seite, m = hausSchwarm[h.typ];
         M4.set(v2.x - v1.x, 0, nx, v1.x, v2.y - v1.y, h.h, 0, v1.y, v2.z - v1.z, 0, nz, v1.z, 0, 0, 0, 1); m.setMatrixAt(zahl[h.typ], M4); c1.set(h.ton).convertSRGBToLinear(); if (h.seite < 0) { c1.r *= 0.66; c1.g *= 0.75; c1.b *= 0.96; } m.setColorAt(zahl[h.typ]++, c1);
         if (kn < 160) { M4.elements[5] = h.h * 0.76; M4.elements[8] *= 8; M4.elements[10] *= 8; koerper.setMatrixAt(kn, M4); koerper.setColorAt(kn++, hausTon[h.typ]); }
+        for (const e of [h.frei0 && h.s0 - 0.04, h.frei1 && h.s1 + 0.04]) if (e !== false && wn < 24) { P(e, h.seite * HF, strecke.h(e) + 0.85, v1); M4.elements[12] = v1.x; M4.elements[13] = v1.y; M4.elements[14] = v1.z; waende.setMatrixAt(wn, M4); waende.setColorAt(wn++, hausTon[h.typ]); }
       }
-      for (const n in hausSchwarm) { const m = hausSchwarm[n]; m.count = zahl[n]; m.visible = zahl[n] > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } koerper.count = kn; koerper.visible = kn > 0; koerper.instanceMatrix.needsUpdate = true; koerper.instanceColor.needsUpdate = true;
+      for (const n in hausSchwarm) { const m = hausSchwarm[n]; m.count = zahl[n]; m.visible = zahl[n] > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } waende.count = wn; waende.visible = wn > 0; waende.instanceMatrix.needsUpdate = true; waende.instanceColor.needsUpdate = true; koerper.count = kn; koerper.visible = kn > 0; koerper.instanceMatrix.needsUpdate = true; koerper.instanceColor.needsUpdate = true;
     }
     // Bilder in der Szene
     for (const n in X) X[n].an(); schatten.an(); schein.an();
@@ -357,7 +369,7 @@ export function Szene(cv) {
     for (const nr of new Set([veedelNr(s - 5), veedelNr(s + 130), veedelNr(s + 230)])) for (const d of deko(nr)) { if (d.s < s - 7 || d.s > s + 235) continue; const h = RAND[d.n] * d.g; P(d.s, d.x, hoehe(d.s, d.x) - 0.12, v1); X[d.n].dazu(v1, h * masse[d.n], h * (d.n === 'heinzel' ? 1 + 0.06 * Math.abs(Math.sin(zeit * 7 + d.s)) : 1)); if (d.s < s + 90 && d.n !== 'laterne') boden(d.s, d.x, h * masse[d.n] * 1.1, 1.6); }
     if (o.id === 'rheinpark' || o.id === 'bruecke') { const q = (Math.floor(s / E.RUNDE) * E.RUNDE) + E.VEEDEL[5].ab + 70; for (let i = 0; i < 4; i++) { const x = ((zeit * 3 + i * 32) % 128) - 64; P(q, x, strecke.h(q) + 19 + Math.sin(x * 0.03) * 2 - RAND.gondel, v1); X.gondel.dazu(v1, RAND.gondel * masse.gondel, RAND.gondel); } }
     strecke.blitzer.forEach((b) => { if (b.s > s - 7 && b.s < s + 220) { P(b.s, b.x, hoehe(b.s, b.x) - 0.1, v1); X.blitzer.dazu(v1, RAND.blitzer * masse.blitzer, RAND.blitzer); } });
-    const D = strecke.dinge; for (let i = st.iD; i < D.length; i++) { const d = D[i]; if (d.s > s + 235) break; if (d.um || d.typ === 'torwand' || d.s < s - 7 || vonvorn && d.s < s + 9) continue; const n = bildVon(d); P(d.s, d.x, hoehe(d.s, d.x) - 0.06, v1); if (d.typ === 'tanne') X.tanne.dazu(v1, 5.4 * masse.tanne, 5.4); else X[n].dazu(v1, DING[n][0], DING[n][0] / masse[n]); if (d.s < s + 110) boden(d.s, d.x, d.w * 2.7, d.l * 2 + 1.1); }
+    const D = strecke.dinge; for (let i = st.iD; i < D.length; i++) { const d = D[i]; if (d.s > s + 235) break; if (d.um || d.typ === 'torwand' || d.s < s - 7 || vonvorn && d.s < s + 9) continue; const n = bildVon(d); P(d.s, d.x, hoehe(d.s, d.x) - 0.06, v1); if (d.typ === 'tanne') X.tanne.dazu(v1, 4.8 * masse.tanne, 4.8); else X[n].dazu(v1, DING[n][0], DING[n][0] / masse[n]); if (d.s < s + 110) boden(d.s, d.x, d.w * 2.7, d.l * 2 + 1.1); }
     const K = strecke.kamelle; for (let i = st.iK; i < K.length; i++) { const k = K[i]; if (k.s > s + 150) break; if (k.weg || vonvorn || k.s < s - 1) continue; const ex = typeof k.art === 'string', n = ex ? k.art : KAM[k.art], g = ex ? 1.7 : k.art >= 3 ? 1.2 : 0.86; P(k.s, k.x, k.y + 0.12 + Math.sin(zeit * 4 + k.s) * 0.09, v1); { const q = masse[n]; X[n].dazu(v1, g * Math.min(1, q), g / Math.max(1, q), Math.sin(zeit * 3 + k.s * 1.3) * 0.28); } if (ex || k.art === 3) schein.dazu(v1, 3.1 + Math.sin(zeit * 5) * 0.3, 3.1); }
     // Fliegendes: umgefahrene Sachen und Kamelle auf dem Weg zum Schirm
     for (let i = fliegend.length - 1; i >= 0; i--) { const f = fliegend[i]; f.t += dt; if (f.k) { v1.copy(f.p).lerp(pHeld, Math.min(1, f.t / 0.2)); v1.y += 0.9; if (f.t > 0.2) { fliegend.splice(i, 1); continue; } X[KAM[f.k.art]].dazu(v1, 0.8, 0.8 / Math.max(1, masse[KAM[f.k.art]]), f.t * 20); } else { f.v.y -= 20 * dt; f.p.addScaledVector(f.v, dt); f.dreh += f.w * dt; if (f.t > 1.5) { fliegend.splice(i, 1); continue; } const n = bildVon(f.d); if (f.d.typ === 'tanne') X.tanne.dazu(f.p, 5.4 * masse.tanne, 5.4, f.dreh * 0.4); else X[n].dazu(f.p, DING[n][0], DING[n][0] / masse[n], f.dreh); } }
@@ -368,7 +380,7 @@ export function Szene(cv) {
       const nah = E.abstand(st), P0 = ui.figur === 'pitter'; let n = 'sitz', roll = klemm(-st.vx * 0.035, -0.42, 0.42), spiegel = false, dreh = 0;
       if (st.purzel > 0) { n = 'purzel'; dreh = st.purzel * 9; } else if (st.luft && st.tLuft > 0.1) { n = st.tauch ? 'bauch' : 'flug'; if (st.salto) dreh = -st.salto * TAU; roll *= 0.6; } else if (Math.abs(st.vx) > 4.5) { n = 'kurve'; spiegel = st.vx > 0; roll *= 0.45; } else if (nah < 24 && st.phase === 'fahrt' && zeit % 2.4 < 1.3) n = 'blick';
       const name = P0 ? 'pitter_' + n : `jeck_${ui.figur}-${n === 'flug' || n === 'purzel' ? 'flug' : 'sitz'}`; if (!P0 && n === 'kurve') roll *= 2;
-      held.setzen(pHeld, ui.schlitten, name, { roll: roll + dreh, spiegel, stauch: ui.stauch || 0, dy: st.luft ? 0 : Math.sin(zeit * 31) * 0.012 * Math.min(1, st.u / 20) }); held.G.visible = !(st.schutz > 0 && st.purzel <= 0 && zeit % 0.16 < 0.06);
+      held.setzen(pHeld, ui.schlitten, name, { roll: roll + dreh, spiegel, stauch: ui.stauch || 0, dy: st.luft ? 0 : Math.sin(zeit * 31) * 0.012 * Math.min(1, st.u / 20) }); held.deck(st.schutz > 0 && st.purzel <= 0 && zeit % 0.2 < 0.09 ? 0.45 : 1);
       heldSpur.dazu(s, st.x, auf, st.luft && hoch > 0.12, 0.5); heldSpur.zeichnen(); schwimmring.visible = !!st.ring; if (st.ring) { schwimmring.position.copy(pHeld); schwimmring.position.y += 0.26; schwimmring.rotation.set(-Math.PI / 2 + Math.atan(pB.m), 0, 0); schwimmring.scale.setScalar(1.12 + 0.02 * Math.sin(zeit * 9)); }
       P(s, st.x, auf + 0.06, v2); const gr = klemm(1 - hoch * 0.05, 0.45, 1); schatten.flach(v2, 2.3 * gr, 2.0 * gr, pB.m, strecke.lage(s).a);
       if (st.schirm > 0) { v1.copy(pHeld); v1.y += 2.75; X.schirm.dazu(v1, 1.7 * masse.schirm, 1.7, Math.sin(zeit * 8) * 0.12); }
@@ -391,7 +403,7 @@ export function Szene(cv) {
   S.foto = (st, ui, b, h) => {
     const vorn = ui.figur === 'pitter', name = ui.schlitten === 'holz' ? 'vorn_blitz' : 'vorn_jubel', alt = { p: kam.position.clone(), q: kam.quaternion.clone(), f: kam.fov, a: kam.aspect }, y = st.y, zeigen = [held.G, landung, schwimmring, schal, flocken, heldSpur.mesh], war = zeigen.map((o) => o.visible);
     if (vorn && !tex[name]) return null; const d = vorn ? 4.3 : -4.6, q = st.s + d, qx = st.x * 0.75 + (vorn ? 0.7 : 0.4); P(q, qx, Math.max(hoehe(q, qx) + 0.75, vorn ? y + 0.3 : y + 1.3), kam.position); P(st.s, st.x, y + (vorn ? 1.75 : 1.2), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.rotateZ(-0.05); kam.fov = 66; kam.aspect = b / h; kam.updateProjectionMatrix(); kam.updateMatrixWorld(true);
-    zeigen.forEach((o) => { o.visible = false; }); held.G.visible = !vorn; if (!vorn) held.G.quaternion.copy(kam.quaternion);
+    zeigen.forEach((o) => { o.visible = false; }); held.G.visible = !vorn; if (!vorn) { held.deck(1); held.G.quaternion.copy(kam.quaternion); }
     if (vorn) { const g = name === 'vorn_blitz' ? 2.7 : 2.3, hebe = name === 'vorn_blitz' ? 0 : 0.35; model.material.map = tex[name]; model.material.needsUpdate = true; model.scale.set(g * masse[name], g, 1); P(st.s, st.x, y + g / 2 - 0.12 + hebe, model.position); model.quaternion.copy(kam.quaternion); model.rotateZ(0.09); model.visible = true; if (hebe && tex[ui.schlitten]) { const [w] = SITZ[ui.schlitten], hs = w / masse[ui.schlitten]; model2.material.map = tex[ui.schlitten]; model2.material.needsUpdate = true; model2.scale.set(w, hs, 1); P(st.s + 0.3, st.x, y + hs * 0.45, model2.position); model2.quaternion.copy(model.quaternion); model2.visible = true; } }
     const ziel = new T.WebGLRenderTarget(b, h, { encoding: T.sRGBEncoding }), roh = new Uint8Array(b * h * 4), c = leinwand(b, h, () => {}), g = c.getContext('2d'); let bild = null;
     try { R.setRenderTarget(ziel); R.clear(); R.render(sc, kam); R.readRenderTargetPixels(ziel, 0, 0, b, h, roh); const im = g.createImageData(b, h); for (let z = 0; z < h; z++) im.data.set(roh.subarray((h - 1 - z) * b * 4, (h - z) * b * 4), z * b * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; g.putImageData(im, 0, 0); bild = c; } catch { bild = null; }

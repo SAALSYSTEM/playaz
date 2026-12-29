@@ -123,12 +123,17 @@ export function strecke(seed) {
   function sichtbar(s, d = 31) { const a = T.h(s - d) + 2.6, b = T.h(s) + 0.5; for (let q = 3; q < d; q += 3) if (a + (b - a) * q / d < T.h(s - d + q) + 0.05) return false; return true; }
   const kam = (s, x, y = 0.55, art = 0) => kamelle.push({ s, x, y: T.h(s) + y, art });
   // Kamelle in der Flugbahn über einer Kuppe: zeigt, wie weit der Sprung trägt
-  function bogen(s0, x0, x1, v = 27, m0 = T.m(s0), y0 = T.h(s0), leicht = 1) {
+  function bogen(s0, x0, x1, v = 27, m0 = T.m(s0), y0 = T.h(s0)) {
     const c = Math.cos(Math.atan(m0)), vh = v * c; let vy = v * Math.sin(Math.atan(m0)), y = y0, s = s0, i = 0; const pkt = [];
-    for (;;) { s += vh * TAKT; y += vy * TAKT; vy -= G * leicht * TAKT; if (y <= T.h(s) || s > s0 + 150) break; if (++i % 6 === 0) pkt.push([s, y]); }
+    for (;;) { s += vh * TAKT; y += vy * TAKT; vy -= G * TAKT; if (y <= T.h(s) || s > s0 + 150) break; if (++i % 6 === 0) pkt.push([s, y]); }
     if (pkt.length < 5) return s;
     pkt.forEach(([a, b], j) => { if (j > 0 && j < pkt.length - 1) kamelle.push({ s: a, x: x0 + (x1 - x0) * j / pkt.length, y: b + 0.6, art: j % 3 }); });
     return s;
+  }
+  // Drei Reihen über die Domplatte. Beim Absprung rücken sie in die Bahn, die Pitter wirklich fliegt (bahnLegen).
+  function dombogen(dom) {
+    const c = Math.cos(Math.atan(0.4)), vh = 37 * c; let vy = 37 * 0.4 * c, y = T.h(dom.s), s = dom.s;
+    for (let i = 1; s < dom.s + 142; i++) { s += vh * TAKT; vy -= G * DOMFLUG * TAKT; y += vy * TAKT; if (i % 8 === 0) for (const v of [-2.6, 0, 2.6]) kamelle.push({ s, x: v * (0.3 + 0.7 * (s - dom.s) / 142), y: Math.max(T.h(s) + 0.55, y + 0.6), art: i / 8 % 3, dom }); }
   }
   function setze(typ, x, s) { dinge.push({ typ, x, s, ...DINGE[typ], nr: dinge.length }); }
   function reiheBauen() {
@@ -151,7 +156,7 @@ export function strecke(seed) {
       if (s < dom.s && !dom.fertig) {
         dom.fertig = true; eis.push({ a: dom.s - 27, b: dom.s - 1, x: 0, w: 4.6 });          // Eis auf der ganzen Schanze: hier fliegt jeder
         for (let i = 0; i < 5; i++) kam(dom.s - 40 + i * 2.6, 0, 0.55, i % 3);
-        for (const v of [-2.6, 0, 2.6]) bogen(dom.s, v * 0.3, v, 31, 0.4, T.h(dom.s), DOMFLUG);
+        dombogen(dom);
       }
       reihe = Math.max(s + 20, s < dom.s ? dom.s + 2 : s + 24); return;
     }
@@ -287,9 +292,18 @@ export function schritt(st, ein) {
   }
   return st;
 }
+// Wasserspiegel unter der Brücke: fällt mit dem Hang und bleibt überall mindestens 8 m unter der Fahrbahn
+export function rhein(T, ab, bis) {
+  const a = T.h(ab), b = T.h(bis), linie = (s) => a + (b - a) * (s - ab) / (bis - ab); let tief = -5; for (let s = ab; s <= bis; s++) tief = Math.min(tief, T.h(s) - linie(s));
+  return (s) => linie(s) + tief - 8;
+}
 export const pflugTempo = (s) => Math.min(38, 19.5 + 8 * (1 - Math.exp(-s / 450)) + s / 1000);
 
-function abheben(st, c, extraHoch, m = st.m) { st.luft = true; st.vh = st.u * c; st.vy = st.u * m * c + extraHoch; st.tLuft = 0; st.tauch = false; st.salto = 0; st.salti = 0; st.auf = 0; st.leicht = st.T.doeme.some((d) => Math.abs(d.s - st.s) < 7) ? DOMFLUG : 1; }
+function bahnLegen(st, dom) {
+  let s = st.s, y = st.y, vh = st.vh, vy = st.vy;
+  for (const k of st.T.kamelle) if (k.dom === dom && k.s > st.s) { while (s < k.s) { vy -= G * DOMFLUG * TAKT; vh = Math.max(4, vh - vh * vh * 0.0011 * TAKT); s += vh * TAKT; y += vy * TAKT; } k.ziel = Math.max(st.T.h(k.s) + 0.55, y + 0.6); }
+}
+function abheben(st, c, extraHoch, m = st.m) { st.luft = true; st.vh = st.u * c; st.vy = st.u * m * c + extraHoch; st.tLuft = 0; st.tauch = false; st.salto = 0; st.salti = 0; st.auf = 0; const dom = st.T.doeme.find((d) => Math.abs(d.s - st.s) < 7); st.leicht = dom ? DOMFLUG : 1; if (dom) bahnLegen(st, dom); }
 function landen(st, b) {
   const c = 1 / Math.sqrt(1 + b.m * b.m), sin = b.m * c, wucht = st.vh * sin - st.vy * c, lang = st.tLuft;
   st.u = klemm(st.vh * c + st.vy * sin, 5.5, 54); st.luft = false; st.y = b.y; st.m = b.m;
@@ -312,6 +326,7 @@ export function landepunkt(st) {
 
 function sammeln(st) {
   const K = st.T.kamelle, weit = st.schirm > 0; while (st.iK < K.length && K[st.iK].s < st.s - 9) st.iK++;
+  if (st.luft && st.leicht < 1) for (let i = st.iK; i < K.length; i++) if (K[i].ziel) K[i].y += (K[i].ziel - K[i].y) * 0.12;
   for (let i = st.iK; i < K.length && K[i].s < st.s + 12; i++) {
     const k = K[i]; if (k.weg) continue;
     const ds = k.s - st.s, dx = k.x - st.x, dy = k.y - (st.y + 0.8), zug = weit && typeof k.art === 'number';

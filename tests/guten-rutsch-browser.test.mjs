@@ -50,7 +50,8 @@ test('Schleuder spannen, loslassen, mit dem Finger lenken, in der Luft runter- u
 
 test('Beim ersten Mal erscheinen Hinweise, danach nie wieder', async () => {
   const { page, fehler } = await oeffne({ q: '?schnell&hinweise&seed=5' }); await page.evaluate(() => { const G = window.__gr, b = G.E.bot({ seed: 3, fehler: 0, tricks: 0, tauchen: 0, wissen: 0.3 }); G.los(0.95); G.auto = (s) => { s.pflug.s = Math.min(s.pflug.s, s.s - 50); return { ...b(s), hoch: false, runter: false }; }; });
-  await page.waitForFunction(() => { window.__bild(2); return /Lenken/.test(document.getElementById('hinweis').textContent); }, null, { polling: 20 }); await page.waitForFunction(() => { window.__bild(3); return /Runterwischen/.test(document.getElementById('hinweis').textContent) && !document.getElementById('hinweis').hidden; }, null, { timeout: 60000, polling: 20 });
+  await page.waitForFunction(() => { window.__bild(2); return /Lenken/.test(document.getElementById('hinweis').textContent); }, null, { polling: 20 }); await page.evaluate(() => { window.__gr.S.R.render = () => {}; });   // ab hier zählt nur der Ablauf, nicht das Bild
+  await page.waitForFunction(() => { window.__bild(3); return /Runterwischen/.test(document.getElementById('hinweis').textContent) && !document.getElementById('hinweis').hidden; }, null, { timeout: 60000, polling: 20 });
   await page.evaluate(() => { const G = window.__gr, a = G.auto; G.auto = (s) => ({ ...a(s), runter: true }); window.__bild(20); G.auto = a; }); assert.ok((await page.evaluate(() => window.__gr.save.gelernt)).includes('landen')); assert.ok(await page.isHidden('#hinweis')); assert.deepEqual(fehler, []);
 });
 
@@ -84,6 +85,15 @@ test('Alle Rutschgeräte, Figuren, Stadtteile und Tageszeiten zeichnen ohne Fehl
   const { page, fehler } = await oeffne({ save: { v: 1, figuren: ['clown', 'gardist', 'biene', 'cowboy'], schlittenDa: ['blech', 'reifen', 'reibekuchen', 'wanne', 'sofa'], spuren: ['blau', 'konfetti', 'regenbogen', 'gold'] } });
   for (const [figur, schlitten, spur] of [['clown', 'blech', 'konfetti'], ['gardist', 'reifen', 'regenbogen'], ['biene', 'reibekuchen', 'gold'], ['cowboy', 'wanne', 'blau'], ['pitter', 'sofa', 'ringel']]) { await page.evaluate(async ([figur, schlitten, spur]) => { const G = window.__gr; Object.assign(G.save, { figur, schlitten, spur }); await G.S.nachladen([schlitten]); G.bereit('frei'); }, [figur, schlitten, spur]); await bis(page, 250); assert.ok(await page.evaluate(() => !!window.__gr.foto), figur + ' wurde geblitzt'); }
   await page.evaluate(() => window.__gr.bereit('frei')); for (const m of [700, 1200, 1700, 2000, 2400, 2900, 5600, 8400]) { await bis(page, m); const n = await page.evaluate(() => window.__gr.S.aufrufe()); assert.ok(n > 8 && n < 110, `${m} m: ${n} Zeichenaufrufe`); } assert.deepEqual(fehler, []);
+});
+
+test('Pitter bleibt immer im Bild, auch beim weiten Domsprung', async () => {
+  for (const [b, h, seed] of [[390, 844, 77], [360, 640, 4242], [844, 390, 5], [1280, 800, 77]]) {
+    const { page, fehler } = await oeffne({ b, h, q: `?schnell&seed=${seed}`, mobil: b < 1000 }); await bis(page, 1560);
+    const r = await page.evaluate(() => { const G = window.__gr, bot = G.E.bot({ seed: 9, tauchen: 0, tricks: 0, fehler: 0 }), S = G.S, l = { oben: -9, unten: 9, seite: 0, lang: 0 }; S.R.render = () => {}; G.auto = bot; window.__bild(60);
+      while (G.E.meter(G.st) < 1980 && G.st.phase === 'fahrt') { G.st.pflug.s = Math.min(G.st.pflug.s, G.st.s - 60); window.__bild(1); S.kam.updateMatrixWorld(); const v = S.held.clone(); v.y += 1; v.project(S.kam); l.oben = Math.max(l.oben, v.y); l.unten = Math.min(l.unten, v.y); l.seite = Math.max(l.seite, Math.abs(v.x)); l.lang = Math.max(l.lang, G.st.luft ? G.st.tLuft : 0); } return l; });
+    assert.ok(r.lang > 2.6 && r.oben < 0.8 && r.unten > -0.85 && r.seite < 0.95, `${b}x${h} ${JSON.stringify(r)}`); assert.deepEqual(fehler, []);
+  }
 });
 
 test('Tastatur und Pause am Rechner, Pause beim Wegschalten', async () => {

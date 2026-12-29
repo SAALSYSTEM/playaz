@@ -80,6 +80,15 @@ test('Stadtteile, Stadttor, Dom und Tageswechsel liegen, wo sie hingehören', ()
   for (const s of SEEDS) { const T = E.strecke(s); T.bis(E.RUNDE + 1200); assert.equal(E.ort(T.tore[0]).id, 'ring'); assert.equal(T.tore.length, 2); assert.ok(Math.abs(T.weg(T.tore[0])) < 0.9, 'Weg führt durch das Tor'); }
 });
 
+test('Der Rhein bleibt überall unter der Fahrbahn, am Dom liegen die Kamelle in der Flugbahn', () => {
+  const v = E.VEEDEL.find((o) => o.id === 'bruecke'); for (let i = 0; i < 120; i++) { const T = E.strecke((i * 7919 + 5) >>> 0); T.bis(E.RUNDE * 2 + 300); for (const r of [0, E.RUNDE]) { const ab = r + v.ab, bis = ab + v.lang, y = E.rhein(T, ab, bis); for (let s = ab; s <= bis; s += 1.5) assert.ok(T.h(s) - y(s) > 7.5, `Strecke ${i}, ${s} m`); } }
+  for (const tempo of [26, 34, 42]) for (const seed of SEEDS.slice(0, 6)) {
+    const T = E.strecke(seed); T.bis(2600); const d = T.doeme[0], st = E.neu({ seed, jecke: false }); E.start(st, 0.9); st.s = d.s - 14; st.y = st.T.h(st.s); st.m = st.T.m(st.s); st.u = tempo; let geholt = 0, dauer = 0;
+    for (let i = 0; i < 420 && !(dauer > 1 && !st.luft); i++) { st.pflug.s = st.s - 60; E.schritt(st, { x: 0 }); dauer = Math.max(dauer, st.luft ? st.tLuft : 0); geholt += st.ev.filter((e) => e.t === 'kam' && e.k.dom).length; }
+    assert.ok(dauer > 2.6 && geholt > 24, `Tempo ${tempo}: ${dauer.toFixed(1)} s, ${geholt} Kamelle`);
+  }
+});
+
 test('Aufträge, Büdchen und Spielstand', () => {
   for (const [art, ziel, text, lohn] of E.AUFTRAEGE) { assert.ok(ziel > 0 && lohn > 0 && text.length < 48, text); assert.ok(Number.isFinite(E.wert(E.neu({ seed: 1 }), art))); }
   assert.equal(E.ladeStand('kaputt').figur, 'pitter'); const g = E.ladeStand(JSON.stringify({ rekord: 1234.9, kam: -5, figur: 'gardist', figuren: ['biene', 'quatsch'], schlitten: 'sofa', schlittenDa: ['sofa'], ausr: { seife: 99 }, tag: { d: '2026-12-29', m: 800 }, orte: [0, 7, 'x'], gelernt: ['lenken', 5] }));
