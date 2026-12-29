@@ -1,0 +1,52 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Guten Rutsch! 3D-Rutschspiel durch Köln | PlaySaal</title><meta name="description" content="Rutsch mit Pinguin Pitter durch das tief verschneite Köln: Kamelle sammeln, weit springen und dem Räumdienst entkommen. Kostenlos und ohne Anmeldung."><link rel="canonical" href="https://playsaal.com/spiele/guten-rutsch">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PlaySaal"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Guten Rutsch! · Schaffst du es bis zum Dom?"><meta property="og:description" content="Köln ist so zugeschneit, dass die Straßen Rutschbahnen sind. Pinguin Pitter saust los, der Räumdienst ist ihm auf den Fersen."><meta property="og:url" content="https://playsaal.com/spiele/guten-rutsch"><meta property="og:image" content="https://playsaal.com/bilder/guten-rutsch-og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Guten Rutsch!: Pinguin Pitter rast auf dem Schlitten durch das verschneite Köln, hinter ihm das Räumfahrzeug und der Dom"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guten Rutsch! · Schaffst du es bis zum Dom?"><meta name="twitter:description" content="Köln ist so zugeschneit, dass die Straßen Rutschbahnen sind. Pinguin Pitter saust los, der Räumdienst ist ihm auf den Fersen."><meta name="twitter:image" content="https://playsaal.com/bilder/guten-rutsch-og.jpg?v=1"><meta name="theme-color" content="#2f6fd0"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="guten-rutsch/style.css?v=1"><script>try{localStorage.setItem('playsaal.zuletzt',JSON.stringify({s:'guten-rutsch',t:Date.now()}))}catch(e){}</script></head><body>
+<canvas id="cv" role="img" aria-label="Pinguin Pitter rutscht auf dem Schlitten durch das verschneite Köln. Finger ziehen lenkt, nach unten wischen landet schneller, nach oben wischen macht einen Salto. Am Rechner: Pfeiltasten, Leertaste startet, P macht Pause."></canvas>
+<main id="app">
+<section id="menu" aria-labelledby="titel">
+  <a class="pz-home" href="/" aria-label="Zurück zu allen Spielen" title="Alle Spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="oben"><h1 id="titel"><span>Guten</span><b>Rutsch!</b></h1><p id="rekord"></p></div>
+  <div id="ziel" hidden></div>
+  <div class="unten">
+    <button id="btnStart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M5.5 12.5L12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Zieh Pitter zurück und lass los!</b></button>
+    <div id="auftrag"><small>Auftrag</small><b id="auftragText"></b><span id="auftragLohn"></span></div>
+    <div class="zwei">
+      <button id="btnTag" class="kachel" type="button"><b>Heute</b><small id="tagInfo">Strecke des Tages</small></button>
+      <button id="btnBude" class="kachel" type="button"><b>Büdchen</b><small><img alt="" data-bild="kam0"><span id="budeInfo">0</span> Kamelle</small></button>
+    </div>
+  </div>
+</section>
+
+<section id="fahrt" hidden>
+  <div id="stand"><b id="meter">0</b><small>Meter</small><span id="tempo">0 km/h</span></div>
+  <button id="btnPause" class="rund" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.4" height="14" rx="1.4" fill="currentColor"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.4" fill="currentColor"/></svg></button>
+  <div id="kam"><img alt="" data-bild="kam0"><b id="kamZahl">0</b><span class="sr">Kamelle</span></div>
+  <div id="extras" aria-hidden="true"></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="banner" aria-live="polite" hidden></div>
+  <div id="hinweis" aria-live="polite" hidden></div>
+  <div id="glut" aria-hidden="true"></div>
+  <div id="raeum" aria-hidden="true"><i></i><img id="raeumBild" alt="" data-bild="pflug"><img id="raeumPitter" alt="" data-bild="vorn_winkt"></div>
+</section>
+
+<section id="bude" class="voll" aria-labelledby="budeTitel" hidden>
+  <header><button class="rund" id="btnZurueck" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="budeTitel">Büdchen</h2><span class="chip"><img alt="" data-bild="kam0"><b id="budeKam">0</b></span></header>
+  <div class="regal"><h3>Rutschgeräte</h3><div class="wahl" id="w-schlitten"></div><h3>Wer rutscht?</h3><div class="wahl" id="w-figur"></div><h3>Spur im Schnee</h3><div class="wahl klein" id="w-spur"></div><h3>Ausrüstung</h3><div class="liste" id="w-ausr"></div><p>Kamelle sammelst du beim Rutschen. Echtes Geld kostet hier nichts. Auf der Strecke des Tages rutschen alle ohne Ausrüstung.</p></div>
+</section>
+<div id="blitz" aria-hidden="true" hidden></div><div id="weiss" aria-hidden="true" hidden></div>
+</main>
+
+<dialog id="pause" tabindex="-1" autofocus aria-labelledby="pauseTitel"><h2 id="pauseTitel">Pause</h2><button class="los" id="btnWeiter" type="button">Weiterrutschen</button><button class="zweit" id="btnNeuP" type="button">Von vorn</button><div class="schalter"><button id="swMusik" type="button" role="switch">Musik</button><button id="swKlang" type="button" role="switch">Klänge</button></div><button class="dritt" id="btnMenueP" type="button">Zum Menü</button></dialog>
+<dialog id="ende" tabindex="-1" autofocus aria-labelledby="endeTitel">
+  <h2 id="endeTitel">Abgeräumt!</h2><p id="endeWeite"><b id="endeMeter">0</b> Meter</p><p id="endeText"></p>
+  <div class="ergebnis"><button id="btnFoto" type="button" aria-label="Blitzerfoto groß ansehen" hidden><canvas id="fotoKlein" width="360" height="450"></canvas></button><dl><div><dt>Kamelle</dt><dd id="endeKam">0</dd></div><div><dt>Spitze</dt><dd id="endeTempo">0</dd></div><div><dt>Überholt</dt><dd id="endeUeber">0</dd></div></dl></div>
+  <div id="endeAuftrag"></div>
+  <div class="konto" id="kontoBox" hidden><span>Rekord und Kamelle sichern? Mit einem kostenlosen Konto (ab 16 Jahren) gehen sie nicht verloren.</span><button type="button" id="btnKonto">Konto anlegen</button></div>
+  <button class="los" id="btnNochmal" type="button">Nochmal rutschen</button><div class="zwei"><button class="zweit" id="btnTeilen" type="button">Verschicken</button><button class="dritt" id="btnMenue" type="button">Menü</button></div>
+</dialog>
+<dialog id="foto" tabindex="-1" autofocus aria-label="Blitzerfoto"><canvas id="fotoGross" width="720" height="900"></canvas><button class="los" id="btnFotoTeilen" type="button">Foto verschicken</button><button class="dritt" id="btnFotoZu" type="button">Schließen</button></dialog>
+<div id="laden"><div><b>Es schneit noch …</b><i><span id="balken"></span></i></div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p>Guten Rutsch! braucht JavaScript.</p></noscript>
+<script src="../assets/three.min.js"></script>
+<script type="module" src="guten-rutsch/game.js?v=1"></script>
+<script src="../assets/playsaal-config.js" defer></script><script src="../assets/playsaal.js" defer></script></body></html>
