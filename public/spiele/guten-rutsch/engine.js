@@ -4,6 +4,7 @@
 
 export const TAKT = 1 / 60, G = 24, W = 5.5, RAND = 2.4, XMAX = W + RAND - 0.5;
 export const SPUREN = [-4.4, -2.2, 0, 2.2, 4.4];
+const DOMFLUG = 0.6;                                          // am Dom ist die Schwerkraft kleiner: der große Sprung schwebt
 const RAD = 0.55;                                            // halbe Breite des Schlittens für Treffer
 
 export function zufall(a) {
@@ -65,7 +66,7 @@ export function strecke(seed) {
       k(16, -0.34); k(78, -0.32); tore.push(letzter()[0] - 6); k(26, -0.36); return;
     }
     if (o.id === 'dom' && !doeme.some((d) => d.s > o.ab)) {   // Domplatte: langer Anlauf, große Schanze, freie Landung
-      k(14, -0.5); k(62, -0.52); k(20, 0.2); k(13, 0.34); doeme.push({ s: letzter()[0], kurs: null }); k(13, -0.5); k(24, -0.66); k(86, -0.62); k(30, -0.12); return;
+      k(14, -0.5); k(66, -0.54); k(18, 0.2); k(9, 0.4); doeme.push({ s: letzter()[0], kurs: null }); k(5, -0.45); k(26, -0.64); k(96, -0.6); k(30, -0.12); return;
     }
     if (o.id === 'bruecke') { k(9, -zw(0.22, 0.28)); k(zw(20, 28), -zw(0.2, 0.28)); k(14, 0.08); k(5, 0.12); return; }
     if (o.id === 'altstadt' && r() < 0.42 && o.bis - s > 150 && letzteArt !== 'bahn') {         // eingeschneite Straßenbahn: Rampe hoch, übers Dach
@@ -122,9 +123,9 @@ export function strecke(seed) {
   function sichtbar(s, d = 31) { const a = T.h(s - d) + 2.6, b = T.h(s) + 0.5; for (let q = 3; q < d; q += 3) if (a + (b - a) * q / d < T.h(s - d + q) + 0.05) return false; return true; }
   const kam = (s, x, y = 0.55, art = 0) => kamelle.push({ s, x, y: T.h(s) + y, art });
   // Kamelle in der Flugbahn über einer Kuppe: zeigt, wie weit der Sprung trägt
-  function bogen(s0, x0, x1, v = 27, m0 = T.m(s0), y0 = T.h(s0)) {
+  function bogen(s0, x0, x1, v = 27, m0 = T.m(s0), y0 = T.h(s0), leicht = 1) {
     const c = Math.cos(Math.atan(m0)), vh = v * c; let vy = v * Math.sin(Math.atan(m0)), y = y0, s = s0, i = 0; const pkt = [];
-    for (;;) { s += vh * TAKT; y += vy * TAKT; vy -= G * TAKT; if (y <= T.h(s) || s > s0 + 150) break; if (++i % 6 === 0) pkt.push([s, y]); }
+    for (;;) { s += vh * TAKT; y += vy * TAKT; vy -= G * leicht * TAKT; if (y <= T.h(s) || s > s0 + 150) break; if (++i % 6 === 0) pkt.push([s, y]); }
     if (pkt.length < 5) return s;
     pkt.forEach(([a, b], j) => { if (j > 0 && j < pkt.length - 1) kamelle.push({ s: a, x: x0 + (x1 - x0) * j / pkt.length, y: b + 0.6, art: j % 3 }); });
     return s;
@@ -148,9 +149,9 @@ export function strecke(seed) {
     }
     if (dom) {
       if (s < dom.s && !dom.fertig) {
-        dom.fertig = true; eis.push({ a: dom.s - 62, b: dom.s - 44, x: 0, w: 2.4 });
+        dom.fertig = true; eis.push({ a: dom.s - 27, b: dom.s - 1, x: 0, w: 4.6 });          // Eis auf der ganzen Schanze: hier fliegt jeder
         for (let i = 0; i < 5; i++) kam(dom.s - 40 + i * 2.6, 0, 0.55, i % 3);
-        for (const v of [-2.6, 0, 2.6]) bogen(dom.s, v * 0.3, v, 33, 0.34, T.h(dom.s));
+        for (const v of [-2.6, 0, 2.6]) bogen(dom.s, v * 0.3, v, 31, 0.4, T.h(dom.s), DOMFLUG);
       }
       reihe = Math.max(s + 20, s < dom.s ? dom.s + 2 : s + 24); return;
     }
@@ -208,7 +209,7 @@ export function neu({ seed = 1, ausr = {}, jecke = true, weg = null } = {}) {
   const T = weg || strecke(seed); T.bis(200);
   const st = {
     T, seed, ausr: { schal: ausr.schal | 0, seife: ausr.seife | 0, schirm: ausr.schirm | 0 }, r: zufall(seed ^ 0x5bd1e995), t: 0, phase: 'start', ev: [],
-    s: ANFANG, x: 0, vx: 0, y: T.h(ANFANG), u: 0, m: T.m(ANFANG), luft: false, vh: 0, vy: 0, tLuft: 0, tauch: false, salto: 0, salti: 0, auf: 0,
+    s: ANFANG, x: 0, vx: 0, y: T.h(ANFANG), u: 0, m: T.m(ANFANG), luft: false, vh: 0, vy: 0, tLuft: 0, leicht: 1, tauch: false, salto: 0, salti: 0, auf: 0,
     purzel: 0, schutz: 0, turbo: 0, schirm: 0, ring: 0, schwein: 0, kam: 0, serie: 0, tSerie: 0, spitze: 0, blitz: null, blitze: 0, ueberholt: 0, saltiSumme: 0, dach: 0, sauber: 0, rums: 0, jeckT: 0,
     pflug: { s: -34, v: 0 }, jecke: [], iD: 0, iK: 0, iB: 0, domT: false, ort: 0, _b: { y: 0, m: 0, auf: 0 }, _c: { y: 0, m: 0, auf: 0 }
   };
@@ -218,7 +219,7 @@ export function neu({ seed = 1, ausr = {}, jecke = true, weg = null } = {}) {
 }
 const jeck = (st, art, s, x) => ({ art: JECKE[art], s, x, vx: 0, y: st.T.h(s), u: 0, luft: false, vh: 0, vy: 0, ziel: x, eigen: 17 + 4 * st.r(), wackel: st.r() * 6, seite: st.r() < 0.5 ? -1 : 1, vorbei: false, weg: false, purzel: 0 });
 
-export const kmh = (st) => (st.luft ? Math.hypot(st.vh, st.vy) : st.u) * 3.6;
+export const kmh = (st) => (st.luft ? st.vh : st.u) * 3.6;
 export const meter = (st) => Math.max(0, Math.floor(st.s - ANFANG));
 export const abstand = (st) => Math.max(0, st.s - st.pflug.s - 3.4);
 
@@ -241,8 +242,8 @@ export function schritt(st, ein) {
   if (st.tSerie > 0 && (st.tSerie -= dt) <= 0) st.serie = 0;
 
   // Quer: folgt weich dem Finger, in der Luft träger, beim Purzeln gar nicht
-  const ziel = st.purzel > 0.25 ? st.x : klemm(ein && ein.x != null ? ein.x : st.x, -XMAX, XMAX), steif = st.luft ? 34 : 82, vmax = st.luft ? 9 : 14;
-  st.vx += klemm((ziel - st.x) * steif - st.vx * (st.luft ? 11 : 17), -130, 130) * dt; st.vx = klemm(st.vx, -vmax, vmax);
+  const ziel = st.purzel > 0.25 ? st.x : klemm(ein && ein.x != null ? ein.x : st.x, -XMAX, XMAX), steif = st.luft ? 34 : 118, vmax = st.luft ? 9 : 14;
+  st.vx += klemm((ziel - st.x) * steif - st.vx * (st.luft ? 11 : 20.5), -150, 150) * dt; st.vx = klemm(st.vx, -vmax, vmax);
   let nx = klemm(st.x + st.vx * dt, -XMAX, XMAX);
   const vorX = st.x;
 
@@ -251,7 +252,7 @@ export function schritt(st, ein) {
     if (ein && ein.runter && !st.tauch) { st.tauch = true; st.vy = Math.min(st.vy, 0) - 7; ev.push({ t: 'tauch' }); }
     if (ein && ein.hoch && !st.tauch && !st.salto) { st.salto = 0.0001; ev.push({ t: 'salto' }); }
     if (st.salto) { st.salto += dt / 0.62; if (st.salto >= 1) { st.salto = 0; st.salti++; st.saltiSumme++; ev.push({ t: 'saltoFertig', n: st.salti }); } }
-    st.vy -= G * (st.tauch ? 2.3 : 1) * dt; st.vh = Math.max(4, st.vh - st.vh * st.vh * 0.0011 * dt); st.s += st.vh * dt; st.y += st.vy * dt; st.x = nx;
+    st.vy -= G * st.leicht * (st.tauch ? 2.3 : 1) * dt; st.vh = Math.max(4, st.vh - st.vh * st.vh * 0.0011 * dt); st.s += st.vh * dt; st.y += st.vy * dt; st.x = nx;
     T.boden(st.s, st.x, b);
     if (st.y <= b.y) landen(st, b);
   } else {
@@ -267,7 +268,7 @@ export function schritt(st, ein) {
       if (b.y - st.y > 0.8 + st.u * 0.02) { nx = vorX; st.vx *= -0.35; T.boden(ns, nx, b); if (!st.schramm) ev.push({ t: 'schramm' }); st.schramm = 1; } else st.schramm = 0;
       st.s = ns; st.x = nx;
       if (frei > b.y + 1e-4) { const m = st.m; st.y = frei; abheben(st, c, 0, m); } else { st.y = b.y; st.m = b.m; }
-      if (b.auf === 2 && !st.luft) { if (st.auf !== 2) { st.dach++; ev.push({ t: 'dach' }); } } st.auf = b.auf;
+      if (!st.luft) { if (b.auf === 2 && st.auf !== 2) { st.dach++; ev.push({ t: 'dach' }); } st.auf = b.auf; }
     }
   }
   st.spitze = Math.max(st.spitze, kmh(st));
@@ -288,10 +289,10 @@ export function schritt(st, ein) {
 }
 export const pflugTempo = (s) => Math.min(38, 19.5 + 8 * (1 - Math.exp(-s / 450)) + s / 1000);
 
-function abheben(st, c, extraHoch, m = st.m) { st.luft = true; st.vh = st.u * c; st.vy = st.u * m * c + extraHoch; st.tLuft = 0; st.tauch = false; st.salto = 0; st.salti = 0; st.auf = 0; }
+function abheben(st, c, extraHoch, m = st.m) { st.luft = true; st.vh = st.u * c; st.vy = st.u * m * c + extraHoch; st.tLuft = 0; st.tauch = false; st.salto = 0; st.salti = 0; st.auf = 0; st.leicht = st.T.doeme.some((d) => Math.abs(d.s - st.s) < 7) ? DOMFLUG : 1; }
 function landen(st, b) {
   const c = 1 / Math.sqrt(1 + b.m * b.m), sin = b.m * c, wucht = st.vh * sin - st.vy * c, lang = st.tLuft;
-  st.u = Math.max(5.5, st.vh * c + st.vy * sin); st.luft = false; st.y = b.y; st.m = b.m;
+  st.u = klemm(st.vh * c + st.vy * sin, 5.5, 54); st.luft = false; st.y = b.y; st.m = b.m;
   let art = 'normal';
   if (st.salto > 0.12 && st.salto < 0.86) { art = 'purzel'; st.u *= 0.62; st.purzel = 0.8; }
   else if (lang > 0.4) {
@@ -304,7 +305,7 @@ function landen(st, b) {
 
 // Wo setzt er auf, wenn er so weiterfliegt? (für Landekreis und Hinweise)
 export function landepunkt(st) {
-  if (!st.luft) return null; let s = st.s, y = st.y, vy = st.vy; const g = G * (st.tauch ? 2.3 : 1), dt = 0.025;
+  if (!st.luft) return null; let s = st.s, y = st.y, vy = st.vy; const g = G * st.leicht * (st.tauch ? 2.3 : 1), dt = 0.025;
   for (let i = 0; i < 200; i++) { vy -= g * dt; s += st.vh * dt; y += vy * dt; if (y <= st.T.h(s)) return { s, m: st.T.m(s), t: i * dt }; }
   return null;
 }
@@ -407,8 +408,8 @@ export function bot({ seed = 5, reaktion = 0.3, fehler = 0.05, tricks = 0.3, tau
     if (st.luft) {
       // Wo landet er ohne und mit Bauchklatscher? Lieber auf den Hang als in die Senke
       const flug = (g, vy) => { let s = st.s, y = st.y, t = 0; while (y > T.h(s) && t < 4) { vy -= g * 0.03; s += st.vh * 0.03; y += vy * 0.03; t += 0.03; } return [T.m(s), t]; };
-      const [m1, t1] = flug(G, st.vy); if (trick && st.tLuft > trick && t1 > 0.95 && !st.salto && !st.tauch) { ein.hoch = true; trick = 0; }
-      if (tauch && !st.tauch && !st.salto && st.tLuft > 0.25) { const [m2] = flug(G * 2.3, Math.min(st.vy, 0) - 7); if (m1 > -0.2 && m2 < -0.3) ein.runter = true; }
+      const [m1, t1] = flug(G * st.leicht, st.vy); if (trick && st.tLuft > trick && t1 > 0.95 && !st.salto && !st.tauch) { ein.hoch = true; trick = 0; }
+      if (tauch && !st.tauch && !st.salto && st.tLuft > 0.25) { const [m2] = flug(G * 2.3 * st.leicht, Math.min(st.vy, 0) - 7); if (m1 > -0.2 && m2 < -0.3) ein.runter = true; }
     }
     if ((denk -= TAKT) > 0) return ein; denk = plan * (0.7 + 0.6 * r());
     const weit = v * 1.5 + 6, kosten = (x) => {

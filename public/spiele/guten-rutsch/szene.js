@@ -302,7 +302,7 @@ export function Szene(cv) {
     kam.up.set(0, 1, 0); kam.lookAt(v3); if (!S.ruhig) kam.rotateZ(klemm(-st.vx * 0.0065, -0.09, 0.09)); k.neu = false; if (Math.abs(kam.fov - k.fov) > 0.02) { kam.fov = k.fov; kam.updateProjectionMatrix(); }
   }
   function kameraVonVorn(st, t) {                               // Schlussbild: Blick zurück, der Räumdienst steht hinter Pitter
-    const y = strecke.h(st.s); P(st.s + 6.8 - t * 0.6, 1.1, strecke.h(st.s + 6.8) + 1.5 + t * 0.2, kam.position); if (kam.position.y < strecke.h(st.s + 6.5) + 1.2) kam.position.y = strecke.h(st.s + 6.5) + 1.2; P(st.s - 3, quer ? -2.6 * weich(0.9, 1.5, t) : -0.1, y + 1.9 - (quer ? 0 : 4.7 * weich(0.9, 1.5, t)), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.fov = quer ? 46 : 66; kam.updateProjectionMatrix(); kamera.neu = true;
+    const y = strecke.h(st.s); const q = st.s + (quer ? 7 : 9.4) - Math.min(t, 2) * 0.5; P(q, 1.1, Math.max(strecke.h(q) + 1.3, y + 0.4 + t * 0.1), kam.position); P(st.s - 3, quer ? -2.6 * weich(0.9, 1.5, t) : -0.1, y + 1.9 - (quer ? 0 : 3.7 * weich(0.8, 1.5, t)), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.fov = quer ? 46 : 66; kam.updateProjectionMatrix(); kamera.neu = true;
   }
 
   // ---------------------------------------------------------------- Tageszeit mischen
