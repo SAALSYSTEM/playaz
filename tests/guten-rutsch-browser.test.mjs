@@ -96,6 +96,13 @@ test('Pitter bleibt immer im Bild, auch beim weiten Domsprung', async () => {
   }
 });
 
+test('Alle vier Jecken sind zu sehen, nicht nur ihre Spuren; späte Bilder laden im Hintergrund nach', async () => {
+  const { page, fehler } = await oeffne(); await page.waitForSelector('body.komplett', { timeout: 60000 });
+  const r = await page.evaluate(() => { const G = window.__gr, S = G.S, bot = G.E.bot({ seed: 3, tauchen: 0.3 }), da = {}; S.R.render = () => {}; G.los(0.95); G.auto = bot; let n = 0;
+    while (Object.keys(da).length < 4 && n++ < 60000 && G.st.phase === 'fahrt') { G.st.pflug.s = Math.min(G.st.pflug.s, G.st.s - 60); window.__bild(1); G.st.jecke.forEach((j, i) => { if (j && j.s > G.st.s + 2 && j.s < G.st.s + 60) da[j.art] = S.jecke[i].G.visible; }); } return da; });
+  assert.deepEqual(r, { clown: true, gardist: true, biene: true, cowboy: true }); assert.deepEqual(fehler, []);
+});
+
 test('Tastatur und Pause am Rechner, Pause beim Wegschalten', async () => {
   const { page, fehler, bild, st } = await oeffne({ b: 1280, h: 800, mobil: false }); await passt(page, 'Rechner'); await page.keyboard.press('Space'); await bild(40); assert.equal((await st()).phase, 'fahrt'); await page.keyboard.down('ArrowLeft'); await bild(25); assert.ok((await st()).x < -1.2); await page.keyboard.up('ArrowLeft');
   await page.keyboard.press('KeyP'); assert.ok(await page.isVisible('#pause[open]')); const vor = (await st()).m; await bild(30); assert.equal((await st()).m, vor); await page.click('#swMusik'); assert.equal(await page.getAttribute('#swMusik', 'aria-checked'), 'false'); await page.click('#btnWeiter'); await bild(20); assert.ok((await st()).m > vor);

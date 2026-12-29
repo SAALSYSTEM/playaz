@@ -2,7 +2,7 @@
 """Guten Rutsch!: ChatGPT-Bilder aus design/guten-rutsch/ fürs Spiel aufbereiten.
 
 Aufruf: python3 tools/guten-rutsch-assets.py [Quellordner]   (Pillow, numpy, scipy)
-- schneidet die Bögen in einzelne Bilder (img/*.webp) und trägt sie in bilder.js ein
+- schneidet die Bögen in einzelne Bilder (img/*.webp) und trägt sie mit ihrem Seitenverhältnis in bilder.js ein
 - setzt alle Haltungen einer Figur auf gleiche Größe und denselben Sitzpunkt
 - schneidet Häuser an ihren Seitenwänden ab, damit sie lückenlos nebeneinanderstehen
 - misst die Durchfahrt im Stadttor (im Spiel immer 8,6 m breit)
@@ -85,8 +85,8 @@ def schreib(name, a, q=84):
         y, x = nd.distance_transform_edt(leer, return_distances=False, return_indices=True)
         a = a.copy()
         a[..., :3] = a[y, x, :3]
-    Image.fromarray(a).save(IMG / f'{name}.webp', 'WEBP', quality=q, method=4, exact=True)
-    FERTIG[name] = f'{name}.webp'
+    Image.fromarray(a).save(IMG / f'{name}.webp', 'WEBP', quality=q, alpha_quality=80, method=4, exact=True)
+    FERTIG[name] = round(a.shape[1] / a.shape[0], 4)
 
 
 def fussmitte(a):
@@ -214,15 +214,15 @@ def main():
         schreib('tor', groesse(tor, breite=900))
         schreib('martin', groesse(martin, hoehe=760))
         schreib('helios', groesse(helios, hoehe=760))
-        schreib('rad', groesse(rad, hoehe=760))
+        schreib('rad', groesse(rad, hoehe=600), 80)
     if da('dom'):
-        schreib('dom', groesse(rahmen(lade('dom')), hoehe=1360))
+        schreib('dom', groesse(rahmen(lade('dom')), hoehe=1360), 78)
     if da('schloesser'):
         a = rahmen(lade('schloesser'))
         schreib('schloesser', groesse(a, breite=1024), 80)
     if da('himmel'):
         Image.open(SRC / 'gr-himmel.png').convert('RGB').resize((1536, 1024), Image.LANCZOS).save(IMG / 'himmel.webp', 'WEBP', quality=84, method=6)
-        FERTIG['himmel'] = 'himmel.webp'
+        FERTIG['himmel'] = 1.5
     if da('kachel'):
         Image.open(SRC / 'gr-kachel.png').convert('RGB').resize((720, 720), Image.LANCZOS).save(BILDER / 'guten-rutsch.webp', 'WEBP', quality=84, method=6)
     if da('social'):

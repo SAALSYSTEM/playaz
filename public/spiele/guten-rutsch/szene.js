@@ -1,7 +1,7 @@
 // Guten Rutsch! – 3D-Köln (three.js r128): Straßenschlucht, Schnee, Figuren, Wahrzeichen, Tageszeiten, Kamera.
 // Die Straße wird stückweise aus der Strecke gebaut. Häuser, Figuren und Hindernisse sind Bilder; alles Leuchtende bleibt abends hell.
 import * as E from './engine.js';
-import { bild, FIGUR_HOCH, TOR } from './bilder.js';
+import { bild, FERTIG, FIGUR_HOCH, TOR } from './bilder.js';
 
 const T = window.THREE, TAU = Math.PI * 2;
 const klemm = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, weich = (a, b, v) => { const t = klemm((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -10,10 +10,10 @@ const HF = 9, STUECK = 40, SCHRITT = 1.25, VOR = 270, HINTER = 88;     // Häuse
 
 // ---------------------------------------------------------------- Tageszeiten: jede Runde durch Köln eine andere
 const ZEITEN = [
-  { ton: [1, 1, 1], oben: '#2f6fd0', unten: '#cfe3f8', misch: 0, dunst: '#cfe3f8', glut: 0.12, sterne: 0 },
-  { ton: [1.0, 0.8, 0.76], oben: '#3a56a8', unten: '#ffb98c', misch: 0.86, dunst: '#fbc6a4', glut: 0.75, sterne: 0 },
-  { ton: [0.27, 0.37, 0.73], oben: '#060c2c', unten: '#2f4790', misch: 0.94, dunst: '#2c4386', glut: 1, sterne: 1 },
-  { ton: [0.86, 0.87, 1.0], oben: '#6a86d6', unten: '#f7d3de', misch: 0.72, dunst: '#ecd5e6', glut: 0.45, sterne: 0.12 }
+  { ton: [1, 1, 1], oben: '#2f7fe8', mitte: '#7fc2fb', unten: '#b7e1fd', misch: 0, dunst: '#b7e0fc', glut: 0.12, sterne: 0 },
+  { ton: [1.0, 0.8, 0.76], oben: '#4a5bb8', mitte: '#e58bb0', unten: '#ffbe8f', misch: 0.95, dunst: '#ffc198', glut: 0.75, sterne: 0 },
+  { ton: [0.27, 0.37, 0.73], oben: '#070d30', mitte: '#1b2c6c', unten: '#38539f', misch: 0.97, dunst: '#38539f', glut: 1, sterne: 1 },
+  { ton: [0.86, 0.87, 1.0], oben: '#6a8fe0', mitte: '#b9b4ee', unten: '#fbd3da', misch: 0.88, dunst: '#f6d3de', glut: 0.45, sterne: 0.12 }
 ];
 const U = { uTon: { value: new T.Vector3(1, 1, 1) }, uGlut: { value: 0 }, uDunst: { value: new T.Color() } };
 
@@ -36,18 +36,27 @@ export function Szene(cv) {
   const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.outputEncoding = T.sRGBEncoding;
   const sc = new T.Scene(), kam = new T.PerspectiveCamera(74, 1, 0.3, 3200), ANI = Math.min(8, R.capabilities.getMaxAnisotropy()); sc.fog = new T.Fog(0xffffff, 70, VOR);
   const S = { R, sc, kam, ruhig: false, fertig: false }, V = () => new T.Vector3(), v1 = V(), v2 = V(), v3 = V(), M4 = new T.Matrix4();
-  let strecke = null, dpr = Math.min(window.devicePixelRatio || 1, 2), quer = false, zeit = 0;
+  let strecke = null, dpr = Math.min(window.devicePixelRatio || 1, 2), quer = false, flach = false, zeit = 0;
 
   function textur(b, { wiederholen = false, spiegeln = false } = {}) { const t = new T.Texture(b); t.encoding = T.sRGBEncoding; t.anisotropy = ANI; if (wiederholen) t.wrapS = t.wrapT = T.RepeatWrapping; if (spiegeln) t.wrapS = T.MirroredRepeatWrapping; t.needsUpdate = true; return t; }
   const P = (s, x, y, v = V()) => { const l = strecke.lage(s), c = Math.cos(l.a), q = Math.sin(l.a); return v.set(l.x + c * x, y, l.z + q * x); };
   const masse = {}, tex = {};
-  async function hole(name, opt) { if (!tex[name]) { const b = await bild(name); masse[name] = b.width / b.height; tex[name] = textur(b, opt); } return tex[name]; }
+  async function hole(name, opt) { if (!tex[name]) { const b = await bild(name); masse[name] = b.width / b.height; tex[name] = textur(b, opt); R.initTexture(tex[name]); } return tex[name]; }
+  // Was erst nach etlichen Sekunden Fahrt ins Bild kommt, lädt im Hintergrund nach. Bis dahin hält ein durchsichtiger Punkt den Platz frei.
+  const offen = new Map(); function spaeter(name, opt, danach) { masse[name] = FERTIG[name]; tex[name] = textur(leinwand(1, 1, () => {}), opt); offen.set(name, danach); }
+  S.nachzug = async () => { for (const [name, danach] of [...offen]) { const b = await bild(name); tex[name].image = b; tex[name].needsUpdate = true; R.initTexture(tex[name]); offen.delete(name); if (danach) danach(name); } };
 
   // ---------------------------------------------------------------- Himmel und Sterne
   const himmelMat = new T.ShaderMaterial({
-    side: T.BackSide, fog: false, depthWrite: false, uniforms: { map: { value: null }, oben: { value: new T.Color() }, unten: { value: new T.Color() }, misch: { value: 0 } },
+    side: T.BackSide, fog: false, depthWrite: false, uniforms: { map: { value: null }, oben: { value: new T.Color() }, mitte: { value: new T.Color() }, unten: { value: new T.Color() }, misch: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D map; uniform vec3 oben; uniform vec3 unten; uniform float misch; varying vec2 vUv; void main() { vec3 b = texture2D(map, vUv).rgb; float wolke = smoothstep(0.72, 1.0, min(b.r, b.g)) * smoothstep(0.3, 0.5, vUv.y); vec3 v = mix(unten, oben, smoothstep(0.17, 0.92, vUv.y)); v = mix(v, unten * 1.08 + 0.05, wolke * 0.55); gl_FragColor = vec4(mix(b, v, misch), 1.0); }'
+    // Tagsüber das Bild selbst, sonst ein Farbverlauf, der Wolken und die Stadt im Dunst aus dem Bild übernimmt
+    fragmentShader: `uniform sampler2D map; uniform vec3 oben, mitte, unten; uniform float misch; varying vec2 vUv;
+      void main() {
+        vec3 b = texture2D(map, vUv).rgb; float h = vUv.y; vec3 v = mix(mix(unten, mitte, smoothstep(0.2, 0.46, h)), oben, smoothstep(0.42, 0.8, h));
+        v = mix(v, mix(unten * 0.9, min(unten * 1.1 + 0.1, 1.0), smoothstep(0.7, 1.0, b.r)), 0.78 * smoothstep(0.62, 0.95, min(b.r, b.g)) * smoothstep(0.38, 0.5, h));
+        v *= mix(clamp(b.r / 0.7, 0.75, 1.25), 1.0, smoothstep(0.17, 0.26, h)); gl_FragColor = vec4(mix(b, v, misch), 1.0);
+      }`
   });
   const himmel = new T.Mesh((() => { const g = new T.SphereGeometry(2600, 40, 40), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const hoch = Math.asin(klemm(p.getY(i) / 2600, -1, 1)) * 180 / Math.PI; u.setXY(i, u.getX(i) * 4, klemm((hoch + 14) / 66, 0.002, 0.998)); } return g; })(), himmelMat); himmel.renderOrder = -10; himmel.frustumCulled = false; sc.add(himmel);
   const sterne = new T.Points((() => { const g = new T.BufferGeometry(), a = [], r = E.zufall(77); for (let i = 0; i < 420; i++) { const w = r() * TAU, h = 0.06 + r() * 1.25; a.push(Math.cos(w) * Math.cos(h) * 2400, Math.sin(h) * 2400, Math.sin(w) * Math.cos(h) * 2400); } g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return g; })(), new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); sterne.renderOrder = -9; sterne.frustumCulled = false; sc.add(sterne);
@@ -220,13 +229,13 @@ export function Szene(cv) {
   };
   const spurTex = {};
   const spurTextur = (art) => spurTex[art] || (spurTex[art] = textur(leinwand(84, 128, (g) => { g.save(); g.translate(10, 0); const f = SPURBILD[art]; if (typeof f === 'string') { g.fillStyle = f; g.fillRect(0, 0, 64, 128); } else f(g); g.restore(); for (const x of [0, 74]) { g.fillStyle = '#f2f7ff'; g.fillRect(x, 0, 10, 128); g.fillStyle = 'rgba(130,165,225,.55)'; g.fillRect(x ? 81 : 0, 0, 3, 128); } }), { wiederholen: true }));
-  function spur(art) {
+  function spur(art, hoch) {                                    // hoch: jede Spur auf eigener Höhe, sonst flimmern sie, wo sie sich kreuzen
     const pos = new Float32Array(SPUR * 6), uv = new Float32Array(SPUR * 4), idx = []; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('uv', new T.BufferAttribute(uv, 2).setUsage(T.DynamicDrawUsage));
     const mat = stoff({ map: spurTextur(art), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: T.DoubleSide }, { hell: 0.35 }), m = new T.Mesh(g, mat); m.frustumCulled = false; sc.add(m); let pkt = [];
     return {
       mesh: m, art: (a) => { mat.map = spurTextur(a); }, leer: () => { pkt = []; m.visible = false; }, weg: () => { sc.remove(m); g.dispose(); mat.dispose(); },
       dazu(s, x, y, luft, halb) { const l = pkt[pkt.length - 1]; if (l && Math.abs(s - l.s) < 0.55) { if (!luft) { P(s, x - halb, y, l.a); P(s, x + halb, y, l.b); } return; } pkt.push({ s, luft, a: P(s, x - halb, y), b: P(s, x + halb, y) }); if (pkt.length > SPUR) pkt.shift(); },
-      zeichnen() { idx.length = 0; pkt.forEach((p, i) => { pos.set([p.a.x, p.a.y + 0.05, p.a.z, p.b.x, p.b.y + 0.05, p.b.z], i * 6); uv.set([0, p.s / 1.7, 1, p.s / 1.7], i * 4); if (i && !p.luft && !pkt[i - 1].luft) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }); m.visible = idx.length > 0; if (!m.visible) return; g.setIndex(idx); g.attributes.position.needsUpdate = true; g.attributes.uv.needsUpdate = true; }
+      zeichnen() { idx.length = 0; pkt.forEach((p, i) => { pos.set([p.a.x, p.a.y + hoch, p.a.z, p.b.x, p.b.y + hoch, p.b.z], i * 6); uv.set([0, p.s / 1.7, 1, p.s / 1.7], i * 4); if (i && !p.luft && !pkt[i - 1].luft) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }); m.visible = idx.length > 0; if (!m.visible) return; g.setIndex(idx); g.attributes.position.needsUpdate = true; g.attributes.uv.needsUpdate = true; }
     };
   }
 
@@ -254,7 +263,7 @@ export function Szene(cv) {
       }, weg() { G.visible = false; }, deck(a) { schlitten.material.opacity = pinguin.material.opacity = a; }
     };
   }
-  const held = figur(), jecke = [0, 1, 2, 3].map(figur), jeckSpur = [], heldSpur = spur('ringel');
+  const held = figur(), jecke = [0, 1, 2, 3].map(figur), jeckSpur = [], heldSpur = spur('ringel', 0.085);
   const schwimmring = new T.Mesh((() => { const g = new T.TorusGeometry(1.0, 0.21, 10, 40), c = [], n = g.attributes.normal, p = g.attributes.position; for (let i = 0; i < p.count; i++) { const w = Math.floor((Math.atan2(p.getY(i), p.getX(i)) / TAU + 0.5) * 12) % 2, f = lin(w ? '#ffffff' : '#ff6bb3').multiplyScalar(0.72 + 0.3 * n.getZ(i)); c.push(f.r, f.g, f.b); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g; })(), stoff({ vertexColors: true })); schwimmring.visible = false; schwimmring.renderOrder = 5; sc.add(schwimmring);
   const landung = new T.Mesh(new T.RingGeometry(0.72, 1, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffd21c, transparent: true, opacity: 0.75, depthWrite: false, depthTest: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); landung.visible = false; landung.renderOrder = 2; sc.add(landung);
 
@@ -266,13 +275,21 @@ export function Szene(cv) {
   const DING = { mann: [2.2, 40], baum: [2.9, 30], tonnen: [2.65, 40], roller: [2.05, 30], bake: [3.0, 40], saeule: [1.45, 30], 'auto-rot': [2.05, 20], 'auto-tuerkis': [2.1, 20], 'auto-taxi': [2.05, 20] }, AUTOS = ['auto-rot', 'auto-tuerkis', 'auto-taxi'];     // Breite in Metern
   const RAND = { laterne: 5.6, blitzer: 3.4, bude: 3.7, tanne: 6.4, gondel: 3.6, heinzel: 2.1 };                                                                                                                                                                    // Höhe in Metern
   const SACHEN = ['kam0', 'kam1', 'kam2', 'gold', 'strauss', 'schirm', 'seife', 'ring', 'schwein'], KAM = ['kam0', 'kam1', 'kam2', 'gold', 'strauss'], X = {}; let schatten, schein;
-  S.laden = async (fortschritt = () => {}) => {
-    const namen = ['himmel', ...EHREN, ...ALT, ...Object.keys(DING), ...Object.keys(RAND), ...SACHEN, 'dom', 'tor', 'martin', 'helios', 'rad', 'bahn-seite', 'bahn-heck', 'schloesser', 'pflug', 'pitter_sitz', 'pitter_kurve', 'pitter_flug', 'pitter_bauch', 'pitter_purzel', 'pitter_blick', 'vorn_weg', 'vorn_blitz', 'holz', ...E.JECKE.flatMap((j) => [`jeck_${j}-sitz`, `jeck_${j}-flug`])]; let da = 0;
-    await Promise.all(namen.map((n) => hole(n, n === 'himmel' ? { spiegeln: true } : n === 'schloesser' ? { wiederholen: true } : {}).then(() => fortschritt(++da / namen.length))));
+  const JECKSCHLITTEN = { clown: 'blech', gardist: 'reifen', biene: 'reibekuchen', cowboy: 'holz' };
+  // in der Reihenfolge, in der sie auf der Strecke auftauchen
+  const SPAETER = ['vorn_blitz', 'vorn_weg', 'vorn_jubel', ...E.JECKE.map((j) => `jeck_${j}-flug`), ...ALT, 'tor', 'bahn-seite', 'bahn-heck', 'martin', 'schloesser', 'gondel', 'rad'];
+  function hausfarbe(n) {                                       // mittlerer Farbton der Fassade für den Hauskörper dahinter
+    const q = tex[n].image, c = leinwand(8, 8, (g) => g.drawImage(q, q.width * 0.1, q.height * 0.45, q.width * 0.8, q.height * 0.3, 0, 0, 8, 8)).getContext('2d').getImageData(0, 0, 8, 8).data; let r = 0, gr = 0, b = 0;
+    for (let i = 0; i < 256; i += 4) { r += c[i]; gr += c[i + 1]; b += c[i + 2]; } hausTon[n] = new T.Color(r / 16320, gr / 16320, b / 16320).convertSRGBToLinear(); letzteReihe = -999;
+  }
+  S.laden = async (fortschritt = () => {}, sofort = []) => {
+    const opt = { himmel: { spiegeln: true }, schloesser: { wiederholen: true } }, spaet = SPAETER.filter((n) => FERTIG[n] && !sofort.includes(n)); for (const n of spaet) spaeter(n, opt[n], HAUS[n] && hausfarbe);
+    const namen = [...new Set(['himmel', ...EHREN, 'dom', ...Object.keys(DING), ...Object.keys(RAND), ...SACHEN, 'helios', 'pflug', 'pitter_sitz', 'pitter_kurve', 'pitter_flug', 'pitter_bauch', 'pitter_purzel', 'pitter_blick', ...Object.values(JECKSCHLITTEN), ...E.JECKE.map((j) => `jeck_${j}-sitz`), ...SPAETER, ...sofort])].filter((n) => !spaet.includes(n)); let da = 0;
+    await Promise.all(namen.map((n) => hole(n, opt[n]).then(() => fortschritt(++da / namen.length))));
     himmelMat.uniforms.map.value = tex.himmel;
     for (const n of Object.keys(HAUS)) {
       const g = new T.PlaneGeometry(1, 1); g.translate(0.5, 0.5, 0); const m = new T.InstancedMesh(g, stoff({ map: tex[n], alphaTest: 0.5, side: T.DoubleSide }, { glut: 1 }), 40); m.material.alphaToCoverage = true; m.frustumCulled = false; for (let i = 0; i < 40; i++) m.setColorAt(i, WEISS); m.count = 0; sc.add(m); hausSchwarm[n] = m;
-      const c = leinwand(8, 8, (q) => q.drawImage(tex[n].image, tex[n].image.width * 0.1, tex[n].image.height * 0.45, tex[n].image.width * 0.8, tex[n].image.height * 0.3, 0, 0, 8, 8)).getContext('2d').getImageData(0, 0, 8, 8).data; let r = 0, gr = 0, b = 0; for (let i = 0; i < 256; i += 4) { r += c[i]; gr += c[i + 1]; b += c[i + 2]; } hausTon[n] = new T.Color(r / 16320, gr / 16320, b / 16320).convertSRGBToLinear();
+      if (offen.has(n)) hausTon[n] = lin('#c9a58a'); else hausfarbe(n);
     }
     { const B = bauer(), e = (x, y, z) => new T.Vector3(x, y, z), D = new T.Color(0.62, 0.64, 0.74), H = new T.Color(0.8, 0.82, 0.9), O = new T.Color(1.9, 1.95, 2.05); B.viereck(e(0, 0, 0.04), e(0, 0, 1), e(0, 1, 1), e(0, 1, 0.04), D); B.viereck(e(1, 0, 0.04), e(1, 0, 1), e(1, 1, 1), e(1, 1, 0.04), H); B.viereck(e(0, 1, 0.04), e(1, 1, 0.04), e(1, 1, 1), e(0, 1, 1), O); const t = B.mesh(farbMat); koerper = new T.InstancedMesh(t.geometry, farbMat, 160); koerper.frustumCulled = false; for (let i = 0; i < 160; i++) koerper.setColorAt(i, WEISS); koerper.count = 0; sc.add(koerper);
       const W = bauer(); W.viereck(e(0, 0, 0), e(0, 0, 1), e(0, 1, 1), e(0, 1, 0), H); waende = new T.InstancedMesh(W.mesh(wandMat).geometry, wandMat, 24); waende.frustumCulled = false; for (let i = 0; i < 24; i++) waende.setColorAt(i, WEISS); waende.count = 0; sc.add(waende); }
@@ -313,16 +330,16 @@ export function Szene(cv) {
     kam.up.set(0, 1, 0); kam.lookAt(v3); if (!S.ruhig) kam.rotateZ(klemm(-st.vx * 0.0065, -0.09, 0.09)); k.neu = false; if (Math.abs(kam.fov - k.fov) > 0.02) { kam.fov = k.fov; kam.updateProjectionMatrix(); }
   }
   function kameraVonVorn(st, t) {                               // Schlussbild: Blick zurück, der Räumdienst steht hinter Pitter
-    const y = strecke.h(st.s); const q = st.s + (quer ? 7 : 9.4) - Math.min(t, 2) * 0.5; P(q, 1.1, Math.max(strecke.h(q) + 1.3, y + 0.4 + t * 0.1), kam.position); P(st.s - 3, quer ? -2.6 * weich(0.9, 1.5, t) : -0.1, y + 1.9 - (quer ? 0 : 3.7 * weich(0.8, 1.5, t)), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.fov = quer ? 46 : 66; kam.updateProjectionMatrix(); kamera.neu = true;
+    const y = strecke.h(st.s); const q = st.s + (quer ? 7 : 9.4) - Math.min(t, 2) * 0.5; P(q, 1.1, Math.max(strecke.h(q) + 1.3, y + 0.4 + t * 0.1), kam.position); P(st.s - 3, quer ? (flach ? 4.9 : 2.6) * weich(0.8, 1.5, t) * -1 : -0.1, y + 1.9 - (quer ? 0 : 3.7 * weich(0.8, 1.5, t)), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.fov = quer ? 46 : 66; kam.updateProjectionMatrix(); kamera.neu = true;
   }
 
   // ---------------------------------------------------------------- Tageszeit mischen
   const za = [new T.Color(), new T.Color()];
-  function tageszeit(s) { const o = E.ort(s), a = ZEITEN[o.runde % 4], b = ZEITEN[(o.runde + 1) % 4], t = o.id === 'rheinpark' ? weich(o.ab + 120, o.bis - 20, s) : 0; U.uTon.value.set(...a.ton.map((v, i) => mix(v, b.ton[i], t))); U.uGlut.value = mix(a.glut, b.glut, t); za[0].set(a.dunst); za[1].set(b.dunst); za[0].lerp(za[1], t); R.setClearColor(za[0]); sc.fog.color.copy(za[0]).convertSRGBToLinear(); U.uDunst.value.copy(sc.fog.color); himmelMat.uniforms.oben.value.set(a.oben).lerp(za[1].set(b.oben), t); himmelMat.uniforms.unten.value.set(a.unten).lerp(za[1].set(b.unten), t); himmelMat.uniforms.misch.value = mix(a.misch, b.misch, t); sterne.material.opacity = mix(a.sterne, b.sterne, t); sterne.visible = sterne.material.opacity > 0.02; }
+  function tageszeit(s) { const o = E.ort(s), a = ZEITEN[o.runde % 4], b = ZEITEN[(o.runde + 1) % 4], t = o.id === 'rheinpark' ? weich(o.ab + 120, o.bis - 20, s) : 0; U.uTon.value.set(...a.ton.map((v, i) => mix(v, b.ton[i], t))); U.uGlut.value = mix(a.glut, b.glut, t); za[0].set(a.dunst); za[1].set(b.dunst); za[0].lerp(za[1], t); R.setClearColor(za[0]); sc.fog.color.copy(za[0]); U.uDunst.value.copy(za[0]).convertSRGBToLinear(); himmelMat.uniforms.oben.value.set(a.oben).lerp(za[1].set(b.oben), t); himmelMat.uniforms.mitte.value.set(a.mitte).lerp(za[1].set(b.mitte), t); himmelMat.uniforms.unten.value.set(a.unten).lerp(za[1].set(b.unten), t); himmelMat.uniforms.misch.value = mix(a.misch, b.misch, t); sterne.material.opacity = mix(a.sterne, b.sterne, t); sterne.visible = sterne.material.opacity > 0.02; }
 
   // ---------------------------------------------------------------- Ein Bild
   const pHeld = V(), pB = { y: 0, m: 0, auf: 0 };
-  S.hoehe = (s, x) => hoehe(s, x); S.punkt = P; S.streu = streu; S.held = pHeld;
+  S.hoehe = (s, x) => hoehe(s, x); S.punkt = P; S.streu = streu; S.held = pHeld; S.jecke = jecke;
   S.wegfliegen = (d) => { const p = P(d.s, d.x, strecke.h(d.s)), l = strecke.lage(d.s), v = 12 + Math.random() * 6; fliegend.push({ d, p, v: new T.Vector3(Math.sin(l.a) * v + (Math.random() - 0.5) * 8, 7 + Math.random() * 3, -Math.cos(l.a) * v), dreh: 0, w: (Math.random() - 0.5) * 14, t: 0 }); };
   S.schweben = (k, st) => { if (typeof k.art === 'number') fliegend.push({ k, p: P(k.s, k.x, k.y), t: 0 }); };
   const bildVon = (d) => d.typ === 'auto' ? AUTOS[d.nr % 3] : d.typ;
@@ -388,7 +405,7 @@ export function Szene(cv) {
       landung.visible = st.luft && ui.ziel && st.vy < 6 && hoch > 1; if (landung.visible) { P(ui.ziel.s, st.x, strecke.h(ui.ziel.s) + 0.12, landung.position); landung.rotation.set(0, 0, 0); landung.rotation.order = 'YXZ'; landung.rotation.y = -strecke.lage(ui.ziel.s).a; landung.rotation.x = Math.atan(strecke.m(ui.ziel.s)); landung.material.color.set(ui.ziel.m < -0.2 ? 0xffd21c : 0xff6a2a); const q = 1.15 + Math.sin(zeit * 11) * 0.12; landung.scale.set(q, 1, q); }
       schal.visible = st.phase === 'start' || ui.schalT > 0; if (schal.visible) schalZeichnen(st, ui);
     }
-    jecke.forEach((f, i) => { const j = st.jecke[i]; if (!j || j.s < s - 9 || j.s > s + 200 || vonvorn && j.s < s) { f.weg(); if (!j && jeckSpur[i]) { jeckSpur[i].weg(); jeckSpur[i] = null; } return; } P(j.s, j.x, j.y, v1); const y = strecke.h(j.s); f.setzen(v1, ['blech', 'reifen', 'reibekuchen', 'holz'][E.JECKE.indexOf(j.art)], `jeck_${j.art}-${j.luft && j.y - y > 0.5 || j.purzel ? 'flug' : 'sitz'}`, { roll: klemm(-j.vx * 0.05, -0.4, 0.4) + j.purzel * 6 }); P(j.s, j.x, y + 0.06, v2); schatten.flach(v2, 2.1, 1.9, strecke.m(j.s), strecke.lage(j.s).a); if (!jeckSpur[i] || jeckSpur[i].wer !== j) { if (jeckSpur[i]) jeckSpur[i].weg(); jeckSpur[i] = spur(j.art); jeckSpur[i].wer = j; } jeckSpur[i].dazu(j.s, j.x, y, j.luft, 0.46); jeckSpur[i].zeichnen(); });
+    jecke.forEach((f, i) => { const j = st.jecke[i]; if (!j || j.s < s - 9 || j.s > s + 200 || vonvorn && j.s < s) { f.weg(); if (!j && jeckSpur[i]) { jeckSpur[i].weg(); jeckSpur[i] = null; } return; } P(j.s, j.x, j.y, v1); const y = strecke.h(j.s); f.setzen(v1, JECKSCHLITTEN[j.art], `jeck_${j.art}-${(j.luft && j.y - y > 0.5 || j.purzel) && !offen.has(`jeck_${j.art}-flug`) ? 'flug' : 'sitz'}`, { roll: klemm(-j.vx * 0.05, -0.4, 0.4) + j.purzel * 6 }); P(j.s, j.x, y + 0.06, v2); schatten.flach(v2, 2.1, 1.9, strecke.m(j.s), strecke.lage(j.s).a); if (!jeckSpur[i] || jeckSpur[i].wer !== j) { if (jeckSpur[i]) jeckSpur[i].weg(); jeckSpur[i] = spur(j.art, 0.03 + i * 0.013); jeckSpur[i].wer = j; } jeckSpur[i].dazu(j.s, j.x, y, j.luft, 0.46); jeckSpur[i].zeichnen(); });
     for (const n in X) X[n].aus(); schatten.aus(); schein.aus(); eisTex.offset.y = -zeit * 1.3 % 1;
     // Teilchen
     for (let i = 0; i < TN; i++) { if (tL[i] <= 0) continue; if ((tL[i] -= dt) <= 0) { tPos[i * 3 + 1] = -9999; continue; } tV[i * 3 + 1] -= tG[i] * dt; for (let k = 0; k < 3; k++) tPos[i * 3 + k] += tV[i * 3 + k] * dt; } tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true;
@@ -401,16 +418,16 @@ export function Szene(cv) {
   }
   const model = new T.Mesh(flaecheGeo, stoff({ transparent: true, depthWrite: false, side: T.DoubleSide }, { hell: 0.3 })); model.visible = false; model.renderOrder = 4; sc.add(model); const model2 = new T.Mesh(flaecheGeo, stoff({ transparent: true, depthWrite: false, side: T.DoubleSide }, { hell: 0.3 })); model2.visible = false; model2.renderOrder = 5; sc.add(model2);
   S.foto = (st, ui, b, h) => {
-    const vorn = ui.figur === 'pitter', name = ui.schlitten === 'holz' ? 'vorn_blitz' : 'vorn_jubel', alt = { p: kam.position.clone(), q: kam.quaternion.clone(), f: kam.fov, a: kam.aspect }, y = st.y, zeigen = [held.G, landung, schwimmring, schal, flocken, heldSpur.mesh], war = zeigen.map((o) => o.visible);
-    if (vorn && !tex[name]) return null; const d = vorn ? 4.3 : -4.6, q = st.s + d, qx = st.x * 0.75 + (vorn ? 0.7 : 0.4); P(q, qx, Math.max(hoehe(q, qx) + 0.75, vorn ? y + 0.3 : y + 1.3), kam.position); P(st.s, st.x, y + (vorn ? 1.75 : 1.2), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.rotateZ(-0.05); kam.fov = 66; kam.aspect = b / h; kam.updateProjectionMatrix(); kam.updateMatrixWorld(true);
+    const vorn = ui.figur === 'pitter', name = ui.schlitten === 'holz' ? 'vorn_blitz' : 'vorn_jubel', alt = { p: kam.position.clone(), q: kam.quaternion.clone(), f: kam.fov, a: kam.aspect }, y = st.y, zeigen = [held.G, landung, schwimmring, schal, flocken, teilchen, heldSpur.mesh], war = zeigen.map((o) => o.visible);
+    if (vorn && (!tex[name] || offen.has(name))) return null; const d = vorn ? 4.3 : -4.6, q = st.s + d, qx = st.x * 0.75 + (vorn ? 0.7 : 0.4); P(q, qx, Math.max(hoehe(q, qx) + 0.75, vorn ? y + 0.3 : y + 1.3), kam.position); P(st.s, st.x, y + (vorn ? 1.75 : 1.2), v3); kam.up.set(0, 1, 0); kam.lookAt(v3); kam.rotateZ(-0.05); kam.fov = 66; kam.aspect = b / h; kam.updateProjectionMatrix(); kam.updateMatrixWorld(true); himmel.position.copy(kam.position);
     zeigen.forEach((o) => { o.visible = false; }); held.G.visible = !vorn; if (!vorn) { held.deck(1); held.G.quaternion.copy(kam.quaternion); }
-    if (vorn) { const g = name === 'vorn_blitz' ? 2.7 : 2.3, hebe = name === 'vorn_blitz' ? 0 : 0.35; model.material.map = tex[name]; model.material.needsUpdate = true; model.scale.set(g * masse[name], g, 1); P(st.s, st.x, y + g / 2 - 0.12 + hebe, model.position); model.quaternion.copy(kam.quaternion); model.rotateZ(0.09); model.visible = true; if (hebe && tex[ui.schlitten]) { const [w] = SITZ[ui.schlitten], hs = w / masse[ui.schlitten]; model2.material.map = tex[ui.schlitten]; model2.material.needsUpdate = true; model2.scale.set(w, hs, 1); P(st.s + 0.3, st.x, y + hs * 0.45, model2.position); model2.quaternion.copy(model.quaternion); model2.visible = true; } }
+    if (vorn) { const g = name === 'vorn_blitz' ? 2.7 : 2.3, hebe = name === 'vorn_blitz' ? 0 : 0.35; model.material.map = tex[name]; model.material.needsUpdate = true; model.scale.set(g * masse[name], g, 1); P(st.s, st.x, y + g / 2 + 0.06 + hebe, model.position); model.quaternion.copy(kam.quaternion); model.rotateZ(0.09); model.visible = true; if (hebe && tex[ui.schlitten]) { const [w] = SITZ[ui.schlitten], hs = w / masse[ui.schlitten]; model2.material.map = tex[ui.schlitten]; model2.material.needsUpdate = true; model2.scale.set(w, hs, 1); P(st.s + 0.3, st.x, y + hs * 0.45, model2.position); model2.quaternion.copy(model.quaternion); model2.visible = true; } }
     const ziel = new T.WebGLRenderTarget(b, h, { encoding: T.sRGBEncoding }), roh = new Uint8Array(b * h * 4), c = leinwand(b, h, () => {}), g = c.getContext('2d'); let bild = null;
     try { R.setRenderTarget(ziel); R.clear(); R.render(sc, kam); R.readRenderTargetPixels(ziel, 0, 0, b, h, roh); const im = g.createImageData(b, h); for (let z = 0; z < h; z++) im.data.set(roh.subarray((h - 1 - z) * b * 4, (h - z) * b * 4), z * b * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; g.putImageData(im, 0, 0); bild = c; } catch { bild = null; }
     R.setRenderTarget(null); ziel.dispose(); model.visible = model2.visible = false; zeigen.forEach((o, i) => { o.visible = war[i]; }); kam.position.copy(alt.p); kam.quaternion.copy(alt.q); kam.fov = alt.f; kam.aspect = alt.a; kam.updateProjectionMatrix(); return bild;
   };
   S.spurArt = (a) => heldSpur.art(a);
-  S.groesse = () => { const w = window.innerWidth, h = window.innerHeight; quer = w > h * 0.95; R.setPixelRatio(dpr); R.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); kamera.neu = true; };
+  S.groesse = () => { const w = window.innerWidth, h = window.innerHeight; quer = w > h * 0.95; flach = w > h * 1.9; R.setPixelRatio(dpr); R.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); kamera.neu = true; };
   S.gemuetlich = () => { if (dpr <= 1) return false; dpr = Math.max(1, dpr - 0.35); R.setPixelRatio(dpr); R.setSize(window.innerWidth, window.innerHeight, false); return true; };   // langsames Gerät: weniger Bildpunkte
   S.aufrufe = () => R.info.render.calls; S.kameraNeu = () => { kamera.neu = true; };
   S.groesse(); return S;

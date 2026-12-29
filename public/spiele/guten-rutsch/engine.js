@@ -396,7 +396,7 @@ export const LEER = { v: 1, rekord: 0, tag: null, kam: 0, spiele: 0, gesamt: 0, 
 export const BUEDCHEN = {
   schlitten: [['holz', 'Omas Holzschlitten', 0], ['blech', 'Backblech', 120], ['reifen', 'Gummireifen', 250], ['reibekuchen', 'Reibekuchen', 450], ['wanne', 'Badewanne', 700], ['sofa', 'Omas Sofa', 1100]],
   figur: [['pitter', 'Pitter', 0], ['clown', 'Clown', 300], ['biene', 'Biene', 500], ['cowboy', 'Cowboy', 800], ['gardist', 'Gardist', 1200]],
-  spur: [['ringel', 'Ringel', 0], ['blau', 'Eisblau', 80], ['konfetti', 'Konfetti', 220], ['regenbogen', 'Regenbogen', 400], ['gold', 'Gold', 900]],
+  spur: [['ringel', 'Ringel', 0], ['blau', 'Eisblau', 80], ['konfetti', 'Konfetti', 220], ['regenbogen', 'Bunt', 400], ['gold', 'Gold', 900]],
   ausr: [60, 150, 320, 600]
 };
 export function ladeStand(text) {
