@@ -5,6 +5,7 @@ const ALLEIN = '1 Spieler', BRETT = '1 gegen den Computer oder 2 an einem Gerät
 const s = (text, spieler = ALLEIN, ab = null) => ({ text, spieler, ab });
 
 export const SPIELE = {
+  'guten-rutsch': s('Köln ist so tief verschneit, dass die Straßen zu Rutschbahnen werden. Du lenkst Pinguin Pitter mit dem Finger durch Ehrenfeld, die Altstadt, am Dom vorbei und über den Rhein, sammelst Kamelle, springst über Kuppen und weichst Schneemännern aus, denn der Räumdienst ist dir auf den Fersen. Jeden Tag rutschen alle dieselbe Strecke, und per Link forderst du Freunde heraus.', ALLEIN, 6),
   'hitzkoepfe': s('Du würfelst, bringst deine Figuren aufs Feld und führst sie als Erster in dein Haus. Triffst du dabei eine fremde Figur, fliegt sie in hohem Bogen zurück an ihren Anfang. Am Tisch sitzen 4, 6, 8 oder 10: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer.', '1 bis 10 Spieler, live auf mehreren Geräten oder gegen Computer', 6),
   'schneeballschlacht': s('Du stehst hinter deiner Schneemauer, formst Schneebälle, duckst dich und wirfst gerade, im Bogen oder hoch über die Mauer. Im Turnier warten sechs Tiere in 18 Duellen, dazu gibt es eine Endlos-Runde. Oder du schickst einen Link und spielst live gegen einen Freund, Handy gegen Handy, ohne Chat und ohne Namen.', '1 Spieler oder 2 live auf zwei Geräten', 6),
   'ausgestochen': s('Du rollst den Teig aus, drehst und schiebst Plätzchenformen dicht an dicht und stichst sie aus. Dann kommen die Plätzchen goldgelb aus dem Ofen und werden mit Guss und Streuseln verziert. 24 Bestellungen mit 18 Formen, dazu jeden Tag ein Tagesteig, der für alle gleich ist.', ALLEIN, 6),
@@ -103,13 +104,13 @@ export const THEMEN = [
   {
     pfad: 'kinderspiele', kurz: 'Kinderspiele', kinder: true,
     titel: 'Kostenlose Kinderspiele ohne Werbung und Anmeldung | PlaySaal',
-    beschreibung: '22 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
+    beschreibung: '23 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
     h1: 'Kinderspiele ohne Werbung',
     intro: 'Diese Spiele öffnest du im Browser und gibst das Handy weiter. Es gibt keine Werbung, keine Käufe und keine Anmeldung. Die Spiele ab 4 sind bewusst einfach gehalten und lassen sich meist mit einem Finger bedienen.',
     gruppen: [
       { titel: 'Ab 4 Jahren', text: 'Große Flächen, einfache Gesten und kein Zeitdruck.', spiele: K4 },
       { titel: 'Ab 5 Jahren', text: 'Etwas mehr Tempo oder erste Zahlen.', spiele: ['sternenfahrt', 'hexis-zaubersuppe', 'tier-ski'] },
-      { titel: 'Ab 6 Jahren', text: 'Zielen, drehen, würfeln und im richtigen Moment tippen.', spiele: ['hitzkoepfe', 'schneeballschlacht', 'schornstein-post', 'ausgestochen'] },
+      { titel: 'Ab 6 Jahren', text: 'Lenken, zielen, würfeln und im richtigen Moment tippen.', spiele: ['guten-rutsch', 'hitzkoepfe', 'schneeballschlacht', 'schornstein-post', 'ausgestochen'] },
       { titel: 'Für etwas geübtere Kinder', text: 'Hier braucht es mehr Geschick oder Planung. Spiel die erste Runde am besten zusammen.', spiele: ['kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] }
     ],
     fragen: [
@@ -146,7 +147,7 @@ export const THEMEN = [
       { titel: 'Für die ganze Gruppe', text: 'Jeder spielt, wann er Zeit hat. Danach vergleicht ihr.', spiele: ['blindgekritzelt', 'kopfgleich'] },
       { titel: 'Alle gleichzeitig an einem Tisch', text: 'Tischlink in den Chat, und bis zu zehn Leute würfeln live mit.', spiele: ['hitzkoepfe'] },
       { titel: 'Eins gegen eins', text: 'Raumlink in den Chat, und wer zuerst tippt, spielt gegen dich.', spiele: ['blitzduell', 'schneeballschlacht'] },
-      { titel: 'Schlag meinen Rekord', text: 'Hier teilst du dein Ergebnis per Link und forderst die anderen heraus.', spiele: ['plumpsglas', 'putt-profi', 'neonschwarm', 'turmschicht', 'neunmalklug'] }
+      { titel: 'Schlag meinen Rekord', text: 'Hier teilst du dein Ergebnis per Link und forderst die anderen heraus.', spiele: ['guten-rutsch', 'plumpsglas', 'putt-profi', 'neonschwarm', 'turmschicht', 'neunmalklug'] }
     ],
     fragen: [
       ['Wie funktioniert das in WhatsApp?', 'Du tippst im Spiel auf Teilen und wählst deinen Chat. Die anderen öffnen den Link, das Spiel startet im Browser.'],
@@ -234,7 +235,7 @@ export const THEMEN = [
     h1: 'Alle Spiele in der Übersicht',
     intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App und ohne Anmeldung auf Handy, Tablet und Computer.',
     gruppen: [
-      { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'schneeballschlacht', 'schornstein-post', 'ausgestochen', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
+      { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'guten-rutsch', 'schneeballschlacht', 'schornstein-post', 'ausgestochen', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
       { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['hitzkoepfe', 'blitzduell', 'blindgekritzelt', 'kopfgleich'] },
       { titel: 'Rätsel und Denkspiele', text: 'Logik, Planung und Kopfrechnen.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos', 'schattenschritt', 'stellwerk', 'kristallrausch', 'zahlensturm'] },
       { titel: 'Brettspiele', text: 'Gegen den Computer oder zu zweit an einem Gerät.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma'] },
