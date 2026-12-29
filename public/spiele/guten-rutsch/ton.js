@@ -13,7 +13,8 @@ export function wach() {                                          // nach einer 
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      const k = ac.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.connect(ac.destination); aus = ac.createGain(); aus.gain.value = klangAn ? 1.5 : 0; aus.connect(k);
+      const k = ac.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; const halb = ac.createGain(), sanft = ac.createWaveShaper(); halb.gain.value = 0.5; sanft.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i - 512) / 256 * 1.05) / 1.05); k.connect(halb); halb.connect(sanft); sanft.connect(ac.destination);   // sanfte Begrenzung, damit nichts knackt
+      aus = ac.createGain(); aus.gain.value = klangAn ? 1.5 : 0; aus.connect(k);
       const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; rauschen = b; dauerBauen();
       for (const [name, datei] of Object.entries(DATEIEN)) fetch(new URL(datei, import.meta.url)).then((r) => r.arrayBuffer()).then((x) => ac.decodeAudioData(x)).then((x) => { puffer[name] = x; }).catch(() => { /* dann eben ohne */ });
     }
@@ -61,7 +62,7 @@ export const K = {
   extra: wenn((t, art) => { if (art === 'schwein') { for (const d of [0, 0.17]) { sinus(420, 190, t + d, 0.13, 0.2, 'sawtooth'); hauch(t + d, 0.1, 0.25, 700, 400); } } [0, 4, 7, 12, 16].forEach((h, i) => klang(note(h), t + 0.05 + i * 0.05, 0.12, 0.5)); if (art === 'seife') hauch(t, 1, 0.5, 500, 3800); }),
   aus: wenn((t) => { sinus(500, 330, t, 0.16, 0.08, 'triangle'); }), eis: wenn((t) => { hauch(t, 0.45, 0.4, 2200, 5200, 'highpass'); sinus(880, 1500, t, 0.3, 0.06); }), dach: wenn((t) => { sinus(120, 80, t, 0.2, 0.3); for (let i = 0; i < 3; i++) sinus(900, 860, t + i * 0.09, 0.05, 0.06, 'square'); }),
   trick: wenn((t, n) => { [0, 4, 7, 12, 16, 19, 24].slice(0, 3 + n).forEach((h, i) => klang(note(h), t + i * 0.055, 0.13, 0.5)); datei('quiek', 0.4, 1.35, t); }),
-  blitz: wenn((t) => { sinus(5200, 9800, t, 0.13, 0.05); for (const d of [0, 0.085]) hauch(t + d, 0.045, 1.1, 4200, 1800, 'highpass'); }),
+  blitz: wenn((t) => { sinus(5200, 9800, t, 0.13, 0.05); for (const d of [0, 0.085]) hauch(t + d, 0.045, 0.62, 4200, 1800, 'highpass'); }),
   dom: wenn((t) => { for (const d of [0, 2.4]) for (const [m, v, l] of [[0.5, 0.5, 5], [1, 0.42, 4], [1.19, 0.26, 3], [1.5, 0.18, 2.4], [2, 0.24, 2.2], [2.67, 0.1, 1.4], [4, 0.06, 0.9]]) sinus(131 * m, 131 * m, t + d, l, v * 0.5); }),   // der „Dicke Pitter“
   ort: wenn((t) => { [0, 4, 7, 12].forEach((h, i) => klang(note(h), t + i * 0.09, 0.09, 0.5)); }), hupe: wenn(hupe), gehabt: wenn((t) => { K.extra('schwein'); datei('quiek', 0.5, 1.3, t + 0.2); }), rekord: wenn((t) => { [0, 4, 7, 12, 7, 12, 16].forEach((h, i) => klang(note(h), t + i * 0.1, 0.13, 0.6)); }),
   ende: wenn((t) => { hupe(t); hauch(t + 0.1, 0.8, 0.8, 900, 160, 'lowpass'); [7, 4, 2, 0].forEach((h, i) => sinus(note(h - 12), note(h - 12.5), t + 0.5 + i * 0.16, 0.24, 0.13, 'triangle')); datei('quiek', 0.5, 0.8, t + 0.35); }),
