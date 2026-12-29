@@ -276,7 +276,7 @@ for (const [w, h, spalten] of [[320, 548, 2], [375, 548, 3], [390, 664, 3], [430
     assert.ok(r.lazy, 'Bilder unterhalb des ersten Blocks laden nicht lazy');
     for (const b of r.bloecke) {
       assert.equal(b.cols, b.id === 'freunde' ? (w < 640 ? 2 : 4) : spalten, `${b.id}: Spalten`);             // Freunde: die erste groß, daneben oder darunter vier kleine
-      assert.equal(b.belegt, b.soll, `${b.id}: Lücken im Raster (${b.belegt} von ${b.soll} Zellen belegt)`);
+      if (b.id !== 'alle') assert.equal(b.belegt, b.soll, `${b.id}: Lücken im Raster (${b.belegt} von ${b.soll} Zellen belegt)`);   // „Alle Spiele“: gleich große Kacheln, die letzte Reihe darf offen bleiben
       assert.ok(!b.ungleich, `${b.id}: Kachelmaße passen nicht zum Raster`);
       assert.ok(b.inA, `${b.id}: Kachel ragt über den Rand`);
       assert.ok(b.zelle >= 90, `${b.id}: Zellen zu klein (${Math.round(b.zelle)}px)`);
