@@ -106,7 +106,7 @@ export const THEMEN = [
     titel: 'Kostenlose Kinderspiele ohne Werbung und Anmeldung | PlaySaal',
     beschreibung: '23 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
     h1: 'Kinderspiele ohne Werbung',
-    intro: 'Diese Spiele öffnest du im Browser und gibst das Handy weiter. Es gibt keine Werbung, keine Käufe und keine Anmeldung. Die Spiele ab 4 sind bewusst einfach gehalten und lassen sich meist mit einem Finger bedienen.',
+    intro: 'Diese kostenlosen Kinderspiele öffnest du im Browser und gibst das Handy weiter. Es gibt keine Werbung, keine Käufe und keine Anmeldung. Die Spiele ab 4 sind bewusst einfach gehalten und lassen sich meist mit einem Finger bedienen.',
     gruppen: [
       { titel: 'Ab 4 Jahren', text: 'Große Flächen, einfache Gesten und kein Zeitdruck.', spiele: K4 },
       { titel: 'Ab 5 Jahren', text: 'Etwas mehr Tempo oder erste Zahlen.', spiele: ['sternenfahrt', 'hexis-zaubersuppe', 'tier-ski'] },
@@ -122,10 +122,10 @@ export const THEMEN = [
   },
   {
     pfad: 'spiele-zu-zweit', kurz: 'Spiele zu zweit',
-    titel: 'Spiele zu zweit online: kostenlos ohne Anmeldung | PlaySaal',
-    beschreibung: 'Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App und ohne Anmeldung.',
+    titel: 'Spiele zu zweit online ohne Anmeldung & Werbung | PlaySaal',
+    beschreibung: 'Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App, Werbung und Anmeldung.',
     h1: 'Online-Spiele zu zweit',
-    intro: 'Ob ihr nebeneinandersitzt oder in verschiedenen Städten: Hier findet ihr Spiele für zwei. Eine App oder ein Konto braucht ihr nicht.',
+    intro: 'Ob ihr nebeneinandersitzt oder in verschiedenen Städten: Hier findet ihr kostenlose Online-Spiele für zwei, ohne Werbung und ohne Anmeldung. Eine App braucht ihr nicht.',
     gruppen: [
       { titel: 'Live auf zwei Geräten', text: 'Einer erstellt den Raum, der andere öffnet den Link. Ihr spielt gleichzeitig.', spiele: ['blitzduell', 'schneeballschlacht', 'hitzkoepfe'] },
       { titel: 'Zeitversetzt per Link', text: 'Ihr müsst nicht gleichzeitig online sein. Gut für Fernbeziehungen und volle Kalender.', spiele: ['kopfgleich', 'blindgekritzelt'] },
@@ -139,10 +139,10 @@ export const THEMEN = [
   },
   {
     pfad: 'whatsapp-spiele', kurz: 'WhatsApp-Spiele',
-    titel: 'WhatsApp-Spiele für Gruppen und Freunde per Link | PlaySaal',
-    beschreibung: 'Lustige Spiele für die WhatsApp-Gruppe: Link verschicken, im Browser spielen, Ergebnisse vergleichen. Kostenlos, ohne App und ohne Anmeldung.',
-    h1: 'Spiele für die WhatsApp-Gruppe',
-    intro: 'Du spielst eine Runde, schickst den Link in den Chat, und die anderen steigen direkt im Browser ein. Niemand muss etwas installieren oder sich anmelden.',
+    titel: 'Online-Spiele mit Freunden ohne Anmeldung, per Link | PlaySaal',
+    beschreibung: 'Kostenlose Online-Spiele mit Freunden: Link in die WhatsApp-Gruppe schicken und im Browser spielen. Ohne App, ohne Werbung, ohne Anmeldung.',
+    h1: 'Online-Spiele mit Freunden per Link',
+    intro: 'Du spielst eine Runde, schickst den Link in die WhatsApp-Gruppe oder einen anderen Chat, und deine Freunde steigen direkt im Browser ein. Das geht kostenlos, ohne Werbung und ohne Anmeldung. Niemand muss etwas installieren.',
     gruppen: [
       { titel: 'Für die ganze Gruppe', text: 'Jeder spielt, wann er Zeit hat. Danach vergleicht ihr.', spiele: ['blindgekritzelt', 'kopfgleich'] },
       { titel: 'Alle gleichzeitig an einem Tisch', text: 'Tischlink in den Chat, und bis zu zehn Leute würfeln live mit.', spiele: ['hitzkoepfe'] },
@@ -212,10 +212,10 @@ export const THEMEN = [
   },
   {
     pfad: 'taegliche-spiele', kurz: 'Tagesspiele',
-    titel: 'Tägliche Rätsel und Spiele: jeden Tag neu | PlaySaal',
+    titel: 'Tägliche Rätsel kostenlos: jeden Tag neu | PlaySaal',
     beschreibung: 'Jeden Tag ein neues Sudoku, neue Rätsel und neue Strecken, für alle gleich. Kostenlos im Browser und ohne Anmeldung spielbar.',
     h1: 'Tägliche Rätsel und Spiele',
-    intro: 'In diesen Spielen wartet jeden Tag eine neue Aufgabe, und alle bekommen dieselbe. So könnt ihr eure Ergebnisse fair vergleichen, auch wenn ihr zu verschiedenen Zeiten spielt.',
+    intro: 'Hier findest du kostenlose tägliche Rätsel und Spiele ohne Werbung und Anmeldung. Jeden Tag wartet eine neue Aufgabe, und alle bekommen dieselbe. So könnt ihr eure Ergebnisse fair vergleichen, auch wenn ihr zu verschiedenen Zeiten spielt.',
     gruppen: [
       { titel: 'Tagesrätsel', text: 'Einmal am Tag knobeln.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos'] },
       { titel: 'Tagesstrecken', text: 'Alle laufen, fliegen oder suchen heute auf derselben Strecke.', spiele: ['papierpilot', 'kerkerlauf', 'seitenwechsel', 'punktlandung', 'sondengaenger'] },
@@ -230,10 +230,10 @@ export const THEMEN = [
   {
     // Vollständige Übersicht: jedes Spiel mit Kachel genau einmal (tools/seo.mjs prüft das). Neues Spiel hier einsortieren.
     pfad: 'alle-spiele', kurz: 'Spiele', alles: true,
-    titel: 'Alle kostenlosen Browserspiele in der Übersicht | PlaySaal',
+    titel: 'Kostenlose Browserspiele ohne Werbung: alle Spiele | PlaySaal',
     beschreibung: 'Alle kostenlosen Browserspiele auf PlaySaal in einer Übersicht, mit kurzer Erklärung, Spielerzahl und Altersangabe. Ohne App, Werbung und Anmeldung.',
-    h1: 'Alle Spiele in der Übersicht',
-    intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App und ohne Anmeldung auf Handy, Tablet und Computer.',
+    h1: 'Alle kostenlosen Browserspiele',
+    intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App, ohne Werbung und ohne Anmeldung auf Handy, Tablet und Computer.',
     gruppen: [
       { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'guten-rutsch', 'schneeballschlacht', 'schornstein-post', 'ausgestochen', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
       { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['hitzkoepfe', 'blitzduell', 'blindgekritzelt', 'kopfgleich'] },
