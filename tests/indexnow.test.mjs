@@ -34,12 +34,12 @@ test('Casino, Admin, Konto, Fehlerseite, Skripte und Bilder werden nie gemeldet'
 test('Meldung enthält Domain, Schlüssel und nur Seiten, die schon online sind', async () => {
   const neu = `https://${HOST}/spiele/gibt-es-noch-nicht`, da = `https://${HOST}/spiele/dame`;
   const { e, post } = await empfang([da, neu]);
-  assert.ok(e.ok); assert.equal(post.length, 1);
+  assert.ok(e.ok); assert.equal(post.length, 1); assert.deepEqual(e.offen, [neu]);
   assert.deepEqual(post[0], { typ: 'application/json; charset=utf-8', host: HOST, key: SCHLUESSEL, keyLocation: `https://${HOST}/${SCHLUESSEL}.txt`, urlList: [da] });
 });
 test('Nichts online: es wird nichts gesendet. Abgelehnte Meldung: Fehler. Sitemap nicht erreichbar: trotzdem melden', async () => {
   const da = `https://${HOST}/spiele/dame`;
-  const leer = await empfang([`https://${HOST}/spiele/gibt-es-noch-nicht`]); assert.ok(leer.e.ok); assert.equal(leer.post.length, 0);
+  const leer = await empfang([`https://${HOST}/spiele/gibt-es-noch-nicht`]); assert.equal(leer.e.offen.length, 1); assert.equal(leer.post.length, 0);
   const nein = await empfang([da], { status: 403 }); assert.equal(nein.e.ok, false); assert.equal(nein.e.status, 403);
   const blind = await empfang([da], { sitemap: null }); assert.deepEqual(blind.post[0].urlList, [da]);
 });

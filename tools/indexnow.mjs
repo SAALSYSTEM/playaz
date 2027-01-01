@@ -33,13 +33,13 @@ export async function melde(urls, { endpunkt = 'https://api.indexnow.org/indexno
   const offen = live ? urls.filter((u) => !live.has(u)) : [];
   for (const u of offen) console.warn('Noch nicht online, übersprungen: ' + u);
   const liste = urls.filter((u) => !offen.includes(u));
-  if (!liste.length) return { ok: true, status: 0, liste };
+  if (!liste.length) return { ok: true, status: 0, liste, offen };
   const r = await fetch(endpunkt, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ host: HOST, key: SCHLUESSEL, keyLocation: `https://${HOST}/${SCHLUESSEL}.txt`, urlList: liste })
   });
-  return { ok: r.status === 200 || r.status === 202, status: r.status, liste, text: await r.text() };
+  return { ok: r.status === 200 || r.status === 202, status: r.status, liste, offen, text: await r.text() };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -51,6 +51,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (urls.length && process.argv.includes('--senden')) {
     const e = await melde(urls);
     console.log(e.status ? `Antwort ${e.status}, gemeldet: ${e.liste.length}` : 'Nichts gemeldet.');
-    if (!e.ok) { console.error(e.text); process.exit(1); }
+    if (!e.ok) console.error(e.text);
+    // Rot statt still übergehen: In GitHub genügt dann „Re-run jobs“, verglichen wird wieder mit demselben Stand.
+    if (e.offen.length) console.error(`${e.offen.length} Seiten waren noch nicht online. Diesen Lauf später wiederholen.`);
+    if (!e.ok || e.offen.length) process.exit(1);
   }
 }

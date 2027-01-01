@@ -13,7 +13,7 @@ permissions:
 jobs:
   melden:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       # Nur Skript und Sitemap auschecken, die Bilder bleiben draußen. Die Historie braucht das Skript für den Vergleich.
       - uses: actions/checkout@v5
@@ -24,8 +24,9 @@ jobs:
           sparse-checkout: |
             /tools/indexnow.mjs
             /public/sitemap.xml
+      # Am 01.01.2027 zeigte playsaal.com eine neue Datei erst rund 8 Minuten nach dem Push, 5 Minuten waren zu knapp.
       - name: Warten, bis Cloudflare die neue Fassung ausliefert
-        run: sleep 300
+        run: sleep 900
       - name: Neue und geänderte Seiten melden
         run: node tools/indexnow.mjs --seit "$VORHER" --senden
         env:
