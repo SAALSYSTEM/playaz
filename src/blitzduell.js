@@ -1,4 +1,5 @@
 import {create,enter,advance,action,snapshot} from './blitz-regeln.js';
+import {Reserviert,freierCode,JE_MINUTE} from './reserviert.js';
 const codeOK=c=>typeof c==='string'&&/^[1-9]\d{5}$/.test(c);
 const secretOK=s=>typeof s==='string'&&/^[0-9a-f]{32}$/.test(s);
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
@@ -58,36 +59,55 @@ export async function blitz(req,env,u,meta){
   return error('Bitte gleich erneut versuchen.',503);
 }
 
+// Für KI-Assistenten (src/ki.js): leeren Raum reservieren, beide Spieler kommen über denselben Link
+export async function reserviereBlitzduell(env,u){
+  const prefix=u.hostname==='playsaal.com'?'main':'test-'+u.hostname,allowed=await get(env,prefix+'-stats').fetch('https://blitz/allowki');
+  if(!allowed.ok)return null;
+  return freierCode(code=>get(env,prefix+'-'+code).fetch('https://blitz/reserve',{method:'POST',body:JSON.stringify({prefix})}));
+}
+
 export class BlitzRaum{
   constructor(ctx,env){
-    this.ctx=ctx;this.env=env;this.db=ctx.storage;
+    this.ctx=ctx;this.env=env;this.db=ctx.storage;this.frei=new Reserviert(ctx.storage);
     this.ctx.blockConcurrencyWhile(async()=>{
-      this.s=await this.db.get('room');
+      await this.frei.lade();this.s=await this.db.get('room');
       if(this.s)this.plan();
     });
   }
   async fetch(req){
     const op=new URL(req.url).pathname.slice(1),now=Date.now();
-    if(['stats','allow','rooms','joined','completed','started','rematches','draws'].includes(op)){
+    if(['stats','allow','allowki','rooms','joined','completed','started','rematches','draws'].includes(op)){
       const sql=this.db.sql;
       sql.exec('CREATE TABLE IF NOT EXISTS metrics (k TEXT PRIMARY KEY, n INTEGER)');
       if(op==='stats'){
         const data=Object.fromEntries(sql.exec("SELECT * FROM metrics WHERE k NOT LIKE 'limit%'").toArray().map(r=>[r.k,r.n]));
         return reply({rooms:0,joined:0,started:0,completed:0,draws:0,rematches:0,...data});
       }
-      if(op==='allow'){
-        const k='limit'+Math.floor(now/60000);
-        sql.exec("DELETE FROM metrics WHERE k LIKE 'limit%' AND k<>?",k);
+      if(op==='allow'||op==='allowki'){
+        const ki=op==='allowki',minute=Math.floor(now/60000),k=(ki?'limitki':'limit')+minute;
+        sql.exec("DELETE FROM metrics WHERE k LIKE 'limit%' AND k NOT LIKE ?",'%'+minute);
         const row=sql.exec('INSERT INTO metrics VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',k).one();
-        return row.n>240?error('Viele Duelle gleichzeitig. Bitte gleich erneut versuchen.',429):reply({});
+        if(ki&&row.n<=JE_MINUTE)sql.exec("INSERT INTO metrics VALUES('ki',1) ON CONFLICT(k) DO UPDATE SET n=n+1");
+        return row.n>(ki?JE_MINUTE:240)?error('Viele Duelle gleichzeitig. Bitte gleich erneut versuchen.',429):reply({});
       }
       sql.exec('INSERT INTO metrics VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1',op);
       return reply({});
     }
     const b=op==='ws'?{}:await req.json();
     const time=Date.now();
+    const open=!!this.s&&this.s.phase!=='closed'&&time<this.s.expires;
+    if(op==='reserve'){
+      if(open||this.frei.gilt(time))return error('Belegt',409);
+      return reply({bis:await this.frei.setze(b,time)});
+    }
+    if(op==='join'&&this.frei.gilt(time)&&(!open||this.tick(time)&&this.s.phase==='closed')){   // reservierter Link: Der Erste macht den Raum auf
+      this.s=create(b.code,time);this.s.prefix=this.frei.r.prefix;
+      const secret=enter(this.s,b.name,time);
+      this.metric('rooms');this.save();await this.db.setAlarm(time+48000);
+      return reply({code:b.code,secret});
+    }
     if(op==='create'){
-      if(this.s&&this.s.expires>time)return error('Belegt',409);
+      if(this.frei.gilt(time)||this.s&&this.s.expires>time)return error('Belegt',409);
       this.s=create(b.code,time);this.s.prefix=b.prefix;
       const secret=enter(this.s,b.name,time);
       this.metric('rooms');this.db.setAlarm(time+48000);this.save();
@@ -125,7 +145,7 @@ export class BlitzRaum{
   save(){
     if(this.s.phase==='closed'){
       clearTimeout(this.timer);
-      this.db.delete('room');this.db.deleteAlarm();
+      this.db.delete('room');this.frei.ohneRaum(Date.now());
     }else this.db.put('room',this.s);
   }
   plan(){
@@ -140,8 +160,9 @@ export class BlitzRaum{
     this.save();this.push();this.plan();return true;
   }
   async alarm(){
-    if(!this.s)return;
-    const now=Date.now();this.tick(now);
+    const now=Date.now();
+    if(!this.s||this.s.phase==='closed')return this.frei.ohneRaum(now);
+    this.tick(now);
     if(this.s.phase!=='closed'){
       const next=Math.min(this.s.expires,...this.s.players.map(p=>p.seen+46000));
       await this.db.setAlarm(Math.max(now+1000,next));

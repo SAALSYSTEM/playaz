@@ -1,6 +1,7 @@
 // Hitzköpfe: Tische für Live-Runden. Ein Durable Object je Tisch, eines vermittelt offene Runden, eines zählt. Verbindung nur über WebSocket.
 // Die Regeln stehen in public/spiele/hitzkoepfe/regeln.js und laufen genauso im Browser. Gewürfelt wird hier.
 import {TISCHE,ZEIT,neuerTisch,betritt,schritt,naechster,nachricht,anwesend,sicht,menschen} from '../public/spiele/hitzkoepfe/regeln.js';
+import {Reserviert,freierCode,JE_MINUTE} from './reserviert.js';
 const SEITE='/spiele/hitzkoepfe',NACHRUECKEN=150000;                                   // so lange nach dem Start darf man in einer offenen Runde noch einen Computer ablösen
 const codeOK=c=>typeof c==='string'&&/^[1-9]\d{5}$/.test(c);
 const antwort=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
@@ -44,23 +45,41 @@ export async function hitzkoepfe(req,env,u,meta){
   return fehler('Bitte gleich noch einmal versuchen.',503);
 }
 
+// Für KI-Assistenten (src/ki.js): leeren Tisch reservieren, alle kommen über denselben Link. Wer sich zuerst setzt, startet die Partie.
+export async function reserviereHitzkoepfe(env,u,{n,laenge}){
+  const vor=u.hostname==='playsaal.com'?'main':'test-'+u.hostname,darf=await hole(env,vor+'-stats').fetch('https://hitz/darfki');
+  if(!darf.ok)return null;
+  return freierCode(code=>post(hole(env,vor+'-'+code),'reserviere',{vor,n,laenge}));
+}
+
 export class HitzTisch{
   constructor(ctx,env){
-    this.ctx=ctx;this.env=env;this.db=ctx.storage;this.gesichert=0;this.reihe=Promise.resolve();
-    ctx.blockConcurrencyWhile(async()=>{this.T=await this.db.get('tisch');if(this.T){this.T.ev=[];this.plane()}});
+    this.ctx=ctx;this.env=env;this.db=ctx.storage;this.frei=new Reserviert(ctx.storage);this.gesichert=0;this.reihe=Promise.resolve();
+    ctx.blockConcurrencyWhile(async()=>{await this.frei.lade();this.T=await this.db.get('tisch');if(this.T){this.T.ev=[];this.plane()}});
   }
   async fetch(req){
     const op=new URL(req.url).pathname.slice(1),now=Date.now();
-    if(['stats','darf','tische','beigetreten','gestartet','beendet'].includes(op))return this.zaehler(op,now);
+    if(['stats','darf','darfki','tische','beigetreten','gestartet','beendet'].includes(op))return this.zaehler(op,now);
     if(['suche','stand','offen'].includes(op))return this.vermittler(op,op==='offen'?null:await req.json(),now);
+    const b=req.method==='POST'?await req.json():null;                                    // zuerst lesen: Öffnen zwei gleichzeitig denselben Link, darf danach nichts mehr dazwischenkommen
+    const offen=!!this.T&&this.T.phase!=='zu'&&now<this.T.ablauf;
+    if(op==='reserviere'){
+      if(offen||this.frei.gilt(now))return fehler('Belegt',409);
+      return antwort({bis:await this.frei.setze(b,now)});
+    }
     if(op==='neu'){
-      const b=await req.json();if(this.T&&this.T.phase!=='zu'&&now<this.T.ablauf)return fehler('Belegt',409);
+      if(offen||this.frei.gilt(now))return fehler('Belegt',409);
       this.T=neuerTisch(b,now);this.T.vor=b.vor;const p=betritt(this.T,b,now);this.zaehle('tische');this.sichere(true);this.plane();await this.db.setAlarm(now+45000);
       return antwort({code:b.code,secret:p.secret});
     }
-    if(!this.T||this.T.phase==='zu'||now>=this.T.ablauf)return vorbei();
+    if(!offen&&op==='rein'&&this.frei.gilt(now)){                                     // reservierter Link: Der Erste macht den Tisch auf
+      const {vor,n,laenge}=this.frei.r;
+      this.T=neuerTisch({code:b.code,n,laenge,art:'freunde'},now);this.T.vor=vor;const p=betritt(this.T,b,now);this.zaehle('tische');this.sichere(true);this.plane();await this.db.setAlarm(now+45000);
+      return antwort({code:b.code,secret:p.secret});
+    }
+    if(!offen)return vorbei();
     if(op==='rein'){
-      const b=await req.json();this.weiter(now);const p=betritt(this.T,b,now);if(!p)return fehler(this.T.phase==='warten'?'An diesem Tisch ist kein Platz mehr frei.':'Die Partie läuft schon und alle Plätze sind besetzt.',409);
+      this.weiter(now);const p=betritt(this.T,b,now);if(!p)return fehler(this.T.phase==='warten'?'An diesem Tisch ist kein Platz mehr frei.':'Die Partie läuft schon und alle Plätze sind besetzt.',409);
       this.zaehle('beigetreten');this.sichere(true);this.allen();this.plane();return antwort({code:b.code,secret:p.secret,nachgerueckt:this.T.phase==='laeuft'});
     }
     if(op==='ws'){
@@ -76,9 +95,11 @@ export class HitzTisch{
   zaehler(op,now){
     const sql=this.db.sql;sql.exec('CREATE TABLE IF NOT EXISTS zahlen (k TEXT PRIMARY KEY, n INTEGER)');
     if(op==='stats')return antwort({tische:0,beigetreten:0,gestartet:0,beendet:0,...Object.fromEntries(sql.exec("SELECT * FROM zahlen WHERE k NOT LIKE 'min%'").toArray().map(r=>[r.k,r.n]))});
-    if(op==='darf'){                                                                  // höchstens 240 neue Tische und Beitritte je Minute
-      const k='min'+Math.floor(now/60000);sql.exec("DELETE FROM zahlen WHERE k LIKE 'min%' AND k<>?",k);
-      return sql.exec('INSERT INTO zahlen VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',k).one().n>240?fehler('Gerade ist viel los. Bitte gleich noch einmal versuchen.',429):antwort({});
+    if(op==='darf'||op==='darfki'){                                                   // höchstens 240 neue Tische und Beitritte je Minute, 20 Reservierungen durch KI-Assistenten
+      const ki=op==='darfki',m=Math.floor(now/60000),k=(ki?'minki':'min')+m;sql.exec("DELETE FROM zahlen WHERE k LIKE 'min%' AND k NOT LIKE ?",'%'+m);
+      if(sql.exec('INSERT INTO zahlen VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',k).one().n>(ki?JE_MINUTE:240))return fehler('Gerade ist viel los. Bitte gleich noch einmal versuchen.',429);
+      if(ki)sql.exec("INSERT INTO zahlen VALUES('ki',1) ON CONFLICT(k) DO UPDATE SET n=n+1");
+      return antwort({});
     }
     sql.exec('INSERT INTO zahlen VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1',op);return antwort({});
   }
@@ -115,7 +136,7 @@ export class HitzTisch{
 
   // ---- Tisch
   sichere(sofort){                                                                     // Während der Partie reicht ein Stand alle paar Sekunden
-    const T=this.T,now=Date.now();if(T.phase==='zu'){clearTimeout(this.uhr);this.db.delete('tisch');this.db.deleteAlarm();return}
+    const T=this.T,now=Date.now();if(T.phase==='zu'){clearTimeout(this.uhr);this.db.delete('tisch');this.frei.ohneRaum(now);return}
     if(!sofort&&T.phase===this.phase&&now-this.gesichert<8000)return;this.phase=T.phase;this.gesichert=now;this.db.put('tisch',{...T,ev:[]});
   }
   plane(){clearTimeout(this.uhr);const t=naechster(this.T);if(t)this.uhr=setTimeout(()=>{if(!this.weiter(Date.now()))this.plane()},Math.max(5,t-Date.now()+2))}
@@ -131,7 +152,7 @@ export class HitzTisch{
     }
   }
   async alarm(){                                                                       // räumt verlassene Tische weg
-    if(!this.T)return;const now=Date.now();if(this.verbunden())this.neues();this.weiter(now);if(this.T.phase!=='zu')await this.db.setAlarm(now+45000);
+    const now=Date.now();if(!this.T||this.T.phase==='zu')return this.frei.ohneRaum(now);if(this.verbunden())this.neues();this.weiter(now);if(this.T.phase!=='zu')await this.db.setAlarm(now+45000);
   }
   verbunden(){                                                                         // Wer hat gerade eine offene Leitung?
     const now=Date.now(),da=new Set(this.ctx.getWebSockets().filter(ws=>ws.readyState===1).map(ws=>ws.deserializeAttachment()?.id));let neu=false;
