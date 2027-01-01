@@ -1,0 +1,32 @@
+# Meldet nach dem Veröffentlichen neue und geänderte Seiten an Bing (IndexNow). Regeln und Handaufruf: tools/indexnow.mjs
+# Schlägt die Meldung fehl, ist nur dieser Lauf rot. Die Website selbst hängt nicht daran.
+name: Bing-Meldung
+
+on:
+  push:
+    branches: [main]
+    paths: ['public/**.html']
+
+permissions:
+  contents: read
+
+jobs:
+  melden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Nur Skript und Sitemap auschecken, die Bilder bleiben draußen. Die Historie braucht das Skript für den Vergleich.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/indexnow.mjs
+            /public/sitemap.xml
+      - name: Warten, bis Cloudflare die neue Fassung ausliefert
+        run: sleep 300
+      - name: Neue und geänderte Seiten melden
+        run: node tools/indexnow.mjs --seit "$VORHER" --senden
+        env:
+          VORHER: ${{ github.event.before }}
