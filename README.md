@@ -132,6 +132,7 @@ Früher PlayAZ; Umstellung siehe [`docs/PLAYSAAL_UMSTELLUNG.md`](docs/PLAYSAAL_U
 - `tools/kacheln-klein.py` – kleine Kachelbilder fürs Handy (`public/bilder/klein/`). Nach neuem oder ausgetauschtem Kachelbild laufen lassen, danach `node tools/seo.mjs`; ohne das Skript zeigt die Seite einfach das große Bild
 - `tools/themen-bilder.mjs` – Vorschaubilder der Themenseiten aus den vorhandenen Kacheln (`public/bilder/themen/`)
 - **Casino (seit 22.12.2026):** Texas Hold'em, Roulette und Rocket Reels haben keine Kachel, stehen in keiner Kategorie, Suche oder Sitemap und sind `noindex`. Per direktem Link (`/spiele/texas-holdem`, `/spiele/roulette`, `/spiele/rocket-reels`) bleiben sie spielbar, Coins und Statistik unverändert. Zurückholen: diesen Commit für `index.html`, `katalog.js`, `playsaal-config.js` rückgängig machen
+- `src/ki.js` + `src/reserviert.js` – Schnittstelle `/mcp` für ChatGPT und Claude: Spiele finden, Räume reservieren. Details und Test: [`docs/KI_ANBINDUNG.md`](docs/KI_ANBINDUNG.md)
 - `tools/domain.mjs` – kanonische Adresse prüfen bzw. beim Domainwechsel in einem Schritt umstellen
 - `tools/schraeglage-bot.mjs` – Lösungs-Bot für die 60 SCHRÄGLAGE-Level (Lösbarkeit, Timing-Toleranz, Goldzeiten), `tools/planck-vendor.mjs` – Physik-Engine neu einbinden
 - `tools/jungle-pruefer.mjs` – Streckenprüfer für die 30 JUNGLE-RUNNER-Level und den Endlosmodus (kollisionsfreie Route, Reaktionszeiten, Checkpoints, Sterne); schreibt `tests/jungle-loesungen.json`
