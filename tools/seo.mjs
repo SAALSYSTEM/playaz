@@ -90,7 +90,7 @@ for (const t of THEMEN.filter((x) => x.alles)) {
 }
 
 // ---- Startseite
-const TITEL = 'Kostenlose Online-Spiele ohne Anmeldung – allein & mit Freunden | PlaySaal';
+const TITEL = 'PlaySaal – Kostenlose Online-Spiele ohne Werbung & Anmeldung';
 const TEXT = `${N} kostenlose Browserspiele fürs Handy und den PC: Kinderspiele, Rätsel, Brettspiele und Spiele mit Freunden. Ohne App, ohne Werbung, ohne Anmeldung.`;
 const meta = (h, art, key, wert) => { const r = new RegExp(`(<meta ${art}="${key}" content=")[^"]*(")`); if (!r.test(h)) halt(`index.html: ${key} fehlt`); return h.replace(r, (_, a, b) => a + esc(wert) + b); };
 start = start.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(TITEL)}</title>`);
@@ -99,11 +99,11 @@ start = meta(start, 'property', 'og:title', TITEL);
 start = meta(start, 'property', 'og:description', TEXT);
 const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#organisation', name: 'PlaySaal', url: ORIGIN + '/', logo: ORIGIN + '/icon-512.png', email: 'hi@playsaal.com', description: UEBER.intro(N) };
 start = start.replace(/<script type="application\/ld\+json">.*?<\/script>/s, () => `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'WebSite', name: 'PlaySaal', alternateName: 'PlayAZ', url: ORIGIN + '/', inLanguage: 'de', description: TEXT, publisher: { '@id': ORG['@id'] } }, ORG,
+  { '@type': 'WebSite', name: 'PlaySaal', url: ORIGIN + '/', inLanguage: 'de', description: TEXT, publisher: { '@id': ORG['@id'] } }, ORG,
   { '@type': 'ItemList', name: 'Browserspiele auf PlaySaal', numberOfItems: N, itemListElement: alle.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${ORIGIN}/spiele/${s.slug}` })) }] })}</script>`);
 // Erster Satz unter „Über PlaySaal“: Google zeigt ihn gern als Beschreibung, darum mit aktueller Zahl
 if (!/<p id="ueberText">[^<]*<\/p>/.test(start)) halt('index.html: Absatz ueberText fehlt');
-start = start.replace(/<p id="ueberText">[^<]*<\/p>/, () => `<p id="ueberText">PlaySaal bietet ${N} kostenlose Browserspiele: Kinderspiele, Rätsel, Brettspiele, Action und Spiele mit Freunden. Du öffnest ein Spiel und spielst sofort: ohne Download, ohne Konto, am Handy wie am Rechner.</p>`);
+start = start.replace(/<p id="ueberText">[^<]*<\/p>/, () => `<p id="ueberText">PlaySaal bietet ${N} kostenlose Browserspiele ohne Werbung und Anmeldung: Kinderspiele, Rätsel, Brettspiele, Action und Spiele mit Freunden. Du öffnest ein Spiel und spielst sofort, ohne Download, am Handy wie am Rechner.</p>`);
 // Links zu allen Themenseiten unter „Passende Spiele finden“
 if (!/<ul class="seo-chips">.*?<\/ul>/s.test(start)) halt('index.html: Liste seo-chips fehlt');
 start = start.replace(/<ul class="seo-chips">.*?<\/ul>/s, () => `<ul class="seo-chips">\n        ${[...THEMEN.map((t) => ['/' + t.pfad, t.h1]), ['/' + REGELN_START.pfad, 'Spielregeln für Brettspiele'], ['/' + UEBER.pfad, UEBER.h1]].map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join('')}\n      </ul>`);
