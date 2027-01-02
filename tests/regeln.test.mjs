@@ -10,6 +10,7 @@ import * as S from '../public/spiele/schach/engine.js';
 import * as B from '../public/spiele/backgammon/engine.js';
 import * as H from '../public/spiele/halma/engine.js';
 import * as N from '../public/spiele/neunmalklug/sim.js';
+import * as K from '../public/spiele/mau-mau/regeln.js';
 const lies = (f) => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
 
 test('Mühle: Zwickmühle schließt bei jedem Pendelzug eine Mühle, vier Kreuzungen haben vier Nachbarn', () => {
@@ -42,6 +43,11 @@ test('Halma: Sprungkette ist ein Zug', () => {
   s.b.fill(0); x.hell.forEach((q) => (s.b[i(q)] = 1)); x.dunkel.forEach((q) => (s.b[i(q)] = 2));
   assert.deepEqual(H.weg(s, i(x.weg[0]), i(x.weg.at(-1))), x.weg.map(i));
   assert.ok(H.zielfelder(s, i(x.weg[0])).includes(i(x.weg.at(-1)))); assert.equal(H.ANZ, 19);
+});
+test('Mau-Mau: gezeigte Karten passen oder passen nicht, sechs Karten, zwei Blätter ab vier', () => {
+  const k = (t) => { const [f, w] = t.split(' '); return K.FARBEN.indexOf(f) * 8 + K.WERTE.indexOf(w); }, G = { ablage: [k(L.mauMau.oben)], strafe: 0, wunsch: -1 };
+  for (const t of L.mauMau.passt) assert.ok(K.passt(G, k(t)), t); for (const t of L.mauMau.passtNicht) assert.ok(!K.passt(G, k(t)), t);
+  for (const [n, z] of [[3, 32], [4, 64]]) { const g = K.neuesSpiel(n); assert.equal(g.hand.flat().length + g.stapel.length + 1, z); assert.ok(g.hand.every((h) => h.length === 6)); }
 });
 test('Sudoku: im mittleren Block bleibt für die 8 nur das gezeigte Feld, das Rätsel ist eindeutig', () => {
   const { raster, feld, ziffer, zeugen } = L.sudoku, r = [...raster].map(Number), block = N.BLOCK.flatMap((b, i) => (b === N.BLOCK[feld] ? [i] : []));

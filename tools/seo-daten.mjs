@@ -5,6 +5,7 @@ const ALLEIN = '1 Spieler', BRETT = '1 gegen den Computer oder 2 an einem Gerät
 const s = (text, spieler = ALLEIN, ab = null) => ({ text, spieler, ab });
 
 export const SPIELE = {
+  'mau-mau': s('Du legst Karten mit gleicher Farbe oder gleichem Wert ab und willst als Erster keine mehr haben. Bei einer Sieben zieht der Nächste zwei Karten, bei einer Acht setzt er aus, beim Buben wünschst du dir eine Farbe. Das Kartendeck ist ein eigenes: Herz ist eine Rockband, Karo ein Rennteam, Pik eine Gruselbande, Kreuz eine Waldbande. Vergisst jemand sein „Mau“, tippst du schnell auf die Katze und ertappst ihn. Am Tisch sitzen zwei bis sechs: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer.', '1 bis 6 Spieler, live auf mehreren Geräten oder gegen Computer', 6),
   'guten-rutsch': s('Köln ist so tief verschneit, dass die Straßen zu Rutschbahnen werden. Du lenkst Pinguin Pitter mit dem Finger durch Ehrenfeld, die Altstadt, am Dom vorbei und über den Rhein, sammelst Kamelle, springst über Kuppen und weichst Schneemännern aus, denn der Räumdienst ist dir auf den Fersen. Jeden Tag rutschen alle dieselbe Strecke, und per Link forderst du Freunde heraus.', ALLEIN, 6),
   'hitzkoepfe': s('Du würfelst, bringst deine Figuren aufs Feld und führst sie als Erster in dein Haus. Triffst du dabei eine fremde Figur, fliegt sie in hohem Bogen zurück an ihren Anfang. Am Tisch sitzen 4, 6, 8 oder 10: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer.', '1 bis 10 Spieler, live auf mehreren Geräten oder gegen Computer', 6),
   'schneeballschlacht': s('Du stehst hinter deiner Schneemauer, formst Schneebälle, duckst dich und wirfst gerade, im Bogen oder hoch über die Mauer. Im Turnier warten sechs Tiere in 18 Duellen, dazu gibt es eine Endlos-Runde. Oder du schickst einen Link und spielst live gegen einen Freund, Handy gegen Handy, ohne Chat und ohne Namen.', '1 Spieler oder 2 live auf zwei Geräten', 6),
@@ -104,20 +105,20 @@ export const THEMEN = [
   {
     pfad: 'kinderspiele', kurz: 'Kinderspiele', kinder: true,
     titel: 'Kostenlose Kinderspiele ohne Werbung und Anmeldung | PlaySaal',
-    beschreibung: '23 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
+    beschreibung: '24 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.',
     h1: 'Kinderspiele ohne Werbung',
     intro: 'Diese kostenlosen Kinderspiele öffnest du im Browser und gibst das Handy weiter. Es gibt keine Werbung, keine Käufe und keine Anmeldung. Die Spiele ab 4 sind bewusst einfach gehalten und lassen sich meist mit einem Finger bedienen.',
     gruppen: [
       { titel: 'Ab 4 Jahren', text: 'Große Flächen, einfache Gesten und kein Zeitdruck.', spiele: K4 },
       { titel: 'Ab 5 Jahren', text: 'Etwas mehr Tempo oder erste Zahlen.', spiele: ['sternenfahrt', 'hexis-zaubersuppe', 'tier-ski'] },
-      { titel: 'Ab 6 Jahren', text: 'Lenken, zielen, würfeln und im richtigen Moment tippen.', spiele: ['guten-rutsch', 'hitzkoepfe', 'schneeballschlacht', 'schornstein-post', 'ausgestochen'] },
+      { titel: 'Ab 6 Jahren', text: 'Lenken, zielen, würfeln, Karten legen und im richtigen Moment tippen.', spiele: ['mau-mau', 'guten-rutsch', 'hitzkoepfe', 'schneeballschlacht', 'schornstein-post', 'ausgestochen'] },
       { titel: 'Für etwas geübtere Kinder', text: 'Hier braucht es mehr Geschick oder Planung. Spiel die erste Runde am besten zusammen.', spiele: ['kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] }
     ],
     fragen: [
       ['Kosten die Spiele etwas?', 'Nein. Es gibt keine Käufe, keine Abos und keine Werbung. Münzen und Sterne verdient dein Kind nur im Spiel.'],
       ['Braucht mein Kind ein Konto?', 'Nein. Der Fortschritt bleibt im Browser des Geräts gespeichert. Ein freiwilliges Konto ist erst ab 16 Jahren möglich.'],
       ['Welches Spiel passt für den Anfang?', 'Für Vierjährige empfehlen wir Ab in den Stall! oder Wasser Marsch!. Beide funktionieren mit einem Finger, und man kann nicht verlieren.'],
-      ['Können wir zusammen spielen?', 'Ja. Gleich, gleich! hat einen Modus für zwei an einem Gerät. Dino-Leiterhelden und Schneemann-Werkstatt machen auch zusammen auf dem Sofa Spaß. Die Schneeballschlacht geht live von Handy zu Handy: nur per Link, ohne Chat und ohne Namen. Bei Hitzköpfe sitzen vier bis zehn am Tisch, mit Freunden per Link oder gegen Computer. Unter „Mitspieler suchen“ trefft ihr dort auch Unbekannte, ebenfalls ohne Chat und ohne Namen.']
+      ['Können wir zusammen spielen?', 'Ja. Gleich, gleich! hat einen Modus für zwei an einem Gerät. Dino-Leiterhelden und Schneemann-Werkstatt machen auch zusammen auf dem Sofa Spaß. Die Schneeballschlacht geht live von Handy zu Handy: nur per Link, ohne Chat und ohne Namen. Bei Hitzköpfe sitzen vier bis zehn am Tisch, mit Freunden per Link oder gegen Computer, bei Mau-Mau zwei bis sechs. Unter „Mitspieler suchen“ trefft ihr dort auch Unbekannte, ebenfalls ohne Chat und ohne Namen.']
     ]
   },
   {
@@ -127,12 +128,12 @@ export const THEMEN = [
     h1: 'Online-Spiele zu zweit',
     intro: 'Ob ihr nebeneinandersitzt oder in verschiedenen Städten: Hier findet ihr kostenlose Online-Spiele für zwei, ohne Werbung und ohne Anmeldung. Eine App braucht ihr nicht.',
     gruppen: [
-      { titel: 'Live auf zwei Geräten', text: 'Einer erstellt den Raum, der andere öffnet den Link. Ihr spielt gleichzeitig.', spiele: ['blitzduell', 'schneeballschlacht', 'hitzkoepfe'] },
+      { titel: 'Live auf zwei Geräten', text: 'Einer erstellt den Raum, der andere öffnet den Link. Ihr spielt gleichzeitig.', spiele: ['blitzduell', 'schneeballschlacht', 'mau-mau', 'hitzkoepfe'] },
       { titel: 'Zeitversetzt per Link', text: 'Ihr müsst nicht gleichzeitig online sein. Gut für Fernbeziehungen und volle Kalender.', spiele: ['kopfgleich', 'blindgekritzelt'] },
       { titel: 'Zusammen an einem Gerät', text: 'Handy oder Tablet in die Mitte legen und abwechselnd ziehen.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma', 'gleich-gleich'] }
     ],
     fragen: [
-      ['Welches Spiel geht auf zwei verschiedenen Handys?', 'Blitzduell, die Schneeballschlacht und Hitzköpfe laufen live auf zwei Geräten. Bei Hitzköpfe übernehmen Computer die freien Plätze am Tisch. KOPFGLEICH und Blind gekritzelt spielt ihr nacheinander, jeder auf seinem eigenen Handy.'],
+      ['Welches Spiel geht auf zwei verschiedenen Handys?', 'Blitzduell, die Schneeballschlacht, Mau-Mau und Hitzköpfe laufen live auf zwei Geräten. Mau-Mau geht auch ganz zu zweit, bei Hitzköpfe übernehmen Computer die freien Plätze am Tisch. KOPFGLEICH und Blind gekritzelt spielt ihr nacheinander, jeder auf seinem eigenen Handy.'],
       ['Was passt für Paare auf Distanz?', 'KOPFGLEICH zeigt, wie ähnlich ihr antwortet, und dauert etwa 30 Sekunden. Wenn ihr gerade beide Zeit habt, nehmt Blitzduell.'],
       ['Kann ich auch ohne Mitspieler üben?', 'Ja. Mühle, Dame, Schach, Backgammon und Halma haben drei verschieden starke Computergegner.']
     ]
@@ -145,13 +146,13 @@ export const THEMEN = [
     intro: 'Du spielst eine Runde, schickst den Link in die WhatsApp-Gruppe oder einen anderen Chat, und deine Freunde steigen direkt im Browser ein. Das geht kostenlos, ohne Werbung und ohne Anmeldung. Niemand muss etwas installieren.',
     gruppen: [
       { titel: 'Für die ganze Gruppe', text: 'Jeder spielt, wann er Zeit hat. Danach vergleicht ihr.', spiele: ['blindgekritzelt', 'kopfgleich'] },
-      { titel: 'Alle gleichzeitig an einem Tisch', text: 'Tischlink in den Chat, und bis zu zehn Leute würfeln live mit.', spiele: ['hitzkoepfe'] },
+      { titel: 'Alle gleichzeitig an einem Tisch', text: 'Tischlink in den Chat, und alle spielen live mit: bis zu sechs bei Mau-Mau, bis zu zehn bei Hitzköpfe.', spiele: ['mau-mau', 'hitzkoepfe'] },
       { titel: 'Eins gegen eins', text: 'Raumlink in den Chat, und wer zuerst tippt, spielt gegen dich.', spiele: ['blitzduell', 'schneeballschlacht'] },
       { titel: 'Schlag meinen Rekord', text: 'Hier teilst du dein Ergebnis per Link und forderst die anderen heraus.', spiele: ['guten-rutsch', 'plumpsglas', 'putt-profi', 'neonschwarm', 'turmschicht', 'neunmalklug'] }
     ],
     fragen: [
       ['Wie funktioniert das in WhatsApp?', 'Du tippst im Spiel auf Teilen und wählst deinen Chat. Die anderen öffnen den Link, das Spiel startet im Browser.'],
-      ['Wie viele können mitmachen?', 'Bei Blind gekritzelt passen bis zu 30 Bilder in eine Galerie. Bei KOPFGLEICH öffnen alle denselben Link. Bei Hitzköpfe sitzen bis zu zehn am Tisch. Blitzduell und die Schneeballschlacht sind für genau zwei Personen.'],
+      ['Wie viele können mitmachen?', 'Bei Blind gekritzelt passen bis zu 30 Bilder in eine Galerie. Bei KOPFGLEICH öffnen alle denselben Link. Bei Mau-Mau sitzen bis zu sechs am Tisch, bei Hitzköpfe bis zu zehn. Blitzduell und die Schneeballschlacht sind für genau zwei Personen.'],
       ['Wer sieht unsere Ergebnisse?', 'Nur wer den Link hat. Links lassen sich aber weiterleiten. Teilt deshalb nichts Privates. Galerien bei Blind gekritzelt laufen nach sieben Tagen ab.']
     ],
     mehr: [['/tipps/whatsapp-challenges', '4 WhatsApp-Challenges für Gruppen'], ['/tipps/zeichenspiele', '5 Zeichenspiele für Freunde'], ['/tipps/blindzeichnen-ideen', '50 Aufgaben zum Blindzeichnen']]
@@ -161,17 +162,18 @@ export const THEMEN = [
     titel: 'Brettspiele online: Mühle, Dame, Schach kostenlos | PlaySaal',
     beschreibung: 'Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.',
     h1: 'Brettspiele online spielen',
-    intro: 'Mühle, Dame, Schach, Backgammon und Halma laufen direkt im Browser, am Handy im Hochformat oder am Computer. Du spielst gegen einen von drei Computergegnern oder zu zweit an einem Gerät. Angefangene Partien bleiben gespeichert. Für größere Runden gibt es Hitzköpfe: Dort würfeln vier bis zehn Leute online am selben Tisch.',
+    intro: 'Mühle, Dame, Schach, Backgammon und Halma laufen direkt im Browser, am Handy im Hochformat oder am Computer. Du spielst gegen einen von drei Computergegnern oder zu zweit an einem Gerät. Angefangene Partien bleiben gespeichert. Für größere Runden gibt es Hitzköpfe und Mau-Mau: Dort würfeln vier bis zehn oder spielen zwei bis sechs Leute online am selben Tisch.',
     gruppen: [
       { titel: 'Schnell gelernt', text: 'Die Regeln passen in ein paar Sätze, eine Partie dauert nicht lange.', spiele: ['muehle', 'dame'] },
       { titel: 'Zum Vorausdenken', text: 'Hier gewinnt, wer weiter plant als der andere.', spiele: ['schach', 'halma'] },
-      { titel: 'Mit Würfelglück', text: 'Glück gehört dazu, gute Züge zählen trotzdem.', spiele: ['hitzkoepfe', 'backgammon'] }
+      { titel: 'Mit Würfelglück', text: 'Glück gehört dazu, gute Züge zählen trotzdem.', spiele: ['hitzkoepfe', 'backgammon'] },
+      { titel: 'Mit Karten', text: 'Der Klassiker für zwischendurch, mit eigenem Kartendeck.', spiele: ['mau-mau'] }
     ],
     fragen: [
       ['Wie stark sind die Computergegner?', 'Es gibt drei. Opa Willi spielt gemütlich und macht absichtlich Fehler, Tante Gisela ist geübt, Professor Mühlberg spielt so stark, wie es in etwa einer Sekunde Bedenkzeit geht. Bei ihm lassen sich Züge nicht zurücknehmen.'],
       ['Welche Regeln gelten bei Mühle?', 'Jeder hat neun Steine. Erst wird gesetzt, dann gezogen, mit drei Steinen darf man springen. Wer eine Mühle schließt, nimmt einen gegnerischen Stein. Steine in einer geschlossenen Mühle sind geschützt, solange es andere gibt.'],
       ['Gibt es bei Dame Schlagpflicht?', 'Ja. Hast du mehrere Schläge zur Wahl, darfst du frei entscheiden, musst einen Mehrfachsprung aber zu Ende führen. Die Dame zieht und schlägt beliebig weit.'],
-      ['Kann ich online gegen andere spielen?', 'Ja, bei Hitzköpfe: mit Freunden per Link oder in einer offenen Runde, vier bis zehn am Tisch. Mühle, Dame, Schach, Backgammon und Halma spielt ihr zu zweit an einem Gerät.']
+      ['Kann ich online gegen andere spielen?', 'Ja, bei Hitzköpfe und Mau-Mau: mit Freunden per Link oder in einer offenen Runde. Mühle, Dame, Schach, Backgammon und Halma spielt ihr zu zweit an einem Gerät.']
     ],
     mehr: [['/regeln', 'Spielregeln einfach erklärt'], ['/spiele/blitzduell', 'Blitzduell: live auf zwei Handys']]
   },
@@ -236,7 +238,7 @@ export const THEMEN = [
     intro: 'Hier stehen alle Spiele mit einer kurzen Erklärung. Alle sind kostenlos und laufen ohne App, ohne Werbung und ohne Anmeldung auf Handy, Tablet und Computer.',
     gruppen: [
       { titel: 'Für Kinder', text: 'Altersangaben stehen beim Spiel. Mehr dazu auf der Seite mit den Kinderspielen.', spiele: [...K4, 'sternenfahrt', 'hexis-zaubersuppe', 'tier-ski', 'guten-rutsch', 'schneeballschlacht', 'schornstein-post', 'ausgestochen', 'kruemel', 'eiszeit', 'plumpsglas', 'riffbande'] },
-      { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['hitzkoepfe', 'blitzduell', 'blindgekritzelt', 'kopfgleich'] },
+      { titel: 'Mit Freunden per Link', text: 'Live oder zeitversetzt auf mehreren Geräten.', spiele: ['mau-mau', 'hitzkoepfe', 'blitzduell', 'blindgekritzelt', 'kopfgleich'] },
       { titel: 'Rätsel und Denkspiele', text: 'Logik, Planung und Kopfrechnen.', spiele: ['neunmalklug', 'ausfahrt-frei', 'leitungschaos', 'schattenschritt', 'stellwerk', 'kristallrausch', 'zahlensturm'] },
       { titel: 'Brettspiele', text: 'Gegen den Computer oder zu zweit an einem Gerät.', spiele: ['muehle', 'dame', 'schach', 'backgammon', 'halma'] },
       { titel: 'Autos und Rennen', text: 'Fahren, Überholen, Balancieren.', spiele: ['linke-spur', 'neon-coast', 'schraeglage', 'rote-welle'] },

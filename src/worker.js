@@ -15,6 +15,9 @@ export {SchneeRaum} from './schneeball.js';
 import {hitzkoepfe} from './hitzkoepfe.js';
 export {HitzTisch} from './hitzkoepfe.js';
 
+import {mauMau} from './mau-mau.js';
+export {MauTisch} from './mau-mau.js';
+
 import {ki} from './ki.js';
 
 const BASE='/spiele/blocksaal';
@@ -30,6 +33,7 @@ export default {
     if(url.pathname==='/mcp')return ki(request,env,url);
     if(url.pathname==='/spiele/blitzduell'||url.pathname.startsWith('/api/blitzduell/'))return blitz(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/hitzkoepfe'||url.pathname.startsWith('/api/hitzkoepfe/'))return hitzkoepfe(request,env,url,replaceMeta);
+    if(url.pathname==='/spiele/mau-mau'||url.pathname.startsWith('/api/mau-mau/'))return mauMau(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/schneeballschlacht'||url.pathname.startsWith('/api/schneeball/'))return schneeball(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/blindgekritzelt'||url.pathname.startsWith('/api/kritzel/'))return kritzel(request,env,url,replaceMeta);
     if(url.pathname==='/spiele/kopfgleich'||url.pathname.startsWith('/api/kopfgleich/'))return kopfgleich(request,env,url,replaceMeta);

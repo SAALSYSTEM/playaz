@@ -1,6 +1,7 @@
 // Schnittstelle für KI-Assistenten (ChatGPT, Claude): MCP-Server unter /mcp, ohne Anmeldung und ohne Sitzung.
 // Zwei Werkzeuge: Spiele finden und einen Raum reservieren. Spricht die Fassung 2026-07-28 und die älteren mit initialize.
 import {reserviereHitzkoepfe} from './hitzkoepfe.js';
+import {reserviereMauMau} from './mau-mau.js';
 import {reserviereSchneeball} from './schneeball.js';
 import {reserviereBlitzduell} from './blitzduell.js';
 
@@ -11,6 +12,7 @@ const HILFE='PlaySaal bietet kostenlose Browserspiele auf Deutsch, ohne Werbung,
 // art: live = jeder am eigenen Gerät, zeitversetzt = nacheinander per Link, ein_geraet = gemeinsam an einem Gerät
 const SPIELE=[
   {id:'hitzkoepfe',name:'Hitzköpfe',text:'Würfelspiel zum Rauswerfen: Wer bringt seine Figuren zuerst ins Haus? Freie Plätze übernehmen Computer.',min:2,max:10,art:'live',minuten:'7 bis 25',raum:true},
+  {id:'mau-mau',name:'Mau-Mau',text:'Der Kartenklassiker: gleiche Farbe oder gleichen Wert legen, bei einer Sieben zieht der Nächste zwei. Freie Plätze übernehmen Computer.',min:2,max:6,art:'live',minuten:'2 bis 5 je Runde',raum:true},
   {id:'schneeballschlacht',name:'Schneeballschlacht',text:'Duell hinter Schneemauern: ducken, Schneebälle formen und werfen.',min:2,max:2,art:'live',raum:true},
   {id:'blitzduell',name:'Blitzduell',text:'Fünf kurze Runden gegeneinander: Reaktion, Gedächtnis, Tempo, Adlerauge und Zeitgefühl.',min:2,max:2,art:'live',raum:true},
   {id:'kopfgleich',name:'KOPFGLEICH',text:'Sieben verrückte Fragen: Wie viele Antworten stimmen überein? Erst selbst antworten, dann den Link verschicken.',min:2,max:30,art:'zeitversetzt'},
@@ -23,6 +25,7 @@ const SPIELE=[
 ];
 const RAEUME={
   hitzkoepfe:{feld:'tisch',reserviere:(env,u,a)=>reserviereHitzkoepfe(env,u,{n:[4,6,8,10].find(n=>n>=(a.personen||2)),laenge:a.laenge||'kurz'})},
+  'mau-mau':{feld:'tisch',reserviere:(env,u,a)=>reserviereMauMau(env,u,{n:a.personen||4})},
   schneeballschlacht:{feld:'raum',reserviere:reserviereSchneeball},
   blitzduell:{feld:'raum',reserviere:reserviereBlitzduell}
 };
@@ -43,10 +46,10 @@ const WERKZEUGE=[
   },
   {
     name:'raum_erstellen',title:'Spielraum erstellen',
-    description:'Reserviert einen privaten Raum für Hitzköpfe (2 bis 10 Personen), Schneeballschlacht oder Blitzduell (je genau 2) und liefert einen Link. Alle Mitspieler, auch die fragende Person, öffnen denselben Link. Er gilt 24 Stunden. Geeignet, wenn jemand eines dieser Spiele gemeinsam online spielen möchte.',
+    description:'Reserviert einen privaten Raum für Hitzköpfe (2 bis 10 Personen), Mau-Mau (2 bis 6 Personen), Schneeballschlacht oder Blitzduell (je genau 2) und liefert einen Link. Alle Mitspieler, auch die fragende Person, öffnen denselben Link. Er gilt 24 Stunden. Geeignet, wenn jemand eines dieser Spiele gemeinsam online spielen möchte.',
     inputSchema:{type:'object',additionalProperties:false,required:['spiel'],properties:{
       spiel:{type:'string',enum:Object.keys(RAEUME),description:'Das Spiel, für das der Raum reserviert wird.'},
-      personen:{type:'integer',minimum:2,maximum:10,description:'Wie viele Personen mitspielen, die fragende Person eingeschlossen. Mehr als 2 nur bei hitzkoepfe.'},
+      personen:{type:'integer',minimum:2,maximum:10,description:'Wie viele Personen mitspielen, die fragende Person eingeschlossen. Mehr als 2 nur bei hitzkoepfe und mau-mau.'},
       laenge:{type:'string',enum:['kurz','lang'],description:'Nur für hitzkoepfe: kurz etwa 8 Minuten (Standard), lang etwa 13 bis 25 Minuten.'}
     }},
     outputSchema:{type:'object',required:['spiel','link','code','gueltig_bis','hinweis'],properties:{
@@ -81,7 +84,7 @@ async function erstelle(a,env,u){
   const platz=await r.reserviere(env,u,a);
   if(!platz)throw new Eingabe('Gerade ist viel los. Bitte in einer Minute noch einmal versuchen.');
   const link=`${seite(u,s.id)}?${r.feld}=${platz.code}`;
-  const hinweis=s.id==='hitzkoepfe'?'Alle öffnen denselben Link. Wer sich zuerst an den Tisch setzt, startet die Partie. Freie Plätze übernehmen Computer.':'Beide öffnen denselben Link und sollten ungefähr gleichzeitig online sein.';
+  const hinweis=r.feld==='tisch'?'Alle öffnen denselben Link. Wer sich zuerst an den Tisch setzt, startet die Partie. Freie Plätze übernehmen Computer.':'Beide öffnen denselben Link und sollten ungefähr gleichzeitig online sein.';
   return {daten:{spiel:s.name,link,code:platz.code,gueltig_bis:new Date(platz.bis).toISOString(),hinweis},text:`Raum für ${s.name}: ${link}\n${hinweis} Der Link gilt 24 Stunden.`};
 }
 async function rufe(name,args,env,u){

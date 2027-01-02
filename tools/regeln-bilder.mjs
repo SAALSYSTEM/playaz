@@ -15,6 +15,7 @@ export const LAGE = {
   schachMatt: '4R1k1/5ppp/8/8/8/8/8/6K1 b - - 0 1',
   schachPatt: '7k/5K2/6Q1/8/8/8/8/8 b - - 0 1',
   schachRochade: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',
+  mauMau: { oben: 'herz 9', passt: ['herz K', 'pik 9', 'kreuz B'], passtNicht: ['pik K'] },
   halma: { hell: [[12, 3], [11, 4]], dunkel: [[9, 6], [7, 6]], weg: [[12, 3], [10, 5], [8, 7], [6, 5]] },  // [Zeile, Spalte], Ausschnitt
 sudoku: { raster: '670530004354080760000000900563004200008020500001600348007000000095040813100098057', feld: 30, ziffer: 8, zeugen: [13, 38, 53, 77] }  // Feld 30 = Zeile 4, Spalte 4
 };
@@ -24,6 +25,14 @@ let nr = 0;
 function pfeil(punkte, k = 1, bogen = 0) {   // Linie mit Spitze am Ende; bogen = Wölbung nach unten in Punkten
   const id = 'p' + (++nr), [a, z] = punkte, d = bogen ? `M${a[0]} ${a[1]}Q${(a[0] + z[0]) / 2} ${a[1] + bogen} ${z[0]} ${z[1]}` : punkte.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('');
   return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${AKZENT}"/></marker></defs><path d="${d}" fill="none" stroke="${AKZENT}" stroke-width="${5 * k}" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#${id})"/>`;
+}
+
+// Karten wie im Spiel: Farbe der Bande, großer Wert, Farbzeichen
+const BANDE = { herz: ['#e5262e', 'M50 92C18 64 7 47 7 30 7 15 18 7 30 7c9 0 16 5 20 13C54 12 61 7 70 7c12 0 23 8 23 23 0 17-11 34-43 62z'], karo: ['#ffae00', 'M50 6c9 17 21 31 36 44-15 13-27 27-36 44-9-17-21-31-36-44C29 37 41 23 50 6z'],
+  pik: ['#7440ee', 'M50 7c12 19 41 34 41 55 0 13-10 20-21 20-6 0-11-2-15-6 1 7 5 13 11 17H34c6-4 10-10 11-17-4 4-9 6-15 6C19 82 9 75 9 62 9 41 38 26 50 7z'], kreuz: ['#2b9f4a', 'M50 7a20 20 0 0 1 16 32 20 20 0 1 1-11 35c1 8 5 15 11 19H34c6-4 10-11 11-19a20 20 0 1 1-11-35A20 20 0 0 1 50 7z'] };
+const karte = (x, y, name, dreh = 0) => { const [f, w] = name.split(' '), [ton, form] = BANDE[f]; return `<g transform="translate(${x} ${y}) rotate(${dreh} 40 60)"><rect width="80" height="120" rx="9" fill="${ton}" stroke="#fff6e4" stroke-width="5"/><path d="${form}" transform="translate(17 54) scale(.46)" fill="#fff"/><text x="40" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="40" fill="#fff" stroke="#14121f" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${w}</text></g>`; };
+export function karten(titel, oben, rest) {   // rest: [Karte, Text darunter]
+  return bild(560, 200, titel, `<rect width="560" height="200" rx="16" fill="#0f4a52"/>${karte(26, 30, oben, -4)}<path d="M132 90h22m-9-9 9 9-9 9" fill="none" stroke="#ffd21c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${rest.map(([k, t], i) => `${karte(178 + i * 94, 30, k)}<text x="${218 + i * 94}" y="180" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="19" fill="${t === 'passt nicht' ? '#ffb3a8' : '#ffd21c'}">${t}</text>`).join('')}`, 560);
 }
 
 export function muehle(titel, { hell = [], dunkel = [], leuchten = [], zug } = {}) {

@@ -1,0 +1,141 @@
+// Mau-Mau – Browserprüfung auf dem Handy: Startseite -> Kachel -> Menü, ganze Runde nur mit dem Finger, Ziehen, Wischen, Wunsch, Siebener, „Mau“ vergessen und ertappen,
+// Bildschirmgrößen, Tastatur, Pause, Werfen, Klänge, ohne Server. Eigener kleiner Static-Server, die Live-Tische prüft mau-mau-tisch.test.mjs.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, normalize } from 'node:path';
+import { anordnung, handPlaetze } from '../public/spiele/mau-mau/tisch.js';
+
+const ROOT = new URL('../public/', import.meta.url).pathname;
+function ladePlaywright() { const req = createRequire(import.meta.url); try { return req('playwright'); } catch { return req(join(execSync('npm root -g').toString().trim(), 'playwright')); } }
+const { chromium } = ladePlaywright();
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+let server, browser, base;
+before(async () => {
+  server = createServer((req, res) => {
+    const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, ''); let f = join(ROOT, p === '/' ? 'index.html' : p); if (existsSync(f + '.html') && (!existsSync(f) || statSync(f).isDirectory())) f += '.html';
+    if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); } res.setHeader('content-type', MIME[extname(f)] || 'application/octet-stream'); res.end(readFileSync(f));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${server.address().port}`; browser = await chromium.launch({ args: ['--mute-audio'] });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+const [HERZ, KARO, PIK, KREUZ] = [0, 1, 2, 3], karte = (f, w, blatt = 0) => blatt * 32 + f * 8 + ['7', '8', '9', '10', 'B', 'D', 'K', 'A'].indexOf(w);
+async function seite({ w = 390, h = 664, save = null, q = '?schnell', touch = true, pfad = '/spiele/mau-mau', ruhig = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1, reducedMotion: ruhig ? 'reduce' : 'no-preference' }); await ctx.route('**/assets/playsaal*.js', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+  if (save) await ctx.addInitScript((s) => { if (!localStorage.getItem('maumau.v1')) localStorage.setItem('maumau.v1', s); }, JSON.stringify({ v: 1, ...save }));
+  const p = await ctx.newPage(), fehler = []; p.setDefaultTimeout(15000); p.on('pageerror', (e) => fehler.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/404/.test(m.text())) fehler.push(m.text()); }); await p.goto(base + pfad + q); return { p, ctx, fehler };
+}
+const ruhe = (p) => p.waitForFunction(() => window.__mm.ort === 'spiel' && window.__mm.offen === 0 && window.__mm.raum.spiel.ph !== 'gibt', null, { timeout: 20000 });
+async function allein(p, n = 4, klick = 'tap') { await p[klick]('#btnAllein'); await p[klick](`#groessen button:nth-child(${n - 1})`); await p[klick]('#btnLos'); await ruhe(p); }
+// Stellt eine Lage: Ich (oder der Platz nach mir) bin dran, mit dieser Hand und dieser Ablage. zahl = Karten der anderen, sonder = dürfen sie Siebener, Achter und Buben haben?
+const lage = (p, o) => p.evaluate((o) => {
+  const { quelle, raum } = window.__mm, T = quelle.T, G = T.G, ich = raum.ich, now = quelle.jetzt(), alle = Array.from({ length: G.n > 3 ? 64 : 32 }, (_, i) => i), weg = new Set([...o.hand, ...o.oben, ...Object.values(o.haende || {}).flat()]), frei = alle.filter((k) => !weg.has(k) && ![0, 1, 4].includes(k % 8));
+  G.hand = G.hand.map((_, i) => { const v = (i - ich + G.n) % G.n; return v === 0 ? [...o.hand] : o.haende?.[v] ? [...o.haende[v]] : frei.splice(0, o.zahl ?? 5); }); const da = new Set([...G.hand.flat(), ...o.oben]); G.ablage = [...o.oben]; G.stapel = alle.filter((k) => !da.has(k)); if (o.naechste !== undefined) { G.stapel = G.stapel.filter((k) => k !== o.naechste); G.stapel.push(o.naechste); }
+  Object.assign(G, { dran: (ich + (o.dran || 0)) % G.n, ph: 'zug', ab: now, bis: now + (o.dran ? 500 : 18000), strafe: 0, wunsch: -1, aussetzen: false, offen: [], zuSpaet: false, mau: G.mau.map(() => false) }, o.G || {}); (o.siege || []).forEach((z, v) => { T.sitze[(ich + v) % G.n].siege = z; }); T.ev = []; T.spaeter = []; quelle.wecke();
+}, o);
+const mitte = (p, sel) => p.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, sel), tipp = async (p, sel) => { const m = typeof sel === 'string' ? await mitte(p, sel) : sel; await p.touchscreen.tap(m.x, m.y); };
+const wo = (p, k) => p.evaluate((k) => { const o = window.__mm.T.hand.find((x) => x.k === k), P = window.__mm.T.hand.map((x) => x.platz), i = window.__mm.T.hand.indexOf(o), a = o.platz, b = P[i + 1]; return { x: b && b.y === a.y || b && Math.abs(b.y - a.y) < 20 ? (a.x - a.w / 2 + b.x - b.w / 2) / 2 : a.x, y: a.y }; }, k);   // sichtbarer Streifen der Karte
+const hand = (p) => p.evaluate(() => window.__mm.raum.spiel.hand.slice().sort((a, b) => a - b)), oben = (p) => p.evaluate(() => window.__mm.raum.spiel.ablage.at(-1));
+
+test('Startseite: Kachel bei Neu und Freunde führt ins Menü', async () => {
+  const { p, ctx, fehler } = await seite({ pfad: '/', q: '' }); assert.equal(await p.locator('#neu .kachel[data-slug="mau-mau"]').count(), 1); const k = p.locator('#freunde .kachel[data-slug="mau-mau"] a'); await k.scrollIntoViewIfNeeded(); await k.tap(); await p.waitForSelector('#btnSuche');
+  assert.match(p.url(), /\/spiele\/mau-mau$/); assert.equal(await p.locator('#titel img').getAttribute('alt'), 'Mau-Mau'); assert.equal(await p.locator('#bilanz').isHidden(), true); for (const id of ['#btnSuche', '#btnFreunde', '#btnAllein', '#btnHilfe', '#btnTon']) assert.ok(await p.locator(id).isVisible(), id); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Ganze Runden nur mit dem Finger: legen, ziehen, wünschen, Mau rufen, Ende, nächste Runde', { timeout: 200000 }, async () => {
+  const { p, ctx, fehler } = await seite({ save: { figur: 'gelb' } }); await allein(p, 4); await p.evaluate(() => { window.__mm.tempo = 4; }); let gelegt = 0, gezogen = 0;
+  for (let runde = 1; runde <= 2; runde++) {
+    const t0 = Date.now(); while (Date.now() - t0 < 90000) {
+      const z = await p.evaluate(() => { const { raum, amZug, T, R } = window.__mm, s = raum.spiel; if (document.getElementById('ende').open) return { ende: true }; if (!document.getElementById('wuensche').hidden) return { wunsch: true }; if (!amZug) return {}; const o = T.hand.find((x) => R.passt(s, x.k)); return { k: o?.k, ph: s.ph, zieh: !o, mau: T.hand.length === 2 && !!o && !s.mau[raum.ich] }; });
+      if (z.ende) break; if (z.wunsch) { await p.waitForTimeout(380); await p.locator('#wuensche button').nth(2).tap(); await p.waitForTimeout(150); continue; } if (z.mau) await tipp(p, '#katze'); if (z.zieh) { gezogen++; await tipp(p, '#stapel'); await p.waitForTimeout(120); } else if (z.k !== undefined) { gelegt++; await tipp(p, await wo(p, z.k)); await p.waitForTimeout(120); } await p.waitForTimeout(40);
+    }
+    assert.ok(await p.locator('#ende').isVisible(), 'Runde kommt zum Ende'); assert.equal(await p.locator('#rang li').count(), 4); assert.equal(await p.locator('#rang li.ich').count(), 1); const s = JSON.parse(await p.evaluate(() => localStorage.getItem('maumau.v1'))); assert.equal(s.spiele, runde);
+    assert.equal(await p.evaluate(() => window.__mm.raum.sitze.reduce((a, x) => a + x.siege, 0)), runde, 'Je Runde eine Krone'); if (runde === 1) { const sitze = await p.evaluate(() => window.__mm.raum.sitze.map((x) => x.figur).join()); await tipp(p, '#btnNochmal'); await p.waitForFunction(() => window.__mm.raum.partie === 2 && !document.getElementById('ende').open); await ruhe(p); assert.equal(await p.evaluate(() => window.__mm.raum.sitze.map((x) => x.figur).join()), sitze, 'Dieselben Mitspieler am selben Platz'); }
+  }
+  assert.ok(gelegt > 5, 'gelegt ' + gelegt); assert.ok(gezogen > 0, 'gezogen ' + gezogen); await tipp(p, '#btnMenue'); await p.waitForFunction(() => window.__mm.ort === 'menu'); assert.match(await p.textContent('#bilanz'), /in 2 Runden/); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Finger: falsche Karte wird erklärt, seitlich wischen wählt, nach oben ziehen legt, zurück bricht ab', async () => {
+  const { p, ctx, fehler } = await seite(), cdp = await ctx.newCDPSession(p), f = (type, pt) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [{ x: pt.x, y: pt.y }] : [] }); await allein(p, 3); const H = [karte(HERZ, '9'), karte(KARO, 'D'), karte(PIK, 'K'), karte(KREUZ, 'A'), karte(HERZ, 'B')]; await lage(p, { hand: H, oben: [karte(HERZ, '10')] }); await p.waitForTimeout(300);
+  await tipp(p, await wo(p, karte(PIK, 'K'))); assert.match(await p.textContent('#toast'), /Du brauchst Herz oder eine 10/); assert.equal((await hand(p)).length, 5);
+  const a = await wo(p, karte(KARO, 'D')), b = await wo(p, karte(HERZ, '9')); await f('touchStart', a); await p.waitForFunction((k) => window.__mm.T.hand.find((o) => o.gewaehlt)?.k === k, karte(KARO, 'D')); await f('touchMove', b); await p.waitForFunction((k) => window.__mm.T.hand.find((o) => o.gewaehlt)?.k === k, karte(HERZ, '9'));
+  await f('touchMove', { x: b.x + 40, y: b.y - 120 }); await p.waitForFunction(() => window.__mm.T.hand.some((o) => o.zieht)); await f('touchMove', { x: b.x, y: b.y + 10 }); await f('touchEnd'); await p.waitForTimeout(250); assert.equal((await hand(p)).length, 5, 'Zurückgelegt heißt nicht gespielt'); assert.ok(await p.evaluate(() => window.__mm.T.hand.every((o) => !o.zieht && !o.gewaehlt)));
+  await f('touchStart', b); await f('touchMove', { x: b.x, y: b.y - 60 }); await f('touchMove', { x: 220, y: 300 }); await f('touchEnd'); await p.waitForFunction((k) => window.__mm.raum.spiel.ablage.includes(k), karte(HERZ, '9')); assert.equal((await hand(p)).length, 4);
+  await lage(p, { hand: [karte(HERZ, 'B'), karte(PIK, 'K')], oben: [karte(KARO, 'B')], G: { wunsch: KARO } }); await p.waitForTimeout(250); await tipp(p, await wo(p, karte(HERZ, 'B'))); assert.match(await p.textContent('#toast'), /stinkt/); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Ziehen: erst nach zweitem Tipp, wenn etwas passt; gezogene Karte legen oder behalten', async () => {
+  const { p, ctx, fehler } = await seite(); await allein(p, 2); await lage(p, { hand: [karte(HERZ, '9'), karte(PIK, 'K'), karte(PIK, 'D')], oben: [karte(HERZ, '10')], naechste: karte(HERZ, 'A') }); await p.waitForTimeout(250); await tipp(p, '#stapel'); assert.match(await p.textContent('#toast'), /noch einmal/); assert.equal((await hand(p)).length, 3);
+  await tipp(p, '#stapel'); await p.waitForFunction(() => document.querySelector('#stapel b').textContent === 'Behalten'); assert.equal((await hand(p)).length, 4); assert.equal(await p.evaluate(() => window.__mm.T.hand.length), 4); await tipp(p, '#stapel'); await p.waitForFunction(() => window.__mm.raum.spiel.dran !== window.__mm.raum.ich || window.__mm.raum.spiel.ph === 'tut'); assert.equal((await hand(p)).length, 4);
+  await lage(p, { hand: [karte(PIK, 'K'), karte(PIK, 'D'), karte(KREUZ, 'A')], oben: [karte(HERZ, '10')], naechste: karte(HERZ, '9') }); await p.waitForFunction(() => document.querySelector('#stapel b').textContent === 'Ziehen'); await tipp(p, '#stapel'); await p.waitForFunction(() => document.querySelector('#stapel b').textContent === 'Behalten' && window.__mm.offen === 0); await tipp(p, await wo(p, karte(HERZ, '9'))); await p.waitForFunction((k) => window.__mm.raum.spiel.ablage.at(-1) === k || window.__mm.raum.spiel.ablage.includes(k), karte(HERZ, '9')); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Sonderkarten: Bube wünscht, Siebener treffen mich, ich räche mich, Acht lässt mich aussetzen', { timeout: 90000 }, async () => {
+  const { p, ctx, fehler } = await seite(); await allein(p, 3); await lage(p, { hand: [karte(HERZ, 'B'), karte(PIK, 'K'), karte(PIK, 'D'), karte(KARO, '9')], oben: [karte(HERZ, '10')] }); await p.waitForTimeout(250); await tipp(p, await wo(p, karte(HERZ, 'B'))); await p.waitForTimeout(450); assert.ok(await p.locator('#wuensche').isVisible(), 'Wunsch bleibt offen'); assert.equal(await p.locator('#wuensche button').count(), 4); assert.match(await p.locator('#wuensche .pik').textContent(), /2 auf der Hand/);
+  await tipp(p, { x: 195, y: 640 }); assert.ok(await p.locator('#wuensche').isHidden(), 'Daneben tippen bricht ab'); assert.equal((await hand(p)).length, 4); await tipp(p, await wo(p, karte(HERZ, 'B'))); await p.waitForTimeout(450); await p.locator('#wuensche .pik').tap(); await p.waitForSelector('#wunsch.pik:not([hidden])'); assert.equal(await p.evaluate(() => window.__mm.raum.spiel.wunsch), PIK);
+  await lage(p, { dran: 2, hand: [karte(PIK, 'K'), karte(KARO, '9')], oben: [karte(HERZ, '10')], haende: { 2: [karte(HERZ, '7'), karte(KREUZ, 'A'), karte(PIK, 'A')] } });
+  await p.waitForFunction(() => window.__mm.amZug && document.querySelector('#stapel b').textContent === '+2'); assert.match(await p.textContent('#status'), /Zieh 2 Karten/); await tipp(p, '#stapel'); await p.waitForFunction(() => window.__mm.raum.spiel.hand.length === 4); assert.match(await p.textContent('#banner'), /2 Karten!/); await p.waitForSelector('#btnRache:not([hidden])'); await tipp(p, '#btnRache'); await p.waitForSelector('.fleck'); assert.equal(await p.evaluate(() => window.__mm.raum.spiel.geschluckt[window.__mm.raum.ich]), 2);
+  await lage(p, { dran: 2, hand: [karte(PIK, 'K'), karte(KARO, '9')], oben: [karte(HERZ, '10')], haende: { 2: [karte(HERZ, '8'), karte(PIK, '8'), karte(KARO, '8')] } }); await p.waitForFunction(() => /Aussetzen/.test(document.getElementById('banner').textContent) && !document.getElementById('banner').hidden, null, { timeout: 8000 }); assert.equal((await hand(p)).length, 2); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Mau: rechtzeitig rufen, vergessen und ertappt werden, andere ertappen', { timeout: 90000 }, async () => {
+  const { p, ctx, fehler } = await seite(); await allein(p, 3); const H = [karte(HERZ, 'K'), karte(HERZ, 'D')]; await lage(p, { hand: [...H, karte(PIK, 'A')], oben: [karte(HERZ, '9')] }); await p.waitForTimeout(200); await tipp(p, '#katze'); assert.match(await p.textContent('#toast'), /nur noch eine Karte/);
+  await lage(p, { hand: H, oben: [karte(HERZ, '9')] }); await p.waitForTimeout(200); await tipp(p, '#katze'); await p.waitForSelector('.blase.mau'); await tipp(p, await wo(p, H[0])); await p.waitForFunction(() => window.__mm.raum.spiel.hand.length === 1); assert.ok(await p.evaluate(() => window.__mm.raum.spiel.mau[window.__mm.raum.ich] && !window.__mm.raum.spiel.offen.length));
+  await lage(p, { hand: H, oben: [karte(HERZ, '9')] }); await p.waitForTimeout(200); await p.evaluate(() => { window.__mm.R.setzeZufall(() => 0.1); }); await tipp(p, await wo(p, H[0])); await p.waitForFunction(() => window.__mm.raum.spiel.vergessen[window.__mm.raum.ich] === 1, null, { timeout: 9000 }); assert.match(await p.textContent('#banner'), /„Mau“ vergessen!.* hat dich ertappt/); await p.waitForFunction(() => window.__mm.T.hand.length === 2); await p.evaluate(() => { window.__mm.R.setzeZufall(); });
+  await lage(p, { hand: [karte(PIK, 'K'), karte(KARO, '9'), karte(KARO, 'A')], oben: [karte(HERZ, '9')], haende: { 1: [karte(PIK, '10')] } }); await p.evaluate(() => { const { quelle, raum } = window.__mm, G = quelle.T.G, now = quelle.jetzt(); G.offen = [{ p: (raum.ich + 1) % 3, ab: now, bis: now + 5000, fang: null, selbst: 0 }]; quelle.wecke(); }); await p.waitForFunction(() => document.getElementById('katze').classList.contains('alarm')); assert.equal(await p.textContent('#katze b'), 'Erwischt!'); await tipp(p, '#katze');
+  await p.waitForFunction(() => window.__mm.raum.spiel.zahl[(window.__mm.raum.ich + 1) % 3] === 2); assert.match(await p.textContent('#banner'), /Erwischt!.* vergessen/); await p.waitForFunction(() => !document.getElementById('katze').classList.contains('alarm')); assert.ok(await p.evaluate(() => window.__mm.amZug), 'Ich bin danach weiter dran'); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Drei Kronen: Mau-Mau-Meister, danach fangen alle neu an', async () => {
+  const { p, ctx, fehler } = await seite(); await allein(p, 4); await lage(p, { hand: [karte(HERZ, 'K')], oben: [karte(HERZ, '9')], siege: [2, 1, 0, 2] }); await p.waitForTimeout(250); await tipp(p, await wo(p, karte(HERZ, 'K'))); await p.waitForSelector('#ende[open]'); assert.match(await p.textContent('#endeTitel'), /Du bist Mau-Mau-Meister/); assert.match(await p.textContent('#btnNochmal'), /Neues Turnier/); assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem('maumau.v1'))).meister, 1);
+  await tipp(p, '#btnNochmal'); await p.waitForFunction(() => window.__mm.raum.partie === 2); assert.equal(await p.evaluate(() => window.__mm.raum.sitze.reduce((a, s) => a + s.siege, 0)), 0); await tipp(p, '#btnPause'); await tipp(p, '#btnRaus'); await p.waitForFunction(() => window.__mm.ort === 'menu'); assert.match(await p.textContent('#bilanz'), /1-mal Mau-Mau-Meister/); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Werfen: Mitspieler antippen, vier Dinge zur Wahl, danach kurze Pause; ein Treffer verdeckt kurz den Bildschirm', async () => {
+  const { p, ctx, fehler } = await seite(); await allein(p, 6); await lage(p, { hand: [karte(PIK, 'K'), karte(KARO, '9')], oben: [karte(KARO, '10')] }); await p.waitForTimeout(200); await tipp(p, '.sitz:nth-child(2)'); assert.equal(await p.locator('#wurfmenue button').count(), 4); assert.ok(await p.locator('#wurfmenue button').nth(3).isDisabled(), 'Wecker nur für den, der dran ist'); const k = await p.locator('#wurfmenue').boundingBox(); assert.ok(k.x >= 0 && k.x + k.width <= 390, 'Menü ragt heraus');
+  await p.locator('#wurfmenue button').first().tap(); await p.waitForSelector('.fleck'); await tipp(p, '.sitz:nth-child(3)'); assert.ok(await p.locator('#wurfmenue button').nth(0).isDisabled()); await tipp(p, '.sitz:nth-child(3)'); assert.ok(await p.locator('#wurfmenue').isHidden());
+  await p.evaluate(() => { const T = window.__mm.quelle.T; T.ev.push({ a: 'wirf', von: (window.__mm.raum.ich + 2) % 6, an: window.__mm.raum.ich, was: 'torte' }); window.__mm.quelle.sende({ type: 'wach' }); window.__mm.quelle.takt(1); }); await p.evaluate(() => { const { quelle, raum } = window.__mm; quelle.T.ev.push({ a: 'wirf', von: (raum.ich + 2) % 6, an: raum.ich, was: 'torte' }); quelle.sende({ type: 'mau' }); });
+  await p.evaluate(() => { const { quelle, raum } = window.__mm, G = quelle.T.G; G.offen = [{ p: (raum.ich + 1) % 6, ab: 0, bis: 1, fang: null, selbst: 0 }]; }); await p.waitForSelector('.klatsch'); assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('flug')).pointerEvents), 'none'); await tipp(p, await wo(p, karte(KARO, '9'))); await p.waitForFunction(() => window.__mm.raum.spiel.hand.length === 1); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Anordnung: auf 17 Bildschirmen und mit 2 bis 6 Spielern liegt nichts übereinander, 24 Karten bleiben antippbar', () => {
+  const eck = (x, y, b, h) => ({ l: x - b / 2, r: x + b / 2, o: y - h / 2, u: y + h / 2 });
+  for (const [w, h] of [[320, 568], [360, 640], [375, 547], [375, 667], [390, 664], [390, 844], [412, 915], [430, 860], [568, 320], [740, 360], [844, 390], [932, 430], [768, 1024], [820, 1100], [1024, 768], [1280, 720], [1920, 1080]]) for (const n of [2, 3, 4, 5, 6]) {
+    const L = anordnung(n, w, h), T = { stapel: eck(L.stapel.x, L.stapel.y, L.pw + 4, L.ph + 8), ablage: eck(L.ablage.x, L.ablage.y, L.pw * 1.12, L.ph * 1.06), menue: { l: 8, r: 54, o: 8, u: 54 }, katze: eck(L.katze.x, L.katze.y + 3, L.katze.g, L.katze.g + 6), ich: eck(L.ich.x, L.ich.y - 6, L.ich.g, L.ich.g + 14), status: eck(L.status.x, L.status.y, Math.min(L.status.b, 250), L.quer ? 24 : 46) }, was = `${w}x${h}, ${n} Spieler`;
+    L.sitze.forEach((s, i) => { T['sitz' + i] = { l: s.x - L.b / 2, r: s.x + L.b / 2, o: s.y - L.b * 0.571 - 10, u: s.y + L.b * 0.571 + 15 }; }); const P = handPlaetze(6, L); T.hand = { l: Math.min(...P.map((p) => p.x - p.w / 2)), r: Math.max(...P.map((p) => p.x + p.w / 2)), o: Math.min(...P.map((p) => p.y - p.h * 0.6)), u: Math.max(...P.map((p) => p.y + p.h / 2)) };
+    const k = Object.keys(T); for (const a of k) { const A = T[a]; assert.ok(A.l >= -1 && A.o >= -1 && A.r <= w + 1 && A.u <= h + 1, `${a} ragt heraus: ${was}`); for (const b of k) if (a < b) { const B = T[b], x = Math.min(A.r, B.r) - Math.max(A.l, B.l), y = Math.min(A.u, B.u) - Math.max(A.o, B.o); assert.ok(Math.min(x, y) <= 3.5, `${a} und ${b} überlappen ${Math.min(x, y).toFixed(1)}: ${was}`); } }
+    const V = handPlaetze(24, L); for (let i = 1; i < 24; i++) if (Math.abs(V[i].y - V[i - 1].y) < V[i].h * 0.3) assert.ok(V[i].x - V[i - 1].x >= 19, `Streifen nur ${(V[i].x - V[i - 1].x).toFixed(0)} px: ${was}`);
+  }
+});
+
+test('Bildschirmgrößen: nichts ragt heraus, Knöpfe sind groß genug, Fenster passen', { timeout: 150000 }, async () => {
+  for (const [w, h] of [[360, 640], [375, 547], [390, 664], [430, 860], [740, 360], [844, 390], [820, 1100], [1280, 720]]) {
+    const { p, ctx, fehler } = await seite({ w, h, touch: w < 900 }), klick = w < 900 ? 'tap' : 'click', da = `${w}x${h}`; const passt = async (was, sel, min = 40) => { for (const e of await p.locator(sel).all()) { if (!await e.isVisible()) continue; const b = await e.boundingBox(); assert.ok(b.x >= -1 && b.y >= -1 && b.x + b.width <= w + 1 && b.y + b.height <= h + 1, `${was} ragt heraus (${Object.values(b).map(Math.round)}): ${da}`); assert.ok(Math.min(b.width, b.height) >= min, `${was} zu klein (${Math.round(b.width)}x${Math.round(b.height)}): ${da}`); } };
+    const fenster = async (id) => { const e = await p.evaluate((id) => { const d = document.getElementById(id); return [d.scrollHeight - d.clientHeight, d.scrollTop]; }, id); assert.ok(e[0] <= 1 && e[1] === 0, `${id} passt nicht: ${da} ${e}`); }; await passt('Menüknopf', '#menu button'); for (const id of ['#btnFreunde', '#btnSuche', '#btnAllein']) { await p[klick](id); await p.waitForSelector('#figuren button'); await passt('Auswahl ' + id, '#wahl button, #name'); await p[klick]('#btnWahlWeg'); }
+    for (const n of [2, 6]) {
+      await allein(p, n, klick); await lage(p, { hand: [karte(HERZ, '9'), karte(HERZ, 'B'), karte(PIK, 'D')], oben: [karte(HERZ, '10')] }); await p.waitForTimeout(250); await passt(`Knopf (${n})`, '#btnPause, #katze, #stapel'); await passt(`Mitspieler (${n})`, '.sitz', 38); await p.evaluate(() => { const m = window.__mm; m.versuche(m.T.hand.find((o) => o.k % 8 === 4)); }); await passt(`Wunsch (${n})`, '#wuensche button', 60); await p.keyboard.press('Escape');
+      await lage(p, { hand: [karte(HERZ, '9')], oben: [karte(HERZ, '10')], siege: [1, 2, 1, 0, 2, 1].slice(0, n) }); await p.waitForTimeout(150); await p.evaluate(() => { const m = window.__mm; m.versuche(m.T.hand[0]); }); await p.waitForSelector('#ende[open]'); await fenster('ende'); await passt('Endknopf', '#ende button'); await p[klick]('#btnMenue');
+    }
+    await p[klick]('#btnHilfe'); assert.equal(await p.evaluate(() => document.getElementById('hilfe').scrollTop), 0); if (h >= 640 || w > h) await fenster('hilfe'); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), w); assert.deepEqual(fehler, [], da); await ctx.close();
+  }
+});
+
+test('Rechner: Pfeile wählen, Enter legt, Leertaste zieht, M ruft, Esc hält die Partie an', async () => {
+  const { p, ctx, fehler } = await seite({ w: 1280, h: 720, touch: false }); await allein(p, 3, 'click'); await lage(p, { hand: [karte(HERZ, '9'), karte(HERZ, 'D')], oben: [karte(HERZ, '10')] }); await p.waitForTimeout(200); await p.keyboard.press('m'); await p.waitForSelector('.blase.mau'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await p.waitForFunction((k) => window.__mm.raum.spiel.ablage.includes(k), karte(HERZ, 'D'));
+  await lage(p, { hand: [karte(PIK, 'K'), karte(HERZ, 'B')], oben: [karte(HERZ, '10')] }); await p.waitForTimeout(200); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.waitForSelector('#wuensche:not([hidden])'); await p.keyboard.press('3'); await p.waitForFunction(() => window.__mm.raum.spiel.wunsch === 2); await lage(p, { hand: [karte(PIK, 'K')], oben: [karte(HERZ, '10')], naechste: karte(KARO, '9') }); await p.waitForTimeout(200); await p.keyboard.press('Space'); await p.waitForFunction(() => window.__mm.raum.spiel.hand.length === 2);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#pause[open]'); const t = await p.evaluate(() => window.__mm.quelle.jetzt()); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => window.__mm.quelle.jetzt()), t, 'Pause hält die Uhr an'); await p.click('#swTempo'); assert.equal(await p.getAttribute('#swTempo', 'aria-checked'), 'true'); await p.click('#swMusik'); await p.click('#btnWeiter'); await p.waitForFunction((t) => window.__mm.quelle.jetzt() > t + 300, t); assert.equal(await p.evaluate(() => window.__mm.save.musik), false); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Neuling: Hinweise erscheinen einmal, Klänge und Musik laden, jeder Klang ist zu hören', { timeout: 60000 }, async () => {
+  const { p, ctx, fehler } = await seite({ q: '' }), ton = []; p.on('response', (r) => { if (/\.mp3/.test(r.url())) ton.push(r.status()); }); await allein(p, 3); await lage(p, { hand: [karte(HERZ, '9'), karte(HERZ, 'D')], oben: [karte(HERZ, '10')] }); await p.waitForFunction(() => window.__mm.save.gesehen.legen === 1 || window.__mm.save.gesehen.ziehen === 1); await p.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /\.mp3/.test(e.name))); assert.ok(ton.every((s) => s === 200), ton.join());
+  const leise = await p.evaluate(async () => { const schlecht = []; const namen = Object.keys((await import('/spiele/mau-mau/ton.js?v=probe')).K); for (const n of namen) { let c; window.AudioContext = function () { c = new OfflineAudioContext(1, 44100 * 2, 44100); Object.defineProperty(c, 'state', { value: 'running' }); return c; }; const m = await import(`/spiele/mau-mau/ton.js?${n}`); m.wach(); m.K[n](1, 1); const d = (await c.startRendering()).getChannelData(0); let s = 0; for (const x of d) s = Math.max(s, Math.abs(x)); if (!(s > 0.05 && s <= 1)) schlecht.push(`${n} ${s.toFixed(3)}`); } return schlecht; }); assert.deepEqual(leise, [], 'zu leise oder übersteuert'); assert.deepEqual(fehler, []); await ctx.close();
+});
+
+test('Ohne Server: Freundestisch und Suche melden sich verständlich, Code wird geprüft, ruhige Darstellung läuft', async () => {
+  const { p, ctx } = await seite({ ruhig: true }); await p.tap('#btnFreunde'); await p.tap('#btnCode'); await p.fill('#codeFeld', '12'); await p.tap('#codeForm .los'); assert.match(await p.textContent('#toast'), /sechs Ziffern/); await p.fill('#codeFeld', '123 456'); await p.tap('#codeForm .los'); assert.match(await p.textContent('#wahlTitel'), /eingeladen/); await p.tap('#btnLos'); await p.waitForFunction(() => /gibt es nicht/.test(document.getElementById('toast').textContent)); assert.equal(await p.evaluate(() => window.__mm.ort), 'menu');
+  await p.tap('#btnSuche'); await p.tap('#btnLos'); await p.waitForFunction(() => !document.getElementById('toast').hidden && !document.getElementById('btnLos').disabled); await p.tap('#btnWahlWeg'); await allein(p, 3); await lage(p, { hand: [karte(HERZ, '9'), karte(HERZ, 'D'), karte(PIK, 'A')], oben: [karte(HERZ, '10')] }); await p.waitForTimeout(150); await tipp(p, await wo(p, karte(HERZ, '9'))); await p.waitForFunction(() => window.__mm.raum.spiel.hand.length === 2); await ctx.close();
+});

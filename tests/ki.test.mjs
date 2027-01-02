@@ -50,7 +50,7 @@ test('Protokoll: fremder Ursprung, kaputte und zu große Anfragen', { skip }, as
 });
 
 test('Spiele finden: nach Personenzahl und Art, Links führen zu echten Seiten, keine Kinderspiele-Sammlung', { skip }, async () => {
-  const ids = async (a) => (await rufe('spiele_finden', a)).structuredContent.spiele.map((s) => s.id); assert.deepEqual(await ids({ personen: 5, art: 'live' }), ['hitzkoepfe']); assert.deepEqual(await ids({ personen: 2, art: 'live' }), ['hitzkoepfe', 'schneeballschlacht', 'blitzduell']); assert.deepEqual(await ids({ personen: 20, art: 'live' }), []);
+  const ids = async (a) => (await rufe('spiele_finden', a)).structuredContent.spiele.map((s) => s.id); assert.deepEqual(await ids({ personen: 5, art: 'live' }), ['hitzkoepfe', 'mau-mau']); assert.deepEqual(await ids({ personen: 2, art: 'live' }), ['hitzkoepfe', 'mau-mau', 'schneeballschlacht', 'blitzduell']); assert.deepEqual(await ids({ personen: 8, art: 'live' }), ['hitzkoepfe']); assert.deepEqual(await ids({ personen: 20, art: 'live' }), []);
   const alle = (await rufe('spiele_finden')).structuredContent.spiele; for (const s of alle) assert.equal((await fetch(hier(s.link))).status, 200, s.link);
   for (const a of [{ personen: 1 }, { personen: '3' }, { art: 'x' }, { quatsch: 1 }, [], { __proto__x: 1 }]) assert.equal((await rufe('spiele_finden', a)).isError, true, JSON.stringify(a));
 });
@@ -60,11 +60,11 @@ test('Raum erstellen: falsche Angaben werden erklärt', { skip }, async () => {
 });
 
 test('Reservierter Raum: Erster macht auf, Plätze zählen, nach dem Schließen öffnet derselbe Link neu', { skip }, async () => {
-  for (const [spiel, weg, rein, wer, plaetze] of [['schneeballschlacht', 'schneeball', 'rein', {}, 2], ['blitzduell', 'blitzduell', 'join', { name: 'Mia' }, 2], ['hitzkoepfe', 'hitzkoepfe', 'rein', { name: 'Mia' }, 6]]) {
+  for (const [spiel, weg, rein, wer, plaetze] of [['schneeballschlacht', 'schneeball', 'rein', {}, 2], ['blitzduell', 'blitzduell', 'join', { name: 'Mia' }, 2], ['hitzkoepfe', 'hitzkoepfe', 'rein', { name: 'Mia' }, 6], ['mau-mau', 'mau-mau', 'rein', { name: 'Mia' }, 6]]) {
     const r = await raum({ spiel, ...(plaetze > 2 ? { personen: 5 } : {}) }); assert.match(r.link, new RegExp(`/spiele/${spiel}\\?(raum|tisch)=${r.code}$`)); assert.ok(Math.abs(new Date(r.gueltig_bis) - Date.now() - DAUER) < 10000);
     let erster; const zugleich = await raum({ spiel }), zwei = await Promise.all([1, 2].map(() => post(`${weg}/${rein}`, { ...wer, code: zugleich.code }))); assert.deepEqual(zwei.map((p) => p.status), [200, 200]); assert.equal((await post(`${weg}/${rein}`, { ...wer, code: zugleich.code })).status, plaetze > 2 ? 200 : 409, 'Beide sitzen im selben Raum: ' + spiel);
     for (let i = 0; i < plaetze; i++) { const p = await post(`${weg}/${rein}`, { ...wer, code: r.code }); assert.equal(p.status, 200, spiel + i); assert.match(p.secret, /^[0-9a-f]{32}$/); erster ||= p; } assert.equal((await post(`${weg}/${rein}`, { ...wer, code: r.code })).status, 409, spiel);
-    if (spiel === 'hitzkoepfe') continue;                                            // hier geht jeder einzeln, das prüft der Browser-Test
+    if (plaetze > 2) continue;                                                        // hier geht jeder einzeln, das prüft der Browser-Test
     const hallo = spiel === 'blitzduell' ? ['hello', 'leave'] : ['hallo', 'weg'], ws = new WebSocket(`${ROOT.replace('http', 'ws')}/api/${weg}/ws?code=${r.code}`, { headers: { Origin: ROOT } });
     await new Promise((gut, schlecht) => { ws.onopen = () => { ws.send(JSON.stringify({ type: hallo[0], secret: erster.secret, t: 1 })); ws.send(JSON.stringify({ type: hallo[1] })); }; ws.onclose = gut; ws.onerror = () => schlecht(new Error('ws ' + spiel)); setTimeout(() => schlecht(new Error('bleibt offen ' + spiel)), 8000).unref(); });
     assert.equal((await post(`${weg}/${rein}`, { ...wer, code: r.code })).status, 200, 'Link lebt weiter: ' + spiel);

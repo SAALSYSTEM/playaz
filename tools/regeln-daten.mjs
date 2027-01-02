@@ -11,7 +11,7 @@ export const STAND = '2026-12-22';
 export const REGELN_START = {
   pfad: 'regeln', h1: 'Spielregeln einfach erklärt', kurz: 'Spielregeln',
   titel: 'Spielregeln einfach erklärt: Mühle, Dame, Schach | PlaySaal',
-  beschreibung: 'Spielregeln kurz und mit Bildern erklärt: Mühle, Dame, Schach, Backgammon, Halma und Sudoku. Mit Antworten auf die typischen Streitfragen.',
+  beschreibung: 'Spielregeln kurz und mit Bildern erklärt: Mühle, Dame, Schach, Backgammon, Halma, Mau-Mau und Sudoku. Mit Antworten auf die typischen Streitfragen.',
   intro: 'Hier findest du die Regeln der Klassiker, kurz erklärt und mit Schaubildern. Dazu die Fragen, über die am Tisch gern gestritten wird. Jedes Spiel kannst du danach gleich kostenlos im Browser ausprobieren.'
 };
 // tabelle: [Spieler, Material, Ziel, Glück]
@@ -139,6 +139,30 @@ export const REGELN = [
       ['Werden übersprungene Steine geschlagen?', 'Nein, alle Steine bleiben auf dem Brett.'],
       ['Was ist der Unterschied zwischen Halma und Sternhalma?', 'Halma spielt man auf einem quadratischen Brett zu zweit oder zu viert. Sternhalma hat ein sternförmiges Brett und geht mit bis zu sechs Personen. Das Prinzip aus Ziehen und Springen ist gleich.'],
       ['Woher kommt der Name Halma?', 'Halma ist das griechische Wort für Sprung.']
+    ]
+  },
+  {
+    pfad: 'regeln/mau-mau', spiel: 'mau-mau', name: 'Mau-Mau', seit: '2027-01-02', stand: '2027-01-02',
+    titel: 'Mau-Mau Regeln: 7, 8, Bube und „Mau“ einfach erklärt | PlaySaal',
+    beschreibung: 'Mau-Mau-Regeln kurz erklärt: austeilen, ablegen, was 7, 8 und Bube bewirken und wann man „Mau“ ruft. Mit Hausregeln und typischen Streitfragen.',
+    h1: 'Mau-Mau: Spielregeln einfach erklärt',
+    kurz: 'Bei Mau-Mau legt ihr reihum Karten ab, die in Farbe oder Wert zur obersten Karte passen. Wer nicht kann, zieht eine Karte. Bei einer Sieben zieht der Nächste zwei Karten, bei einer Acht setzt er aus, mit einem Buben wünschst du dir eine Farbe. Wer nur noch eine Karte hat, ruft „Mau“. Gewonnen hat, wer als Erster alle Karten los ist.',
+    tabelle: ['2 bis 6', '32 Karten (Skatblatt), ab vier Personen besser zwei Blätter', 'Als Erster alle Karten ablegen', 'ja'],
+    teile: [
+      ['Vorbereitung', ul('Mischt die Karten und gebt jedem gleich viele, üblich sind fünf oder sechs. Bei PlaySaal bekommt jeder sechs.', 'Der Rest kommt verdeckt als Stapel in die Mitte. Die oberste Karte legt ihr offen daneben.', 'Mit einem einzigen Skatblatt wird der Stapel in größeren Runden schnell leer. PlaySaal nimmt deshalb ab vier Personen zwei Blätter, also 64 Karten.')],
+      ['So läuft ein Zug', fig(B.karten('Auf Herz 9 passen Herz König, Pik 9 und Kreuz Bube, Pik König passt nicht', L.mauMau.oben, [...L.mauMau.passt.map((k) => [k, 'passt']), ...L.mauMau.passtNicht.map((k) => [k, 'passt nicht'])]), 'Offen liegt Herz 9. Herz König hat dieselbe Farbe, Pik 9 denselben Wert. Ein Bube geht fast immer.')
+        + ol('Leg eine Karte ab, die dieselbe Farbe oder denselben Wert hat wie die oberste offene Karte.', 'Passt nichts, zieh eine Karte vom Stapel. Kannst du sie legen, darfst du das sofort tun.', 'Danach ist der Nächste im Uhrzeigersinn dran.', 'Ist der Stapel leer, mischt ihr die abgelegten Karten neu. Nur die oberste bleibt liegen.')],
+      ['Die Sonderkarten', ul('<b>Sieben:</b> Der Nächste zieht zwei Karten und ist damit fertig. Hat er selbst eine Sieben, darf er sie stattdessen legen. Dann muss der Übernächste vier Karten nehmen, danach sechs, dann acht.', '<b>Acht:</b> Der Nächste setzt aus. Zu zweit bist du also gleich noch einmal dran.', '<b>Bube:</b> Er passt auf jede Karte außer auf einen anderen Buben. Wer ihn legt, wünscht sich eine Farbe. Der Nächste legt dann diese Farbe oder zieht.', 'Ganz am Anfang liegt bei PlaySaal nie eine Sonderkarte offen. So beginnt niemand gleich mit Strafkarten.')],
+      ['„Mau“ und „Mau-Mau“', p('Legst du deine vorletzte Karte, rufst du laut „Mau“. Mit der letzten Karte rufen viele „Mau-Mau“ und haben gewonnen. Vergisst du das „Mau“ und ein anderer merkt es, ziehst du zur Strafe eine Karte. Merkt es keiner, hast du Glück gehabt.', 'Online tippst du dafür auf die Katze. Auf dieselbe Katze tippst du auch, wenn du jemanden ertappst.')],
+      ['Hausregeln: vorher kurz absprechen', ul('<b>Bube auf Bube:</b> „Bube auf Bube stinkt“, sagen die einen, also verboten. Andere erlauben es. PlaySaal spielt ohne.', '<b>Sieben auf Sieben:</b> Bei manchen zieht der Nächste immer, auch wenn er eine Sieben hätte. PlaySaal erlaubt das Weitergeben.', '<b>Nach dem Strafziehen:</b> Mal darf man danach noch legen, mal nicht. Bei PlaySaal ist dann der Nächste dran.', '<b>Weitere Sonderkarten:</b> In manchen Runden darf man nach einem Ass gleich noch eine Karte legen, oder die Neun passt auf jede Karte. Bei PlaySaal sind Ass und Neun normale Karten.')],
+      ['Drei Tipps für Anfänger', ul('Heb dir einen Buben für den Schluss auf. Er passt fast immer und rettet dich, wenn sonst nichts geht.', 'Wünsch dir die Farbe, von der du selbst die meisten Karten hast.', 'Behalt im Blick, wie viele Karten dein Nachbar noch hat. Hat er nur noch eine oder zwei, ist jetzt der richtige Moment für deine Sieben oder Acht.')]
+    ],
+    fragen: [
+      ['Darf man Bube auf Bube legen?', 'Das ist Hausregel. Bei PlaySaal nicht, nach dem Motto „Bube auf Bube stinkt“.'],
+      ['Wann muss man „Mau“ sagen?', 'Wenn du deine vorletzte Karte ablegst, also nur noch eine auf der Hand behältst.'],
+      ['Darf man mit einer Sieben, einer Acht oder einem Buben gewinnen?', 'Bei PlaySaal ja. Die letzte Karte darf jede sein, die passt.'],
+      ['Muss man legen, wenn man könnte?', 'Nein. Du darfst auch freiwillig eine Karte ziehen, etwa um einen Buben aufzuheben.'],
+      ['Kann man Mau-Mau zu zweit spielen?', 'Ja. Dann reicht ein Skatblatt mit 32 Karten, und eine Acht bringt dir sofort noch einen Zug.']
     ]
   },
   {

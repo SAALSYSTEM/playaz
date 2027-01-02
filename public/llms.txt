@@ -1,8 +1,8 @@
 # PlaySaal
 
-> PlaySaal ist eine deutschsprachige Website mit 64 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
+> PlaySaal ist eine deutschsprachige Website mit 65 kostenlosen Browserspielen. Du öffnest ein Spiel und spielst sofort, ohne Download und ohne Konto.
 
-- Angebot: 64 Spiele, davon 23 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
+- Angebot: 65 Spiele, davon 24 für Kinder. Dazu Rätsel, Brettspiele, Autospiele, Action- und Geschicklichkeitsspiele sowie Spiele mit Freunden per Link
 - Kosten: kostenlos, keine Käufe und keine Abos
 - Werbung: keine Werbeanzeigen
 - Anmeldung: nicht nötig. Ein freiwilliges Konto ist ab 16 Jahren möglich
@@ -12,7 +12,7 @@
 
 ## Übersichten
 
-- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 23 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.
+- [Kinderspiele ohne Werbung](https://playsaal.com/kinderspiele): 24 kostenlose Kinderspiele fürs Handy, Tablet und den PC. Ohne Werbung, ohne Anmeldung, ohne Käufe. Mit klarer Altersangabe ab 4, ab 5 und ab 6 Jahren.
 - [Online-Spiele zu zweit](https://playsaal.com/spiele-zu-zweit): Kostenlose Online-Spiele für zwei: live auf zwei Handys, zeitversetzt per Link oder gemeinsam an einem Gerät. Ohne App, Werbung und Anmeldung.
 - [Online-Spiele mit Freunden per Link](https://playsaal.com/whatsapp-spiele): Kostenlose Online-Spiele mit Freunden: Link in die WhatsApp-Gruppe schicken und im Browser spielen. Ohne App, ohne Werbung, ohne Anmeldung.
 - [Brettspiele online spielen](https://playsaal.com/brettspiele): Mühle, Dame, Schach, Backgammon und Halma kostenlos im Browser: gegen den Computer in drei Stärken oder zu zweit an einem Gerät. Ohne Anmeldung.
@@ -20,7 +20,7 @@
 - [Autospiele für Handy und PC](https://playsaal.com/autospiele): Kostenlose Autospiele im Browser: Autobahnrennen, Verfolgungsjagd, Physik-Fahrspiel und ein Autospiel für Kinder ab 5. Ohne App, ohne Anmeldung.
 - [Tägliche Rätsel und Spiele](https://playsaal.com/taegliche-spiele): Jeden Tag ein neues Sudoku, neue Rätsel und neue Strecken, für alle gleich. Kostenlos im Browser und ohne Anmeldung spielbar.
 - [Alle kostenlosen Browserspiele](https://playsaal.com/alle-spiele): Alle kostenlosen Browserspiele auf PlaySaal in einer Übersicht, mit kurzer Erklärung, Spielerzahl und Altersangabe. Ohne App, Werbung und Anmeldung.
-- [Spielregeln einfach erklärt](https://playsaal.com/regeln): Spielregeln kurz und mit Bildern erklärt: Mühle, Dame, Schach, Backgammon, Halma und Sudoku. Mit Antworten auf die typischen Streitfragen.
+- [Spielregeln einfach erklärt](https://playsaal.com/regeln): Spielregeln kurz und mit Bildern erklärt: Mühle, Dame, Schach, Backgammon, Halma, Mau-Mau und Sudoku. Mit Antworten auf die typischen Streitfragen.
 - [Über PlaySaal](https://playsaal.com/ueber): Was ist PlaySaal? Kosten, Anmeldung, Geräte, Altersangaben, Spielstände und Datenschutz der deutschen Browserspiele-Seite kurz erklärt.
 
 ## Spielregeln
@@ -30,6 +30,7 @@
 - [Schach: Spielregeln für Anfänger](https://playsaal.com/regeln/schach): Schach spielt man zu zweit mit je 16 Figuren auf 64 Feldern. Weiß beginnt, dann zieht ihr abwechselnd. Jede Figur zieht anders. Ziel ist das Schachmatt: Der gegnerische König wird angegriffen und kann dem Angriff nicht mehr entkommen. Der König selbst wird nie geschlagen.
 - [Backgammon: Spielregeln einfach erklärt](https://playsaal.com/regeln/backgammon): Backgammon spielt man zu zweit mit je 15 Steinen und zwei Würfeln. Ihr zieht eure Steine in entgegengesetzter Richtung über 24 Punkte ins eigene Heimfeld und würfelt sie dort hinaus. Einzelne Steine des Gegners kannst du schlagen, sie müssen dann von vorn beginnen. Wer zuerst alle Steine draußen hat, gewinnt.
 - [Halma: Spielregeln einfach erklärt](https://playsaal.com/regeln/halma): Bei Halma bringst du alle deine Steine aus deiner Ecke in die gegenüberliegende Ecke. Ein Stein zieht ein Feld weit in jede Richtung oder springt über andere Steine, auch mehrmals hintereinander. Geschlagen wird nicht. Wer zuerst alle Steine im Ziel hat, gewinnt.
+- [Mau-Mau: Spielregeln einfach erklärt](https://playsaal.com/regeln/mau-mau): Bei Mau-Mau legt ihr reihum Karten ab, die in Farbe oder Wert zur obersten Karte passen. Wer nicht kann, zieht eine Karte. Bei einer Sieben zieht der Nächste zwei Karten, bei einer Acht setzt er aus, mit einem Buben wünschst du dir eine Farbe. Wer nur noch eine Karte hat, ruft „Mau“. Gewonnen hat, wer als Erster alle Karten los ist.
 - [Sudoku: Regeln und Lösungstipps](https://playsaal.com/regeln/sudoku): Fülle das Raster so, dass in jeder Zeile, in jeder Spalte und in jedem der neun 3-mal-3-Blöcke die Ziffern 1 bis 9 je genau einmal stehen. Einige Ziffern sind vorgegeben und bleiben stehen. Rechnen musst du nicht, es zählt nur Logik.
 
 ## Für Kinder
@@ -59,6 +60,7 @@
 
 ## Mit Freunden per Link
 
+- [Mau-Mau](https://playsaal.com/spiele/mau-mau): Du legst Karten mit gleicher Farbe oder gleichem Wert ab und willst als Erster keine mehr haben. Bei einer Sieben zieht der Nächste zwei Karten, bei einer Acht setzt er aus, beim Buben wünschst du dir eine Farbe. Das Kartendeck ist ein eigenes: Herz ist eine Rockband, Karo ein Rennteam, Pik eine Gruselbande, Kreuz eine Waldbande. Vergisst jemand sein „Mau“, tippst du schnell auf die Katze und ertappst ihn. Am Tisch sitzen zwei bis sechs: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer. (ab 6 Jahren, 1 bis 6 Spieler, live auf mehreren Geräten oder gegen Computer)
 - [Hitzköpfe](https://playsaal.com/spiele/hitzkoepfe): Du würfelst, bringst deine Figuren aufs Feld und führst sie als Erster in dein Haus. Triffst du dabei eine fremde Figur, fliegt sie in hohem Bogen zurück an ihren Anfang. Am Tisch sitzen 4, 6, 8 oder 10: Freunde kommen per Link dazu, in der offenen Runde spielst du gegen echte Leute ohne Chat und ohne Namen, freie Plätze übernehmen Computer. (ab 6 Jahren, 1 bis 10 Spieler, live auf mehreren Geräten oder gegen Computer)
 - [Blitzduell](https://playsaal.com/spiele/blitzduell): Zwei Leute, zwei Geräte, fünf kurze Runden in Echtzeit: Reaktion, Gedächtnis, Tempo, Adlerauge und Zeitgefühl. Du erstellst einen Raum und schickst den Link oder den sechsstelligen Code weiter. Eine Partie dauert etwa zwei Minuten. (2 Spieler live auf zwei Geräten)
 - [Blind gekritzelt](https://playsaal.com/spiele/blindgekritzelt): Du zeichnest 15 Sekunden lang, aber deine Linie verschwindet sofort. Danach siehst du dein Werk und kannst es in eine private Galerie stellen. Freunde bekommen per Link dasselbe Motiv und stimmen ab. (Allein oder bis zu 30 Bilder in einer Galerie)
