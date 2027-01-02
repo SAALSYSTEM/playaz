@@ -150,7 +150,7 @@ Farbrollen und Tokens: `design/playsaal/brand-tokens.json` (`roles`, `rules`), u
 
 Cloudflare Workers Builds ist mit diesem Repo verbunden. Jeder Push auf `main` wird automatisch mit `npx wrangler deploy` veröffentlicht.
 
-Pushes auf andere Branches erzeugen eine Vorschau (`npx wrangler preview`, braucht den `previews`-Block in `wrangler.jsonc`). Die Vorschau-Adresse steht im Cloudflare-Dashboard unter **Previews**.
+Pushes auf andere Branches erzeugen eine Vorschau (`npx wrangler preview`, braucht den `previews`-Block in `wrangler.jsonc`; Live-Tische müssen dort noch einmal eingetragen sein). Adresse: `https://<branch>-playaz.cf-922.workers.dev`, auch im Cloudflare-Dashboard unter **Previews**.
 
 ## Tests
 

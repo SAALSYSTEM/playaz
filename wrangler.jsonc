@@ -17,6 +17,9 @@
   "workers_dev": true,
   // Hauptadresse: Cloudflare legt DNS-Eintrag und Zertifikat für playsaal.com selbst an (Zone ist Active).
   "routes": [{ "pattern": "playsaal.com", "custom_domain": true }],
-  // Branch-Vorschauen (Worker Previews) nutzen dieselben Einstellungen wie Produktion
-  "previews": {}
+  // Branch-Vorschauen (Worker Previews): Bindungen werden NICHT von oben übernommen, deshalb stehen die Live-Tische hier noch einmal.
+  // Jede Vorschau bekommt eigene, leere Tische; die Produktion bleibt unberührt. Neue Klasse: oben und hier eintragen.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "KOPF", "class_name": "KopfSpiel" }, { "name": "KRITZEL", "class_name": "KritzelSpiel" }, { "name": "BLITZ", "class_name": "BlitzRaum" }, { "name": "SCHNEE", "class_name": "SchneeRaum" }, { "name": "HITZ", "class_name": "HitzTisch" }, { "name": "MAU", "class_name": "MauTisch" }] }
+  }
 }

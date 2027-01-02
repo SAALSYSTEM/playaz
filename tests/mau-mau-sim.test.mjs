@@ -124,3 +124,8 @@ test('Verbindung weg: der Computer spielt weiter; sind alle weg, schließt der T
   const T = lage([[1, 2, 3, 4], [5, 6, 9, 10]], karte(HERZ, '9')); R.anwesend(T, 0, false, 1000); assert.ok(T.G.bis <= 3500); R.anwesend(T, 1, false, 1000); R.schritt(T, 30000); assert.notEqual(T.phase, 'zu'); R.schritt(T, 61001); assert.equal(T.phase, 'zu');
   const U = lage([[1, 2, 3], [4, 5, 6]], karte(HERZ, '9')); R.nachricht(U, 0, { type: 'weg' }, 500); assert.ok(U.sitze[0].npc); assert.equal(U.sitze[0].name, ''); R.nachricht(U, 1, { type: 'weg' }, 600); assert.equal(U.phase, 'zu');
 });
+
+test('Branch-Vorschau: jeder Live-Tisch aus wrangler.jsonc ist auch unter previews eingetragen', async () => {
+  const { readFileSync } = await import('node:fs'); const c = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  assert.deepEqual(c.previews.durable_objects, c.durable_objects); const klassen = c.migrations.flatMap((m) => m.new_sqlite_classes); for (const b of c.durable_objects.bindings) assert.ok(klassen.includes(b.class_name), b.class_name);
+});
