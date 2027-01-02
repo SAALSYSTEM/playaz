@@ -15,7 +15,7 @@ const WIRKUNG = { [SIEBEN]: '<em>+2</em>', [ACHT]: '<em class="zz">Zz</em>', [BU
 const BILD = { 0: '7', 1: '8', 4: 'b', 5: 'd', 6: 'k', 7: 'a' };
 export function gesicht(k) {
   const f = FARBEN[farbe(k)], w = WERTE[wert(k)], b = BILD[wert(k)], ecke = `<b>${w}</b>${zeichen(f)}`;
-  return `<div class="vorn ${f}${w === '10' ? ' zehn' : ''}"><i class="muster"></i>${b ? `<img class="motiv figur-${b}" alt="" src="${adresse(`${f}-${b}`)}" draggable="false">` : `<img class="motiv blass" alt="" src="${adresse(`${f}-a`)}" draggable="false"><span class="zahl">${w}</span>`}<span class="ecke">${ecke}${WIRKUNG[wert(k)] || ''}</span><span class="ecke gegen">${ecke}</span></div>`;
+  return `<div class="vorn ${f}${w === '10' ? ' zehn' : ''}"><i class="muster"></i>${b ? `<img class="motiv figur-${b}" alt="" src="${adresse(`${f}-${b}`)}" draggable="false" decoding="sync">` : `<img class="motiv blass" alt="" src="${adresse(`${f}-a`)}" draggable="false" decoding="sync"><span class="zahl">${w}</span>`}<span class="ecke">${ecke}${WIRKUNG[wert(k)] || ''}</span><span class="ecke gegen">${ecke}</span></div>`;
 }
 // Karte als Element. k = null: nur die Rückseite (Karten der anderen und der Stapel)
 export function karte(k, art = 'div') {

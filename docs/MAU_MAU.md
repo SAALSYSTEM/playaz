@@ -59,6 +59,7 @@ Bilder: ChatGPT, Vorlage in `design/mau-mau/PROMPTS.md`, aufbereitet von `tools/
 - `node --test tests/mau-mau-sim.test.mjs` (Regeln, 750 ganze Runden, Tischablauf, niemand sieht fremde Karten)
 - `node --test tests/mau-mau-browser.test.mjs` (ganze Runden mit dem Finger, Sonderkarten, „Mau“, 17 Bildschirmgrößen, Tastatur, Klänge, ohne Server)
 - `npx wrangler dev --local --port 8787`, dann `MAU_LOCAL=http://127.0.0.1:8787 node --test tests/mau-mau-tisch.test.mjs` (bis zu drei Handys an einem Tisch, offene Runde)
+- Safari: Apples Browser-Technik lässt sich hier mit `apt-get install webkit2gtk-driver xvfb` und Selenium (`webdriver.WebKitGTK`) prüfen. Damit gefunden: Fenster mit `display:grid` zieht Safari ohne `align-content:start` auf volle Höhe; ohne 3D zeigte jede Karte ihre Rückseite.
 
 Testhilfen: `?schnell` (kein Ton, keine Hinweise), `window.__mm`.
 
